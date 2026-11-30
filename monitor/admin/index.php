@@ -4,6 +4,9 @@ require __DIR__ . '/auth.php';
 
 $error = '';
 
+// Количество часов, которое прибавляется ко всему отображаемому времени.
+$TIME_OFFSET_HOURS = 7;
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     $user = (string)($_POST['username'] ?? '');
     $pass = (string)($_POST['password'] ?? '');
@@ -120,6 +123,23 @@ function h($v): string {
     return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function display_time($value): string {
+    global $TIME_OFFSET_HOURS;
+
+    $value = (string)$value;
+    if ($value === '' || $TIME_OFFSET_HOURS === 0) {
+        return $value;
+    }
+
+    try {
+        $date = new DateTimeImmutable($value);
+        $date = $date->modify(($TIME_OFFSET_HOURS > 0 ? '+' : '') . $TIME_OFFSET_HOURS . ' hours');
+        return $date->format('Y-m-d H:i:s');
+    } catch (Throwable $e) {
+        return $value;
+    }
+}
+
 function duration(int $seconds): string {
     if ($seconds < 60) return $seconds . ' сек.';
 
@@ -210,7 +230,7 @@ $hasIdentity = ((int)$v['user_id'] > 0) || trim((string)$v['user_name']) !== '';
 <small><?=h($v['last_url'])?></small>
 </td>
 
-<td><?=h($v['last_activity'])?></td>
+<td><?=h(display_time($v['last_activity']))?></td>
 <td><?= (int)$v['visits_count'] ?></td>
 <td><?=h(duration((int)$v['total_seconds']))?></td>
 <td><button class="expand" type="button" data-id="<?= (int)$v['id'] ?>">История</button></td>
@@ -231,6 +251,8 @@ $hasIdentity = ((int)$v['user_id'] > 0) || trim((string)$v['user_name']) !== '';
 </main>
 
 <script>
+var TIME_OFFSET_HOURS = <?= json_encode($TIME_OFFSET_HOURS) ?>;
+
 /* Редактирование user_id и user_name */
 document.querySelectorAll('.identity-edit').forEach(function(btn) {
     btn.addEventListener('click', function() {
@@ -342,9 +364,9 @@ function loadHistory(id, page) {
                 '<td class="url">' + source + '</td>' +
                 '<td><a target="_blank" rel="noopener" href="' + esc(v.url) + '">' +
                 esc(v.page_title || v.url) + '</a><small>' + esc(v.url) + '</small></td>' +
-                '<td>' + esc(v.started_at) + '</td>' +
+                '<td>' + esc(shiftDisplayTime(v.started_at)) + '</td>' +
                 '<td>' + fmt(v.active_seconds) + '</td>' +
-                '<td>' + esc(v.last_ping) + '</td>' +
+                '<td>' + esc(shiftDisplayTime(v.last_ping)) + '</td>' +
                 '</tr>';
         }).join('');
 
@@ -400,6 +422,33 @@ function esc(s) {
             "'": '&#39;'
         }[c];
     });
+}
+
+/* Прибавление заданного количества часов к дате/времени истории */
+function shiftDisplayTime(value) {
+    value = String(value || '');
+
+    if (!TIME_OFFSET_HOURS || !value) {
+        return value;
+    }
+
+    var match = value.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/);
+    if (!match) {
+        return value;
+    }
+
+    var date = new Date(Date.UTC(
+        Number(match[1]), Number(match[2]) - 1, Number(match[3]),
+        Number(match[4]), Number(match[5]), Number(match[6])
+    ));
+    date.setUTCHours(date.getUTCHours() + TIME_OFFSET_HOURS);
+
+    return date.getUTCFullYear() + '-' +
+        String(date.getUTCMonth() + 1).padStart(2, '0') + '-' +
+        String(date.getUTCDate()).padStart(2, '0') + ' ' +
+        String(date.getUTCHours()).padStart(2, '0') + ':' +
+        String(date.getUTCMinutes()).padStart(2, '0') + ':' +
+        String(date.getUTCSeconds()).padStart(2, '0');
 }
 
 /* Форматирование времени */
