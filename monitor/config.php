@@ -6,18 +6,19 @@ declare(strict_types=1);
  * Заполните параметры MySQL и задайте собственный пароль администратора.
  */
 define('MONITOR_DB_HOST', 'localhost');
-define('MONITOR_DB_NAME', 'ИМЯ_БАЗЫ');
-define('MONITOR_DB_USER', 'ПОЛЬЗОВАТЕЛЬ_БД');
-define('MONITOR_DB_PASS', 'ПАРОЛЬ_БД');
+define('MONITOR_DB_NAME', 'g91465nk_monitor');
+define('MONITOR_DB_USER', 'g91465nk_monitor');
+define('MONITOR_DB_PASS', 'e0K!8CXTHGAy');
 
 define('MONITOR_ADMIN_USER', 'admin');
-/* Сгенерируйте хеш командой: php -r "echo password_hash('ВАШ_ПАРОЛЬ', PASSWORD_DEFAULT), PHP_EOL;" */
-define('MONITOR_ADMIN_PASSWORD_HASH', 'ВСТАВЬТЕ_СЮДА_PASSWORD_HASH');
+/* Сгенерируйте хеш командой: php -r "echo password_hash('ВАШ_ПАРОЛЬ', PASSWORD_DEFAULT), PHP_EOL;"
+qwerty21*/
+define('MONITOR_ADMIN_PASSWORD_HASH', '$2y$10$cZfR343CWoCHss8ofxIy8uf/NxCx1TefKaBut9vzxYueUf4oXlmri');
 
 define('MONITOR_COOKIE_NAME', 'om_visitor');
 define('MONITOR_COOKIE_DAYS', 365);
 define('MONITOR_ACTIVE_WINDOW', 60); // секунды после последнего действия пользователя
-define('MONITOR_API_KEY', 'ЗАМЕНИТЕ_НА_ДЛИННЫЙ_СЛУЧАЙНЫЙ_КЛЮЧ');
+define('MONITOR_API_KEY', 'NxCx1TefKaBut9vzxYuNxCx1TefKaBut9vzxYueUf4oXlmri');
 
 function monitor_db(): PDO {
     static $pdo = null;
