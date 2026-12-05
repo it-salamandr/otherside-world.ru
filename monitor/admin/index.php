@@ -4,9 +4,6 @@ require __DIR__ . '/auth.php';
 
 $error = '';
 
-// Количество часов, которое прибавляется ко всему отображаемому времени.
-$TIME_OFFSET_HOURS = 7;
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     $user = (string)($_POST['username'] ?? '');
     $pass = (string)($_POST['password'] ?? '');
@@ -279,18 +276,19 @@ function display_time($value): string {
     }
 
     try {
-        $date = new DateTimeImmutable($value);
+        $now = new DateTimeImmutable();
+        $date = (new DateTimeImmutable($value))
+            ->modify("+{$TIME_OFFSET_HOURS} hours");
 
-        if ($TIME_OFFSET_HOURS !== 0) {
-            $date = $date->modify(($TIME_OFFSET_HOURS > 0 ? '+' : '') . $TIME_OFFSET_HOURS . ' hours');
-        }
+        // Текущая дата с учётом смещения Владивостока.
+        $today = $now->modify("+{$TIME_OFFSET_HOURS} hours")->format('Y-m-d');
 
-        $today = new DateTimeImmutable('today');
         $dateOnly = $date->format('Y-m-d');
 
-        $days = (int)$today->diff(
-            new DateTimeImmutable($dateOnly)
-        )->format('%r%a');
+        $todayDate = new DateTimeImmutable($today);
+        $visitDate = new DateTimeImmutable($dateOnly);
+
+        $days = (int)$todayDate->diff($visitDate)->format('%r%a');
 
         if ($days === 0) {
             $label = 'Сегодня';
@@ -299,12 +297,9 @@ function display_time($value): string {
         } elseif ($days === -2) {
             $label = 'Позавчера';
         } elseif ($days >= -7 && $days <= -3) {
-    $label = abs($days) . ' ' . (
-        abs($days) === 3 || abs($days) === 4
-            ? 'дня назад'
-            : 'дней назад'
-    );
-} else {
+            $number = abs($days);
+            $label = $number . ' ' . ($number <= 4 ? 'дня' : 'дней') . ' назад';
+        } else {
             return $date->format('Y-m-d H:i:s');
         }
 

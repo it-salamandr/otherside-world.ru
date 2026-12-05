@@ -10,6 +10,9 @@ define('MONITOR_DB_NAME', 'g91465nk_monitor');
 define('MONITOR_DB_USER', 'g91465nk_monitor');
 define('MONITOR_DB_PASS', 'e0K!8CXTHGAy');
 
+// Количество часов, которое прибавляется ко всему отображаемому времени.
+$TIME_OFFSET_HOURS = 7;
+
 define('MONITOR_ADMIN_USER', 'admin');
 /* Сгенерируйте хеш командой: php -r "echo password_hash('ВАШ_ПАРОЛЬ', PASSWORD_DEFAULT), PHP_EOL;"
 qwerty21*/

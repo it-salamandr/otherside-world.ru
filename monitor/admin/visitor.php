@@ -6,8 +6,6 @@ admin_require_login();
 
 header('Content-Type: application/json; charset=utf-8');
 
-$TIME_OFFSET_HOURS = 7;
-
 function display_time($value): string {
     global $TIME_OFFSET_HOURS;
 
@@ -18,18 +16,19 @@ function display_time($value): string {
     }
 
     try {
-        $date = new DateTimeImmutable($value);
+        $now = new DateTimeImmutable();
+        $date = (new DateTimeImmutable($value))
+            ->modify("+{$TIME_OFFSET_HOURS} hours");
 
-        if ($TIME_OFFSET_HOURS !== 0) {
-            $date = $date->modify(($TIME_OFFSET_HOURS > 0 ? '+' : '') . $TIME_OFFSET_HOURS . ' hours');
-        }
+        // Текущая дата с учётом смещения Владивостока.
+        $today = $now->modify("+{$TIME_OFFSET_HOURS} hours")->format('Y-m-d');
 
-        $today = new DateTimeImmutable('today');
         $dateOnly = $date->format('Y-m-d');
 
-        $days = (int)$today->diff(
-            new DateTimeImmutable($dateOnly)
-        )->format('%r%a');
+        $todayDate = new DateTimeImmutable($today);
+        $visitDate = new DateTimeImmutable($dateOnly);
+
+        $days = (int)$todayDate->diff($visitDate)->format('%r%a');
 
         if ($days === 0) {
             $label = 'Сегодня';
