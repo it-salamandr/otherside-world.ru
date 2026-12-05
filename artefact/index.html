@@ -62,6 +62,23 @@ body {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
+.coin-row.covered {
+  opacity: .7;
+  background: rgba(143, 220, 192, .04);
+}
+.coin-row.covered .coin-main {
+  text-decoration: line-through;
+}
+.coin-row.covered input {
+  cursor: not-allowed;
+}
+.covered-tag {
+  color: var(--mint);
+  border-color: rgba(143, 220, 192, .4);
+  white-space: normal;
+  text-align: right;
+}
 </style>
 </head>
 <body>
@@ -650,7 +667,7 @@ const coinData = [
 ];
 const monthRoot = document.getElementById('coinMonths');
 const coinSearch = document.getElementById('coinSearch');
-let onlyUnowned = true;
+let onlyUnowned = false;
 const storageKey = 'iznanochka_coin_checks_v1';
 function loadChecks(){try{return JSON.parse(localStorage.getItem(storageKey)||'{}')}catch(e){return {}}}
 function saveChecks(obj){try{localStorage.setItem(storageKey,JSON.stringify(obj))}catch(e){}}
@@ -734,12 +751,30 @@ function isCoinChecked(line, key) {
 
   return coinData.some((month, mi) =>
     month.entries.some((entry, ei) =>
+      mi + '-' + ei !== key &&
       getCoinIdentity(entry) === identity &&
       !!checkedCoins[mi + '-' + ei]
     )
   );
 }
+
+function isCoinSelectedElsewhere(line, key) {
+  const identity = getCoinIdentity(line);
+
+  return coinData.some((month, mi) =>
+    month.entries.some((entry, ei) => {
+      const otherKey = mi + '-' + ei;
+      return otherKey !== key &&
+        getCoinIdentity(entry) === identity &&
+        !!checkedCoins[otherKey];
+    })
+  );
+}
+
 function isDayOccupied(monthIndex, day, excludeKey) {
+  // Проверяем не только прямые отметки в этом месяце,
+  // но и монеты, которые стали выбранными через совпадение
+  // страны с монетой из другого месяца.
   return coinData[monthIndex].entries.some((entry, ei) => {
     const key = monthIndex + '-' + ei;
 
@@ -747,7 +782,7 @@ function isDayOccupied(monthIndex, day, excludeKey) {
 
     const parsed = parseCoin(entry);
 
-    return parsed.day === day && !!checkedCoins[key];
+    return parsed.day === day && isCoinChecked(entry, key);
   });
 }
 function isOriginalChecked(line) {
@@ -821,16 +856,53 @@ function renderCoins() {
         .toLocaleLowerCase('ru');
 
       const key = mi + '-' + ei;
-      const checked = isCoinChecked(line, key);
-      const dayOccupied = isDayOccupied(mi, parsed.day, key);
+      const explicitlyChecked = !!checkedCoins[key];
+      const selectedElsewhere = !explicitlyChecked && isCoinSelectedElsewhere(line, key);
+      const dayOccupied = !explicitlyChecked && !selectedElsewhere &&
+        isDayOccupied(mi, parsed.day, key);
+      const selected = explicitlyChecked || selectedElsewhere || dayOccupied;
+      const disabled = selectedElsewhere || dayOccupied;
 
       const visible =
         (!query || full.includes(query)) &&
-        (!onlyUnowned || (!checked && !dayOccupied));
+        (!onlyUnowned || (!selected && !dayOccupied));
 
       if (visible) totalShown++;
 
-      return `<div class="coin-row ${checked ? 'checked' : ''}"
+      let status = '';
+
+if (selectedElsewhere) {
+  const selectedMonth = coinData.find((otherMonth, otherMi) =>
+    otherMonth.entries.some((entry, ei) =>
+      otherMi + '-' + ei !== key &&
+      getCoinIdentity(entry) === getCoinIdentity(line) &&
+      !!checkedCoins[otherMi + '-' + ei]
+    )
+  );
+
+  const monthName = selectedMonth?.name || '';
+const monthInCase = {
+  'Январь': 'январе',
+  'Февраль': 'феврале',
+  'Март': 'марте',
+  'Апрель': 'апреле',
+  'Май': 'мае',
+  'Июнь': 'июне',
+  'Июль': 'июле',
+  'Август': 'августе',
+  'Сентябрь': 'сентябре',
+  'Октябрь': 'октябре',
+  'Ноябрь': 'ноябре',
+  'Декабрь': 'декабре'
+};
+
+status = 'Уже выбрана данная монета' +
+  (monthName ? ' в ' + (monthInCase[monthName] || monthName.toLowerCase()) : '');
+} else if (dayOccupied) {
+  status = 'Уже выбрана другая монета на этот день';
+}
+
+      return `<div class="coin-row ${selected ? 'checked' : ''} ${disabled ? 'covered' : ''}"
              data-visible="${visible}"
              style="${visible ? '' : 'display:none'}">
 
@@ -838,7 +910,8 @@ function renderCoins() {
            id="coin-${key}"
            aria-label="Отметить ${escapeHtml(parsed.country)}"
            data-coin-key="${key}"
-           ${checked ? 'checked' : ''}>
+           ${selected ? 'checked' : ''}
+           ${disabled ? 'disabled' : ''}>
 
     <label class="coin-main" for="coin-${key}">
         <strong>${escapeHtml(parsed.country)}</strong>
@@ -848,7 +921,9 @@ function renderCoins() {
         </span>
     </label>
 
-    ${reuse ? `
+    ${status ? `
+        <span class="tag covered-tag">${status}</span>
+    ` : reuse ? `
         <span class="tag reuse">
             ${escapeHtml(parsed.detail)}
         </span>
@@ -863,11 +938,14 @@ function renderCoins() {
         .toLocaleLowerCase('ru');
 
       const key = mi + '-' + ei;
-      const checked = isCoinChecked(line, key);
-      const dayOccupied = isDayOccupied(mi, parsed.day, key);
+      const explicitlyChecked = !!checkedCoins[key];
+      const selectedElsewhere = !explicitlyChecked && isCoinSelectedElsewhere(line, key);
+      const dayOccupied = !explicitlyChecked && !selectedElsewhere &&
+        isDayOccupied(mi, parsed.day, key);
+      const selected = explicitlyChecked || selectedElsewhere || dayOccupied;
 
       return (!query || full.includes(query)) &&
-        (!onlyUnowned || (!checked && !dayOccupied));
+        (!onlyUnowned || !selected);
     }).length;
 
     const isOpen = query || openedMonths.has(String(mi));
