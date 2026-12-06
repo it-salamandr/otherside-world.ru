@@ -1462,7 +1462,8 @@ for (let index = 0; index < letters.length; index++) {
 <span class="description" style="text-align:center">Открывай скрытые горизонты, настрой сознание на частоту неизвестного и вливайся в наш межгалактический водоворот:<br><br>«найди своих настоящих прародителей<br>и свою запредельную половинку™».</span>
 <div style="text-align:center">
 <a href="./modules/7914Hz.mp3" class="mirror-link2" id="music-open">🎵 Наш Ритм</a>
-<a href="https://t.me/otherside_world" class="mirror-link" data-message="Перед переходом в Telegram вас на всякий случай подстрахует система «Зеркальный Предел». Продолжим?">💬 Наш Телеграм</a>
+<a href="https://t.me/otherside_world" class="mirror-link" target="_blank" data-message="Перед переходом в Telegram вас на всякий случай подстрахует система «Зеркальный Предел». Продолжим?">💬 Наш Телеграм</a>
+<a href="./profile.html" class="mirror-link" data-message="Переходя к авторизации, вы соглашаетесь на обработку персональных данных, необходимых для идентификации посетителя и сохранения выбранных параметров профиля. Продолжим?">🔐 Ваш профиль</a>
 </div>
 </div>
 </div>
@@ -1657,19 +1658,31 @@ document.querySelectorAll('.accordion-title').forEach(function(title){
 
 /* Подтверждение перехода для специальных ссылок. */
 document.querySelectorAll('.mirror-link').forEach(function(link){
-  link.addEventListener('click',function(e){
-    e.preventDefault();
-    var url=this.href;
-    document.getElementById('mirror-message').textContent=this.dataset.message||'Вы уверены, что хотите перейти?';
-    document.getElementById('mirror-modal').style.display='flex';
-    document.getElementById('mirror-yes').onclick=function(){
-      document.getElementById('mirror-modal').style.display='none';
-      window.open(url, '_blank');
-    };
-    document.getElementById('mirror-no').onclick=function(){
-      document.getElementById('mirror-modal').style.display='none';
-    };
-  });
+    link.addEventListener('click',function(e){
+        e.preventDefault();
+
+        var url = this.href;
+        var target = this.getAttribute('target');
+
+        document.getElementById('mirror-message').textContent =
+            this.dataset.message || 'Вы уверены, что хотите перейти?';
+
+        document.getElementById('mirror-modal').style.display = 'flex';
+
+        document.getElementById('mirror-yes').onclick = function(){
+            document.getElementById('mirror-modal').style.display = 'none';
+
+            if (target === '_blank') {
+                window.open(url, '_blank');
+            } else {
+                window.location.href = url;
+            }
+        };
+
+        document.getElementById('mirror-no').onclick = function(){
+            document.getElementById('mirror-modal').style.display = 'none';
+        };
+    });
 });
 
 

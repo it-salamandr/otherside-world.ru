@@ -116,7 +116,7 @@ body {
     <div class="checkline"><input type="checkbox" class="task-check" id="m3"><label for="m3">Две кисточки</label></div>
     <div class="checkline"><input type="checkbox" class="task-check" id="m6"><label for="m6">Твёрдый пластилин</label></div>
     <div class="checkline"><input type="checkbox" class="task-check" id="m18"><label for="m18">Небольшая прищепка с присоской (вертикальная)</label></div>
-	<div class="checkline"><input type="checkbox" class="task-check" id="m19"><label for="m19">Сетевой удлинитель 220В (если розетка будет находиться далеко от места установки артефакта) и/или сетевой USB-адаптер питания (если нужен для DDS-генератора)</label></div>
+	<div class="checkline"><input type="checkbox" class="task-check" id="m19"><label for="m19">Пластиковые мебельные ножки высотой 20 мм  и/или сетевой удлинитель 220В (если розетка будет находиться далеко от места размещения артефакта)</label></div>
 
    </div>
    <div class="span-6">
@@ -154,7 +154,7 @@ body {
    <li><div><strong>Соединить элементы пластилином.</strong><br>Заполнить пластилином места расположения монет, прищепки, участки вокруг камней и нижнюю часть зеркала, сформировав связующую цепь между элементами.</div></li>
    <li><div><strong>Окрасить пластилин по зонам.</strong><br>Восток — зелёный (Лунный камень находится посередине зелёной тройки); далее по часовой стрелке: юг — красный, запад — чёрный, север — синий. Боковые поверхности и поддон окрасить белым. Прищепку только снизу покрасить, в местах контакта с платформой.</div></li>
    <li><div><strong>Защитить окрашенные поверхности.</strong><br>Покрыть краску двумя слоями глянцевого акрилового лака. Приготовьтесь что это затянется, наносите слои очень тонко и ожидайте полного высыхания.</div></li>
-   <li><div><strong>Закрепить катушку-индуктор.</strong><br>Приклеить плоскую спиральную катушку-индуктор к нижней стороне платформы и подключить её к DDS-генератору.</div></li>
+   <li><div><strong>Закрепить катушку-индуктор.</strong><br>К днищу по бокам окружности платформы прийлейте ножки. Далее приклейте плоскую спиральную катушку-индуктор на центр днища платформы и подключите её к DDS-генератору. </div></li>
    <li><div><strong>Сориентировать артефакт.</strong><br>Направить артефакт на особый север ориентируясь по северу лимба у компаса (<a href="#section-6" class="scroll-link" onclick="scrollToElement('section-6'); return false;">см. раздел 6</a>).</div></li>
    <li><div><strong>Запуск генератора.</strong><br>Подключить DSS-генератор к электросети, при необходимости используя сетевой удлинитель. Включить генератор и настроить его на синусоидальный сигнал частотой <b>7914 Гц</b>. Генератор сформирует приманочную оболочку для привлечения внеземных за-разумников, которая послужит основой для выстраивания ими матриархальной системы. Отключать генератор только при необходимости проверить ориентировку по компасу.</div></li>
    <li>
@@ -648,7 +648,96 @@ function scrollToElement(id, offset = 20) {
 
 
 </div>
-<footer><center>Источник материалов: <a href="https://www.litres.ru/73084133/">«Иноагенты Бытия»</a>, <a href="https://www.litres.ru/72117967/">«Перелом Тетради Смерти»</a> и <a href="https://www.litres.ru/71113513/">«Бдилка за Пасьянсом Медичи»</a>.<br><br><a href="https://otherside-world.ru/">Другие проекты</a></center></footer>
+<footer><center>Источник материалов: <a href="https://www.litres.ru/73084133/">«Иноагенты Бытия»</a>, <a href="https://www.litres.ru/73220966/">«Архив Бессмертия»</a>, <a href="https://www.litres.ru/72117967/">«Перелом Тетради Смерти»</a> и <a href="https://www.litres.ru/71113513/">«Бдилка за Пасьянсом Медичи»</a>.<br><br><a target="_blank" href="https://t.me/otherside_world" id="telegram-link">💬Телеграм разработчика</a> |
+<a href="./profile.html" id="profile-link" class="a_info2">🔐Ваш профиль</a>
+
+<style>
+#profile-modal{display:none;position:fixed;inset:0;z-index:99999;background:#030a16d9;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
+#profile-modal.active{display:flex}
+#profile-modal .box{max-width:400px;width:100%;padding:28px 24px;border:1px solid #69dcdc55;border-radius:18px;background:linear-gradient(145deg,#142a38,#091722);box-shadow:0 15px 60px #0008;text-align:center;color:#d0dce3}
+#profile-modal .title{font-size:21px;color:#a5eeee;margin-bottom:15px;font-weight:600}
+#profile-modal .message{font-size:14px;line-height:1.6}
+#profile-modal .buttons{display:flex;gap:12px;margin-top:24px}
+#profile-modal button{flex:1;padding:12px;border-radius:9px;border:1px solid #69dcdc55;cursor:pointer;font-size:14px}
+#profile-yes{background:#397f86;color:white}
+#profile-no{background:#ffffff0d;color:#c5d5dc}
+</style>
+
+<div id="profile-modal">
+    <div class="box">
+        <div id="profile-icon" style="font-size:32px;margin-bottom:12px">🔐</div>
+        <div class="title">Подтверждение</div>
+        <div class="message" id="profile-message"></div>
+        <div class="buttons">
+            <button id="profile-yes">Да, продолжить</button>
+            <button id="profile-no">Нет</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+    var modal = document.getElementById('profile-modal');
+    var message = document.getElementById('profile-message');
+    var icon = document.getElementById('profile-icon');
+    var yes = document.getElementById('profile-yes');
+    var no = document.getElementById('profile-no');
+
+    var currentLink = null;
+
+    var profileLink = document.getElementById('profile-link');
+    var telegramLink = document.getElementById('telegram-link');
+
+    profileLink.addEventListener('click', function(e){
+        e.preventDefault();
+
+        currentLink = profileLink;
+        icon.textContent = '🔐';
+
+        message.textContent = 'Переходя к авторизации, вы соглашаетесь на обработку персональных данных, необходимых для идентификации посетителя и сохранения выбранных параметров профиля. Продолжим?';
+
+        modal.classList.add('active');
+    });
+
+    telegramLink.addEventListener('click', function(e){
+        e.preventDefault();
+
+        currentLink = telegramLink;
+        icon.textContent = '💬';
+
+        message.textContent = 'Перед переходом в Telegram вас на всякий случай подстрахует система «Зеркальный Предел». Продолжая, вы соглашаетесь на обработку технических данных посещения, необходимых для работы системы и регистрации перехода на внешний ресурс. Продолжим?';
+
+        modal.classList.add('active');
+    });
+
+    yes.onclick = function(){
+        if (!currentLink) return;
+
+        var link = currentLink;
+        currentLink = null;
+
+        modal.classList.remove('active');
+
+        if (link === telegramLink) {
+            window.open(link.href, '_blank');
+        } else {
+            location.href = link.href;
+        }
+    };
+
+    no.onclick = function(){
+        currentLink = null;
+        modal.classList.remove('active');
+    };
+
+    modal.addEventListener('click', function(e){
+        if(e.target === modal){
+            currentLink = null;
+            modal.classList.remove('active');
+        }
+    });
+})();
+</script></center></footer>
 </div>
 <script>
 const coinData = [

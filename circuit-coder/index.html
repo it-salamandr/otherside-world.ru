@@ -823,8 +823,96 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <center style="padding:0px">
         Посл. версия 2.0 |
-        <a target="_blank" href="https://t.me/otherside_world">телеграм разработчика</a> |
-        <a href="https://otherside-world.ru/">другие проекты</a>
+        <a target="_blank" href="https://t.me/otherside_world" id="telegram-link">💬Телеграм разработчика</a> |
+<a href="./profile.html" id="profile-link" class="a_info2">🔐Ваш профиль</a>
+
+<style>
+#profile-modal{display:none;position:fixed;inset:0;z-index:99999;background:#030a16d9;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
+#profile-modal.active{display:flex}
+#profile-modal .box{max-width:400px;width:100%;padding:28px 24px;border:1px solid #69dcdc55;border-radius:18px;background:linear-gradient(145deg,#142a38,#091722);box-shadow:0 15px 60px #0008;text-align:center;color:#d0dce3}
+#profile-modal .title{font-size:21px;color:#a5eeee;margin-bottom:15px;font-weight:600}
+#profile-modal .message{font-size:14px;line-height:1.6}
+#profile-modal .buttons{display:flex;gap:12px;margin-top:24px}
+#profile-modal button{flex:1;padding:12px;border-radius:9px;border:1px solid #69dcdc55;cursor:pointer;font-size:14px}
+#profile-yes{background:#397f86;color:white}
+#profile-no{background:#ffffff0d;color:#c5d5dc}
+</style>
+
+<div id="profile-modal">
+    <div class="box">
+        <div id="profile-icon" style="font-size:32px;margin-bottom:12px">🔐</div>
+        <div class="title">Подтверждение</div>
+        <div class="message" id="profile-message"></div>
+        <div class="buttons">
+            <button id="profile-yes">Да, продолжить</button>
+            <button id="profile-no">Нет</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+    var modal = document.getElementById('profile-modal');
+    var message = document.getElementById('profile-message');
+    var icon = document.getElementById('profile-icon');
+    var yes = document.getElementById('profile-yes');
+    var no = document.getElementById('profile-no');
+
+    var currentLink = null;
+
+    var profileLink = document.getElementById('profile-link');
+    var telegramLink = document.getElementById('telegram-link');
+
+    profileLink.addEventListener('click', function(e){
+        e.preventDefault();
+
+        currentLink = profileLink;
+        icon.textContent = '🔐';
+
+        message.textContent = 'Переходя к авторизации, вы соглашаетесь на обработку персональных данных, необходимых для идентификации посетителя и сохранения выбранных параметров профиля. Продолжим?';
+
+        modal.classList.add('active');
+    });
+
+    telegramLink.addEventListener('click', function(e){
+        e.preventDefault();
+
+        currentLink = telegramLink;
+        icon.textContent = '💬';
+
+        message.textContent = 'Перед переходом в Telegram вас на всякий случай подстрахует система «Зеркальный Предел». Продолжая, вы соглашаетесь на обработку технических данных посещения, необходимых для работы системы и регистрации перехода на внешний ресурс. Продолжим?';
+
+        modal.classList.add('active');
+    });
+
+    yes.onclick = function(){
+        if (!currentLink) return;
+
+        var link = currentLink;
+        currentLink = null;
+
+        modal.classList.remove('active');
+
+        if (link === telegramLink) {
+            window.open(link.href, '_blank');
+        } else {
+            location.href = link.href;
+        }
+    };
+
+    no.onclick = function(){
+        currentLink = null;
+        modal.classList.remove('active');
+    };
+
+    modal.addEventListener('click', function(e){
+        if(e.target === modal){
+            currentLink = null;
+            modal.classList.remove('active');
+        }
+    });
+})();
+</script>
     </center>
 
     <!-- Управление справкой -->
