@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,273 +8,50 @@
 <link rel="icon" type="image/png" href="./modules/iznanochka_mira.ico">
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+body{margin:0;padding:30px 15px;background:#0b1220 url('./modules/auth.png') center center / cover fixed no-repeat;color:#e2e8f0;font-family:Arial,sans-serif}
+.profile{max-width:600px;margin:30px auto;padding:28px;background:#111c2e;border:1px solid #26364e;border-radius:14px}
+h1{margin:0 0 22px;font-size:24px}
+.subtitle{color:#94a3b8;font-size:14px;margin-bottom:28px}
+.back-home{display:inline-block;margin:0 0 22px;color:#7dd3fc;font-size:14px;text-decoration:none}
+.back-home:hover{color:#fff}
+label{display:block;margin-bottom:9px;font-size:14px;font-weight:700}
+input{width:100%;padding:13px;border:1px solid #34445d;border-radius:8px;background:#0b1525;color:#fff;font-size:15px;outline:none}
+input:focus{border-color:#38bdf8}
+.field{margin-bottom:23px}
+.email-row{display:flex;gap:9px}
+.email-row input{flex:1;min-width:0}
+.send-code-button{flex:0 0 auto;width:auto;padding:0 16px;background:#334155;white-space:nowrap}
+.send-code-button:hover{background:#475569}
+.send-code-button:disabled{opacity:.6;cursor:wait}
+.status-options{display:grid;gap:12px}
+.status-option{position:relative;display:flex;align-items:flex-start;gap:13px;padding:17px;border:1px solid #334155;border-radius:11px;background:#0d192a;cursor:pointer;transition:.2s}
+.status-option:hover{border-color:#64748b;background:#142238}
+.status-option.selected{border-color:#38bdf8;background:#142b42;box-shadow:0 0 0 1px rgba(56,189,248,.15)}
+.status-option input{display:none}
+.status-radio{flex:0 0 19px;width:19px;height:19px;margin-top:1px;border:2px solid #64748b;border-radius:50%;position:relative}
+.status-option.selected .status-radio{border-color:#38bdf8}
+.status-option.selected .status-radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#38bdf8}
+.status-content{display:block;flex:1;min-width:0}
+.status-title{display:block;color:#e2e8f0;font-size:15px;font-weight:700;line-height:1.4}
+.status-option.selected .status-title{color:#7dd3fc}
+.status-description{display:block;margin-top:8px;color:#94a3b8;font-size:13px;line-height:1.55}
+.status-option:not(.selected) .status-description{display:none}
+button{width:100%;padding:14px;border:0;border-radius:8px;background:#0284c7;color:white;font-size:15px;font-weight:700;cursor:pointer}
+button:hover{background:#0369a1}
+button:disabled{opacity:.6;cursor:wait}
+.message{padding:12px;margin-bottom:20px;border-radius:7px;font-size:14px}
+.error{background:#451d26;color:#fca5a5}
+.success{background:#123b30;color:#86efac}
+.user-id{margin-top:20px;color:#64748b;font-size:12px;text-align:center}
+@media(max-width:480px){
+.profile{padding:20px;margin:10px auto}
+.email-row{flex-direction:column}
+.send-code-button{width:100%;padding:13px}
 }
-
-body {
-    margin: 0;
-    padding: 30px 15px;
-    background: #0b1220 url('./modules/auth.png') center center / cover fixed no-repeat;
-    color: #e2e8f0;
-    font-family: Arial, sans-serif;
-}
-
-.profile {
-    max-width: 600px;
-    margin: 30px auto;
-    padding: 28px;
-    background: #111c2e;
-    border: 1px solid #26364e;
-    border-radius: 14px;
-}
-
-h1 {
-    margin: 0 0 22px;
-    font-size: 24px;
-}
-
-.subtitle {
-    color: #94a3b8;
-    font-size: 14px;
-    margin-bottom: 28px;
-}
-
-.back-home {
-    display: inline-block;
-    margin: 0 0 22px;
-    color: #7dd3fc;
-    font-size: 14px;
-    text-decoration: none;
-}
-
-.back-home:hover {
-    color: #fff;
-}
-
-label {
-    display: block;
-    margin-bottom: 9px;
-    font-size: 14px;
-    font-weight: 700;
-}
-
-input {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid #34445d;
-    border-radius: 8px;
-    background: #0b1525;
-    color: #fff;
-    font-size: 15px;
-    outline: none;
-}
-
-input:focus {
-    border-color: #38bdf8;
-}
-
-.field {
-    margin-bottom: 23px;
-}
-
-.email-row {
-    display: flex;
-    gap: 9px;
-}
-
-.email-row input {
-    flex: 1;
-    min-width: 0;
-}
-
-.send-code-button {
-    flex: 0 0 auto;
-    width: auto;
-    padding: 0 16px;
-    background: #334155;
-    white-space: nowrap;
-}
-
-.send-code-button:hover {
-    background: #475569;
-}
-
-.send-code-button:disabled {
-    opacity: .6;
-    cursor: wait;
-}
-
-.status-options {
-    display: grid;
-    gap: 12px;
-}
-
-.status-option {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    gap: 13px;
-    padding: 17px;
-    border: 1px solid #334155;
-    border-radius: 11px;
-    background: #0d192a;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.status-option:hover {
-    border-color: #64748b;
-    background: #142238;
-}
-
-.status-option.selected {
-    border-color: #38bdf8;
-    background: #142b42;
-    box-shadow: 0 0 0 1px rgba(56,189,248,.15);
-}
-
-.status-option input {
-    display: none;
-}
-
-.status-radio {
-    flex: 0 0 19px;
-    width: 19px;
-    height: 19px;
-    margin-top: 1px;
-    border: 2px solid #64748b;
-    border-radius: 50%;
-    position: relative;
-}
-
-.status-option.selected .status-radio {
-    border-color: #38bdf8;
-}
-
-.status-option.selected .status-radio::after {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    border-radius: 50%;
-    background: #38bdf8;
-}
-
-.status-content {
-    display: block;
-    flex: 1;
-    min-width: 0;
-}
-
-.status-title {
-    display: block;
-    color: #e2e8f0;
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.4;
-}
-
-.status-option.selected .status-title {
-    color: #7dd3fc;
-}
-
-.status-description {
-    display: block;
-    margin-top: 8px;
-    color: #94a3b8;
-    font-size: 13px;
-    line-height: 1.55;
-}
-
-.status-option:not(.selected) .status-description {
-    display: none;
-}
-
-button {
-    width: 100%;
-    padding: 14px;
-    border: 0;
-    border-radius: 8px;
-    background: #0284c7;
-    color: white;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #0369a1;
-}
-
-button:disabled {
-    opacity: .6;
-    cursor: wait;
-}
-
-.message {
-    padding: 12px;
-    margin-bottom: 20px;
-    border-radius: 7px;
-    font-size: 14px;
-}
-
-.error {
-    background: #451d26;
-    color: #fca5a5;
-}
-
-.success {
-    background: #123b30;
-    color: #86efac;
-}
-
-.user-id {
-    margin-top: 20px;
-    color: #64748b;
-    font-size: 12px;
-    text-align: center;
-}
-
-@media(max-width: 480px) {
-    .profile {
-        padding: 20px;
-        margin: 10px auto;
-    }
-
-    .email-row {
-        flex-direction: column;
-    }
-
-    .send-code-button {
-        width: 100%;
-        padding: 13px;
-    }
-}
-.loading {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 14px;
-    margin-bottom: 20px;
-    border-radius: 7px;
-    background: #142b42;
-    color: #7dd3fc;
-    font-size: 14px;
-}
-
-.loading-spinner {
-    width: 17px;
-    height: 17px;
-    flex: 0 0 17px;
-    border: 2px solid #334155;
-    border-top-color: #38bdf8;
-    border-radius: 50%;
-    animation: spin .8s linear infinite;
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
+.loading{display:flex;align-items:center;gap:11px;padding:14px;margin-bottom:20px;border-radius:7px;background:#142b42;color:#7dd3fc;font-size:14px}
+.loading-spinner{width:17px;height:17px;flex:0 0 17px;border:2px solid #334155;border-top-color:#38bdf8;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 
@@ -289,12 +67,13 @@ button:disabled {
         Изнаночка Мира · Выбор предназначения и вектора развития
     </div>
 
+    <!-- Сообщения загрузки профиля и отправки кода -->
     <div id="message">
-    <div class="loading">
-        <span class="loading-spinner"></span>
-        Подключение к серверу, загрузка профиля...
+        <div class="loading">
+            <span class="loading-spinner"></span>
+            Подключение к серверу, загрузка профиля...
+        </div>
     </div>
-</div>
 
     <form id="profile-form" style="display:none;">
 
@@ -339,6 +118,9 @@ button:disabled {
             <div class="status-options" id="status-options"></div>
         </div>
 
+        <!-- Сообщения сохранения профиля -->
+        <div id="form-message"></div>
+
         <button type="submit" id="save-button">Сохранить изменения</button>
 
         <div class="user-id" id="user-id"></div>
@@ -365,6 +147,7 @@ button:disabled {
     }
 
     var message = document.getElementById('message');
+    var formMessage = document.getElementById('form-message');
     var profileForm = document.getElementById('profile-form');
     var statusOptions = document.getElementById('status-options');
     var saveButton = document.getElementById('save-button');
@@ -378,12 +161,17 @@ button:disabled {
         'Создатель мироздания': 'Мне близко воспринимать себя как участника глобальных преобразований, влияющего на действительность через волю, решения и намерения.'
     };
 
-    function showMessage(text, type) {
-        message.innerHTML = '';
+    function showMessage(text, type, target) {
+
+        var container = target === 'form' ? formMessage : message;
+
+        container.innerHTML = '';
+
         var box = document.createElement('div');
         box.className = 'message ' + type;
         box.textContent = text;
-        message.appendChild(box);
+
+        container.appendChild(box);
     }
 
     function request(url, data) {
@@ -461,28 +249,28 @@ button:disabled {
     }
 
     request(API_URL, {
-    action: 'load',
-    token: token
-}).then(function(result) {
+        action: 'load',
+        token: token
+    }).then(function(result) {
 
-    if (!result.ok) {
-        showMessage(result.error || 'Не удалось загрузить профиль.', 'error');
-        return;
-    }
+        if (!result.ok) {
+            showMessage(result.error || 'Не удалось загрузить профиль.', 'error');
+            return;
+        }
 
-    document.getElementById('user_email').value = result.visitor.user_email || '';
+        document.getElementById('user_email').value = result.visitor.user_email || '';
 
-    renderStatuses(result.visitor.user_status || '');
+        renderStatuses(result.visitor.user_status || '');
 
-    document.getElementById('user-id').textContent =
-        'ID пользователя: ' + (result.visitor.user_id || 'будет назначен автоматически');
+        document.getElementById('user-id').textContent =
+            'ID пользователя: ' + (result.visitor.user_id || 'будет назначен автоматически');
 
-    profileForm.style.display = 'block';
-    message.innerHTML = '';
+        profileForm.style.display = 'block';
+        message.innerHTML = '';
 
-}).catch(function() {
-    showMessage('Ошибка соединения с сервером.', 'error');
-});
+    }).catch(function() {
+        showMessage('Ошибка соединения с сервером.', 'error');
+    });
 
     sendCodeButton.addEventListener('click', function() {
 
@@ -506,7 +294,7 @@ button:disabled {
                 return;
             }
 
-            showMessage('Код подтверждения отправлен на ' + email + '.', 'success');
+            showMessage('Код подтверждения отправлен на ' + email, 'success');
 
             document.getElementById('user_email_code').focus();
 
@@ -532,12 +320,12 @@ button:disabled {
         var status = selected ? selected.value : '';
 
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            showMessage('Введите корректный email.', 'error');
+            showMessage('Введите корректный email.', 'error', 'form');
             return;
         }
 
         if (!/^[0-9]{4}$/.test(code)) {
-            showMessage('Введите четырёхзначный код из письма.', 'error');
+            showMessage('Введите четырёхзначный код из письма.', 'error', 'form');
             return;
         }
 
@@ -552,11 +340,11 @@ button:disabled {
         }).then(function(result) {
 
             if (!result.ok) {
-                showMessage(result.error || 'Не удалось сохранить данные.', 'error');
+                showMessage(result.error || 'Не удалось сохранить данные.', 'error', 'form');
                 return;
             }
 
-            showMessage('Данные успешно сохранены.', 'success');
+            showMessage('Данные успешно сохранены.', 'success', 'form');
 
             document.getElementById('user_email_code').value = '';
 
@@ -564,7 +352,7 @@ button:disabled {
                 'ID пользователя: ' + result.user_id;
 
         }).catch(function() {
-            showMessage('Ошибка соединения с сервером.', 'error');
+            showMessage('Ошибка соединения с сервером.', 'error', 'form');
         }).finally(function() {
             saveButton.disabled = false;
         });
