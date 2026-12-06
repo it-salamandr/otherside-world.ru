@@ -742,7 +742,50 @@ function insertSymvol(el, text, description) {
                     <span class="separator">|</span>
                     <a class="a_info2" href="#"  onclick="document.getElementById('instukciya').style.display = 'flex';return false;">Инструкции</a> 
                     <span class="separator">|</span>
-                    <a class="a_info2" href="https://otherside-world.ru/">Другие проекты</a>
+                    <a href="./profile.html" id="profile-link" class="a_info2">🔐 Ваш профиль</a>
+
+<style>
+#profile-modal{display:none;position:fixed;inset:0;z-index:99999;background:#030a16d9;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
+#profile-modal.active{display:flex}
+#profile-modal .box{max-width:400px;width:100%;padding:28px 24px;border:1px solid #69dcdc55;border-radius:18px;background:linear-gradient(145deg,#142a38,#091722);box-shadow:0 15px 60px #0008;text-align:center;color:#d0dce3}
+#profile-modal .title{font-size:21px;color:#a5eeee;margin-bottom:15px;font-weight:600}
+#profile-modal .buttons{display:flex;gap:12px;margin-top:24px}
+#profile-modal button{flex:1;padding:12px;border-radius:9px;border:1px solid #69dcdc55;cursor:pointer;font-size:14px}
+#profile-yes{background:#397f86;color:white}
+#profile-no{background:#ffffff0d;color:#c5d5dc}
+</style>
+
+<div id="profile-modal">
+    <div class="box">
+        <div style="font-size:32px;margin-bottom:12px">🔐</div>
+        <div class="title">Подтверждение</div>
+        <div>Переходя к авторизации, вы соглашаетесь на обработку персональных данных, необходимых для идентификации посетителя и сохранения выбранных параметров профиля. Продолжим?</div>
+        <div class="buttons">
+            <button id="profile-yes">Да, продолжить</button>
+            <button id="profile-no">Нет</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+    var link=document.getElementById('profile-link');
+    var modal=document.getElementById('profile-modal');
+    link.addEventListener('click',function(e){
+        e.preventDefault();
+        modal.classList.add('active');
+    });
+    document.getElementById('profile-yes').onclick=function(){
+        location.href=link.href;
+    };
+    document.getElementById('profile-no').onclick=function(){
+        modal.classList.remove('active');
+    };
+    modal.addEventListener('click',function(e){
+        if(e.target===modal) modal.classList.remove('active');
+    });
+})();
+</script>
                 </center>
             </p>
         </div>

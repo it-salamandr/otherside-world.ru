@@ -1,0 +1,4 @@
+RewriteEngine On
+
+RewriteCond %{HTTP_HOST} ^www\.otherside-world\.ru$ [NC]
+RewriteRule ^(.*)$ https://otherside-world.ru/$1 [R=301,L]

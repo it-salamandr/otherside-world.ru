@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
 
     $visitorId = (int)($_POST['visitor_id'] ?? 0);
     $userIdRaw = trim((string)($_POST['user_id'] ?? ''));
-    $userName = trim((string)($_POST['user_name'] ?? ''));
+    $userEmail = trim((string)($_POST['user_email'] ?? ''));
     $userStatus = trim((string)($_POST['user_status'] ?? ''));
 
     if ($visitorId <= 0) {
@@ -72,20 +72,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
     }
 
     $userId = $userIdRaw === '' ? 0 : (int)$userIdRaw;
-    $userName = mb_substr($userName, 0, 255);
+    $userEmail = mb_substr($userEmail, 0, 255);
     $userStatus = mb_substr($userStatus, 0, 255);
 
     $stmt = $db->prepare("
         UPDATE monitor_visitors
-        SET user_id = ?, user_name = ?, user_status = ?
+        SET user_id = ?, user_email = ?, user_status = ?
         WHERE id = ?
     ");
-    $stmt->execute([$userId, $userName !== '' ? $userName : null, $userStatus !== '' ? $userStatus : null, $visitorId]);
+    $stmt->execute([$userId, $userEmail !== '' ? $userEmail : null, $userStatus !== '' ? $userStatus : null, $visitorId]);
 
     echo json_encode([
         'ok' => true,
         'user_id' => $userId,
-        'user_name' => $userName,
+        'user_email' => $userEmail,
         'user_status' => $userStatus
     ], JSON_UNESCAPED_UNICODE);
 
@@ -150,7 +150,7 @@ if ($q !== '') {
         $where[] = "(
             v.os LIKE ?
             OR v.device LIKE ?
-            OR v.user_name LIKE ?
+            OR v.user_email LIKE ?
             OR v.last_url LIKE ?
             OR EXISTS (
                 SELECT 1
@@ -340,7 +340,7 @@ function duration(int $seconds): string {
 <main class="wrap">
 
 <form class="search" method="get">
-<input name="q" value="<?=h($q)?>" placeholder="ID авторизованного, инициалы авторизованного, источник захода или адрес страницы">
+<input name="q" value="<?=h($q)?>" placeholder="ID профиля, email профиля, источник захода или адрес страницы">
 <?php if ($showBots): ?><input type="hidden" name="bots" value="1"><?php endif; ?>
 <?php if ($botMonthOnly): ?><input type="hidden" name="bot_month" value="1"><?php endif; ?>
 <button>Найти</button>
@@ -365,7 +365,7 @@ function duration(int $seconds): string {
 <table>
 <thead>
 <tr>
-<th><?= !$showBots ? 'Посетитель' : 'Бот' ?></th>
+<th><?= !$showBots ? 'Браузер' : 'Бот' ?></th>
 <th><?= !$showBots ? 'Последняя страница' : 'Запрос' ?></th>
 <th><?= !$showBots ? 'Последняя активность' : 'Время запроса' ?></th>
 <th>Посещений</th>
@@ -377,7 +377,7 @@ function duration(int $seconds): string {
 
 <?php foreach ($visitors as $v): ?>
 <?php
-$hasIdentity = ((int)$v['user_id'] > 0) || trim((string)$v['user_name']) !== '';
+$hasIdentity = trim((string)$v['user_email']) !== '';
 ?>
 <tr>
 
@@ -388,33 +388,39 @@ $hasIdentity = ((int)$v['user_id'] > 0) || trim((string)$v['user_name']) !== '';
     class="identity-edit"
     data-visitor-id="<?= (int)$v['id'] ?>"
     data-user-id="<?= (int)$v['user_id'] ?>"
-    data-user-name="<?=h($v['user_name'])?>"
-    data-user-status="<?=h($v['user_status'])?>"
+    data-user-email="<?= h($v['user_email']) ?>"
+    data-user-status="<?= h($v['user_status']) ?>"
     title="Нажмите, чтобы изменить данные посетителя"
 >
-<?php if ($hasIdentity): ?>
+    <?php if ($hasIdentity): ?>
 
-    <?php if (trim((string)$v['user_name']) !== ''): ?>
+        <?php if (trim((string)$v['user_email']) !== ''): ?>
+            <span class="identity-name">
+                <?= h($v['user_email']) ?>
 
-        <span class="identity-name">
-        
-        <?=h($v['user_name'])?>
-    <?php if (trim((string)$v['user_status']) !== ''): ?>
-        <span class="identity-status">(ID: <?= (int)$v['user_id'] ?> / <?=h($v['user_status'])?>)</span>
+                <?php if (trim((string)$v['user_status']) !== ''): ?>
+                    <span class="identity-status">
+                        (ID: <?= (int)$v['user_id'] ?> / <?= h($v['user_status']) ?>)
+                    </span>
+                <?php endif; ?>
+            </span>
+
+            <small>
+                <?= h($v['device']) ?> · <?= h($v['os']) ?> · <?= h($v['browser']) ?>
+            </small>
+        <?php endif; ?>
+
+    <?php else: ?>
+
+        <span class="no-identity-name">
+            Без авторизации №<?= sprintf('%03d', (int)$v['id']) ?>
+        </span>
+
+        <small>
+            <?= h($v['device']) ?> · <?= h($v['os']) ?> · <?= h($v['browser']) ?>
+        </small>
+
     <?php endif; ?>
-    </span>
-    <?php endif; ?>
-
-
-    <?php if (trim((string)$v['user_name']) !== ''): ?>
-        <small><?php if ((int)$v['user_id'] > 0): ?>
-        
-    <?php endif; ?><?=h($v['device'])?> · <?=h($v['os'])?> · <?=h($v['browser'])?></small>
-    <?php endif; ?>
-<?php else: ?>
-    <span class="no-identity-name"> Браузер №<?= sprintf('%03d', (int)$v['id']) ?> </span>
-    <small><?=h($v['device'])?> · <?=h($v['os'])?> · <?=h($v['browser'])?></small>
-<?php endif; ?>
 </button>
 </td>
 
@@ -507,35 +513,35 @@ $hasIdentity = ((int)$v['user_id'] > 0) || trim((string)$v['user_name']) !== '';
 var TIME_OFFSET_HOURS = <?= json_encode($TIME_OFFSET_HOURS) ?>;
 var historySearchQueries = {};
 
-/* Редактирование user_id и user_name */
+/* Редактирование user */
 document.querySelectorAll('.identity-edit').forEach(function(btn) {
     btn.addEventListener('click', function() {
         var visitorId = this.dataset.visitorId;
         var userId = this.dataset.userId || '';
-        var userName = this.dataset.userName || '';
+        var userEmail = this.dataset.userEmail || '';
         var userStatus = this.dataset.userStatus || '';
 
-        var newUserId = prompt('ID пользователя (оставьте пустым, если отсутствует):', userId);
+        var newUserId = prompt('ID посетителя (оставьте пустым, если отсутствует):', userId);
         if (newUserId === null) return;
 
         newUserId = newUserId.trim();
 
         if (newUserId !== '' && !/^\d+$/.test(newUserId)) {
-            alert('ID пользователя должен содержать только цифры');
+            alert('ID посетителя должен содержать только цифры');
             return;
         }
 
-        var newUserName = prompt('Имя пользователя:', userName);
-        if (newUserName === null) return;
+        var newUserEmail = prompt('Email посетителя:', userEmail);
+        if (newUserEmail === null) return;
 
-        var newUserstatus = prompt('Статус пользователя:', userStatus);
+        var newUserstatus = prompt('Статус посетителя:', userStatus);
         if (newUserstatus === null) return;
 
         var form = new URLSearchParams();
         form.append('action', 'update_identity');
         form.append('visitor_id', visitorId);
         form.append('user_id', newUserId);
-        form.append('user_name', newUserName.trim());
+        form.append('user_email', newUserEmail.trim());
         form.append('user_status', newUserstatus.trim());
 
         fetch('index.php', {
@@ -2139,7 +2145,7 @@ table:not(.inner) thead {
 }
 
 table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(1)::before {
-    content: "<?= !$showBots ? 'Посетитель' : 'Бот' ?>";
+    content: "<?= !$showBots ? 'Браузер' : 'Бот' ?>";
 }
 
 table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(2)::before {
