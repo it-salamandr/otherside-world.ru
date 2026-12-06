@@ -146,7 +146,6 @@ if ($userId <= 0) {
         UPDATE monitor_visitors
         SET user_id = ?,
             user_email = ?,
-            user_email_code = NULL,
             user_status = ?
         WHERE id = ?
           AND user_email = ?
