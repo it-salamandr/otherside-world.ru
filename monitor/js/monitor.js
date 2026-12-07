@@ -60,10 +60,27 @@
         else if (/Safari\//i.test(ua)) browser = 'Safari';
 
         if (/Android/i.test(ua)) os = 'Android';
-        else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
-        else if (/Windows/i.test(ua)) os = 'Windows';
-        else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
-        else if (/Linux/i.test(ua)) os = 'Linux';
+else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+else if (/Windows Phone|Windows Mobile/i.test(ua)) os = 'Windows Mobile';
+else if (/Windows NT 10/i.test(ua)) os = 'Windows 10/11';
+else if (/Windows NT 6\.3/i.test(ua)) os = 'Windows 8.1';
+else if (/Windows NT 6\.2/i.test(ua)) os = 'Windows 8';
+else if (/Windows NT 6\.1/i.test(ua)) os = 'Windows 7';
+else if (/Windows NT 6\.0/i.test(ua)) os = 'Windows Vista';
+else if (/Windows NT 5\.1|Windows XP/i.test(ua)) os = 'Windows XP';
+else if (/Windows/i.test(ua)) os = 'Windows';
+else if (/CrOS/i.test(ua)) os = 'ChromeOS';
+else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+else if (/Ubuntu/i.test(ua)) os = 'Ubuntu';
+else if (/Fedora/i.test(ua)) os = 'Fedora';
+else if (/Debian/i.test(ua)) os = 'Debian';
+else if (/Linux Mint/i.test(ua)) os = 'Linux Mint';
+else if (/FreeBSD/i.test(ua)) os = 'FreeBSD';
+else if (/OpenBSD/i.test(ua)) os = 'OpenBSD';
+else if (/Linux/i.test(ua)) os = 'Linux';
+else if (/Tizen/i.test(ua)) os = 'Tizen';
+else if (/KaiOS/i.test(ua)) os = 'KaiOS';
+else if (/webOS/i.test(ua)) os = 'webOS';
 
         if (/Mobi|Android|iPhone|iPod/i.test(ua)) device = 'Mobile';
         else if (/iPad|Tablet/i.test(ua)) device = 'Tablet';

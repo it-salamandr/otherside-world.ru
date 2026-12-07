@@ -8,7 +8,8 @@ header('Content-Type: application/json; charset=utf-8');
 $db = monitor_db();
 
 function response(array $data, int $code = 200): void {
-    http_response_code($code);
+    //http_response_code($code);
+    http_response_code(200);
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -143,27 +144,23 @@ if ($userId <= 0) {
 }
 
     $stmt = $db->prepare('
-        UPDATE monitor_visitors
-        SET user_id = ?,
-            user_email = ?,
-            user_status = ?
-        WHERE id = ?
-          AND user_email = ?
-          AND user_email_code = ?
-    ');
+    UPDATE monitor_visitors
+    SET user_id = ?,
+        user_email = ?,
+        user_status = ?
+    WHERE id = ?
+      AND user_email = ?
+      AND user_email_code = ?
+');
 
-    $stmt->execute([
-        $userId,
-        $email,
-        $status,
-        $visitor['id'],
-        $email,
-        $code
-    ]);
-
-    if ($stmt->rowCount() !== 1) {
-        throw new RuntimeException('Код подтверждения больше не действителен.');
-    }
+$stmt->execute([
+    $userId,
+    $email,
+    $status,
+    $visitor['id'],
+    $email,
+    $code
+]);
 
     $db->commit();
 
