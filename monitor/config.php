@@ -3,9 +3,19 @@ declare(strict_types=1);
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
-header('Access-Control-Allow-Origin: ' . ($origin ?: '*'));
+$allowedOrigins = [
+    'https://otherside-world.ru',
+    'null'
+];
+
+if (in_array($origin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $origin);
+    header('Access-Control-Allow-Credentials: true');
+    header('Vary: Origin');
+}
+
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, X-Monitor-Key');
 header('Access-Control-Max-Age: 86400');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -26,8 +36,7 @@ define('MONITOR_DB_PASS', 'e0K!8CXTHGAy');
 $TIME_OFFSET_HOURS = 7;
 
 define('MONITOR_ADMIN_USER', 'admin');
-/* Сгенерируйте хеш командой: php -r "echo password_hash('ВАШ_ПАРОЛЬ', PASSWORD_DEFAULT), PHP_EOL;"
-qwerty21*/
+/* Сгенерируйте хеш командой: php -r "echo password_hash('ВАШ_ПАРОЛЬ', PASSWORD_DEFAULT), PHP_EOL;"*/
 define('MONITOR_ADMIN_PASSWORD_HASH', '$2y$10$cZfR343CWoCHss8ofxIy8uf/NxCx1TefKaBut9vzxYueUf4oXlmri');
 
 define('MONITOR_COOKIE_NAME', 'om_visitor');

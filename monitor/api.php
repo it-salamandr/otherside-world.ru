@@ -9,29 +9,6 @@ require __DIR__ . '/config.php';
  * на домене otherside-world.ru.
  */
 
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-
-if ($origin === 'null') {
-    header('Access-Control-Allow-Origin: null');
-    header('Access-Control-Allow-Credentials: true');
-    header('Vary: Origin');
-} elseif ($origin !== '') {
-    header('Access-Control-Allow-Origin: ' . $origin);
-    header('Access-Control-Allow-Credentials: true');
-    header('Vary: Origin');
-} else {
-    header('Access-Control-Allow-Origin: *');
-}
-
-header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, X-Monitor-Key');
-header('Access-Control-Max-Age: 86400');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(204);
-    exit;
-}
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     monitor_json(['ok' => false, 'error' => 'POST required'], 405);
 }
@@ -96,48 +73,6 @@ try {
             (string)($_SERVER['REMOTE_ADDR'] ?? '') . MONITOR_API_KEY
         );
 
-        // Определение поисковых роботов и парсеров
-        if ($browser == 'Unknown') {
-
-            $botPatterns = [
-                'GoogleBot' => 'Googlebot|Google-InspectionTool|GoogleOther',
-                'YandexBot' => 'YandexBot|YandexImages|YandexVideo|YandexAccessibilityBot',
-                'BingBot' => 'bingbot|BingPreview',
-                'BaiduBot' => 'Baiduspider',
-                'DuckDuckBot' => 'DuckDuckBot',
-                'AppleBot' => 'Applebot',
-                'AhrefsBot' => 'AhrefsBot',
-                'SemrushBot' => 'SemrushBot',
-                'MJ12Bot' => 'MJ12bot',
-                'ScreamingFrog' => 'Screaming Frog',
-                'PetalBot' => 'PetalBot',
-                'FacebookBot' => 'facebookexternalhit|Facebot',
-                'TelegramBot' => 'TelegramBot',
-                'TwitterBot' => 'Twitterbot',
-                'LinkedInBot' => 'LinkedInBot',
-                'DiscordBot' => 'Discordbot',
-                'PinterestBot' => 'Pinterestbot',
-                'Bytespider' => 'Bytespider',
-                'DotBot' => 'DotBot',
-                'MegaIndex' => 'MegaIndex',
-                'Scrapy' => 'Scrapy',
-                'PythonBot' => 'python-requests|Python-urllib|aiohttp',
-                'Curl' => 'curl/',
-                'Wget' => 'Wget/',
-                'HeadlessChrome' => 'HeadlessChrome',
-                'PhantomJS' => 'PhantomJS',
-                'Puppeteer' => 'Puppeteer',
-                'Playwright' => 'Playwright',
-                'Selenium' => 'Selenium|webdriver'
-            ];
-
-            foreach ($botPatterns as $botName => $pattern) {
-                if (preg_match('~' . $pattern . '~i', $ua)) {
-                    $browser = $botName;
-                    break;
-                }
-            }
-        }
 
         if ($visitorId > 0) {
 
