@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Серия книг Изнаночки Мира</title>
+<link rel="icon" type="image/png" href="./modules/iznanochka_mira.ico">
+<style>
+:root{color-scheme:dark;--bg:#0b1118;--panel:#121d27;--line:#263746;--text:#e8f0f4;--muted:#91a5b3;--accent:#54c5c3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;padding:30px 15px;background:#0b1220 url('./modules/mir_volkova_andreya.png') center center/cover fixed no-repeat;color:#e2e8f0;font-family:Arial,sans-serif}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;background:#0d151e}
+.brand{font-size:19px;font-weight:750;letter-spacing:.04em}
+.sub{color:var(--muted);font-size:12px}
+main{max-width:1180px;margin:auto;padding:20px}
+.bookbar,.toolbar,.controls,.description{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.bookbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px;margin-bottom:14px}
+.book{min-height:58px;text-align:left;border:1px solid var(--line);background:#172531;color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit;line-height:1.35;transition:.15s}
+.book:hover{border-color:var(--accent)}
+.book.active{border-color:var(--accent);background:#18383d;box-shadow:inset 0 0 0 1px #54c5c344}
+.book small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+button{border:1px solid var(--line);background:#1b2b38;color:var(--text);border-radius:9px;padding:9px 13px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.3;cursor:not-allowed}
+.description{padding:18px 20px;margin-bottom:14px}
+.description h1{font-size:clamp(20px,3vw,27px);line-height:1.25;margin:0 0 10px}
+.description p{margin:0;color:#c2d0d8;white-space:pre-line}
+
+.reader{position:relative;background:#202b34;border:1px solid var(--line);border-radius:14px;padding:70px 16px 70px;min-height:420px;display:flex;justify-content:center;align-items:flex-start;overflow:auto;scroll-margin-top:16px}
+.reader canvas{display:block;max-width:100%;height:auto;background:white;box-shadow:0 8px 30px #0008}
+.empty{min-height:360px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:30px}
+.progress{height:4px;background:#263746;margin-top:12px;border-radius:4px;overflow:hidden}
+.progress>div{height:100%;width:0;background:var(--accent);transition:width .2s}
+.loading-box{width:min(440px,100%);text-align:center;color:#dce8ed}
+.loading-title{font-size:16px;font-weight:650}
+.loading-detail{color:var(--muted);font-size:12px;margin-top:5px}
+.loading-track{height:6px;background:#30414d;border-radius:8px;overflow:hidden;margin-top:16px}
+.loading-track>div{height:100%;width:0;background:var(--accent);transition:width .18s}
+.loading-track.indeterminate>div{width:35%;animation:loadingMove 1.15s ease-in-out infinite alternate}
+@keyframes loadingMove{from{transform:translateX(0)}to{transform:translateX(185%)}}
+.controls{position:sticky;bottom:10px;z-index:30;margin-top:14px;padding:10px 12px;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;background:#121d27ed;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0006}
+.page-input{width:72px;background:#0b141c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;text-align:center;font:inherit}
+.controls .spacer{width:1px;height:26px;background:var(--line);margin:0 3px}
+.side-turn{position:fixed;z-index:10002;top:50%;transform:translateY(-50%);width:52px;height:76px;border-radius:13px;background:#102431ed;border:1px solid #5b8998;color:#e8faff;font-size:43px;display:grid;place-items:center;padding:0;box-shadow:0 5px 22px #0009;transition:opacity .2s,transform .2s}
+#sidePrev{left:16px}
+#sideNext{right:16px}
+.side-turn:hover{background:#1b4858;border-color:var(--accent)}
+.side-turn.hidden{opacity:0;pointer-events:none;transform:translateY(-50%) scale(.8)}
+.reader-tools{position:fixed;top:14px;right:18px;z-index:10003;display:none;align-items:center;gap:7px;padding:8px 10px;border:1px solid #45616e;border-radius:12px;background:#0b1725ed;backdrop-filter:blur(12px);box-shadow:0 5px 22px #0008}
+.reader-tools button{width:38px;height:36px;padding:0;font-size:22px;border-radius:8px;background:#1b3545;color:#e4f7ff}
+.reader-tools button:hover{background:#28556a}
+.reader-tools .tool-label{min-width:48px;text-align:center;color:#c5e3eb;font-size:12px}
+.reader-top{font-size:18px!important}
+.note{color:var(--muted);font-size:12px;text-align:center;margin:14px 0 24px}
+#reader:fullscreen{width:100vw;height:100vh;max-width:none;min-height:100vh;margin:0;padding:65px 75px 65px;background:#101923;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;overflow:auto}
+#reader:fullscreen canvas{max-height:none;width:auto;max-width:none;object-fit:contain}
+#reader:fullscreen .reader-tools{display:flex}
+#reader:fullscreen .side-turn.hidden{opacity:1;pointer-events:auto;transform:translateY(-50%)}
+#reader:fullscreen::after{content:'← ПРЕДЫДУЩАЯ СТРАНИЦА　·　ESC - ВЫХОД ИЗ ПОЛНОГО ЭКРАНА　·　СЛЕДУЮЩАЯ СТРАНИЦА →';position:fixed;left:0;right:0;bottom:0;padding:14px 10px;text-align:center;background:#09121ded;color:#c5e4ec;font-size:12px;letter-spacing:.5px;pointer-events:none;z-index:10001}
+@media(max-width:850px){
+.bookbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+.side-turn{width:42px;height:58px;background:#10202bdc;font-size:34px}
+#sidePrev{left:5px}
+#sideNext{right:5px}
+.reader{padding:65px 8px;min-height:320px}
+#reader:fullscreen{padding:65px 48px}
+}
+@media(max-width:520px){
+body{padding:10px 5px}
+header{padding:13px 15px}
+main{padding:10px}
+.bookbar{gap:6px;padding:8px}
+.book{font-size:13px;padding:8px}
+.description{padding:14px}
+.controls{gap:6px;padding:8px}
+.controls button{padding:8px 10px}
+.controls .spacer{display:none}
+.side-turn{width:36px;height:50px;border-radius:10px;font-size:27px}
+.reader-tools{top:8px;right:8px;gap:4px;padding:5px}
+.reader-tools button{width:32px;height:32px;font-size:19px}
+#reader:fullscreen{padding:58px 40px}
+#reader:fullscreen::after{font-size:9px;letter-spacing:0;padding:12px 4px}
+}
+.library-header{text-align:center;padding:55px 20px 45px;margin-bottom:30px;background:transparent;border:0}
+.library-header .brand{font-size:clamp(30px,5vw,48px);font-weight:700;letter-spacing:5px;line-height:1.2;color:#e6f4f5;text-shadow:0 0 30px rgba(90,190,210,.2)}
+.library-line{width:90px;height:1px;margin:22px auto 18px;background:linear-gradient(90deg,transparent,#69b8c5,transparent)}
+.library-count{margin-top:9px;font-size:12px;color:#9abac1;letter-spacing:2px}
+.library-prompt{margin-top:22px;font-size:14px;color:#c5dadd;letter-spacing:1px}
+footer{text-align:center;padding:20px;color:#b8cbd3;font-size:13px}
+footer a{color:#8ed8df;text-decoration:none}
+footer a:hover{text-decoration:underline}
+#readerExit{display:none;color:#ffb8b8}
+#reader:fullscreen #readerExit{display:block}
+@media(max-width:520px){
+#reader:fullscreen::after{display:none}
+#reader:fullscreen .side-turn{position:fixed;top:50%;width:38px;height:60px;z-index:10005;background:#102431e8;font-size:30px}
+#reader:fullscreen #sidePrev{left:4px}
+#reader:fullscreen #sideNext{right:4px}
+}
+</style>
+</head>
+<body>
+
+<header class="library-header" style="background:var(--panel);border:1px solid var(--line);border-radius:14px">
+    <div class="brand">Серия книг Изнаночки Мира</div>
+    <div class="library-line"></div>
+    <div class="library-count">8 книг · Одна вселенная</div>
+    <div class="library-prompt">Прогресс чтения сохраняется отдельно для каждой книги.</div>
+</header>
+
+<main>
+<nav class="bookbar" id="books" aria-label="Выбор книги"></nav>
+
+<section class="description" id="description">
+    <h1 id="bookTitle"></h1>
+    <p class="summary" id="bookDescription"></p>
+</section>
+
+<div class="reader" id="reader">
+    <div class="reader-tools">
+        <button id="readerZoomOut" title="Уменьшить">−</button>
+        <span class="tool-label" id="readerZoomLabel">100%</span>
+        <button id="readerZoomIn" title="Увеличить">＋</button>
+        <button class="reader-top" id="readerTop" title="Прокрутить к началу">↑</button>
+        <button class="reader-top" id="readerExit" title="Выйти из полноэкранного режима">✕</button>
+    </div>
+
+    <div class="empty">Загрузка книги…</div>
+
+    <button class="side-turn" id="sidePrev" aria-label="Предыдущая страница" title="Предыдущая страница">‹</button>
+    <button class="side-turn" id="sideNext" aria-label="Следующая страница" title="Следующая страница">›</button>
+</div>
+
+<div class="progress"><div id="progressBar"></div></div>
+
+<section class="controls" id="bottomNav" aria-label="Навигация по книге">
+    <button id="prev" title="Предыдущая страница">← Назад</button>
+    <span>Страница</span>
+    <input class="page-input" id="pageInput" type="number" min="1" value="1" aria-label="Номер страницы">
+    <span id="pageTotal">из —</span>
+    <button id="next" title="Следующая страница">Вперёд →</button>
+    <span class="spacer"></span>
+    <button id="zoomOut" title="Уменьшить">−</button>
+    <span id="zoomLabel">100%</span>
+    <button id="zoomIn" title="Увеличить">＋</button>
+    <span class="spacer"></span>
+    <button id="fullscreen">На весь экран</button>
+</section>
+
+<footer>
+    <a target="_blank" href="https://t.me/otherside_world" id="telegram-link">💬 Телеграм разработчика</a> |
+    <a href="./profile.html" id="profile-link" class="a_info2">🔐 Ваш профиль</a>
+
+    <style>
+    #profile-modal{display:none;position:fixed;inset:0;z-index:99999;background:#030a16d9;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
+    #profile-modal.active{display:flex}
+    #profile-modal .box{max-width:400px;width:100%;padding:28px 24px;border:1px solid #69dcdc55;border-radius:18px;background:linear-gradient(145deg,#142a38,#091722);box-shadow:0 15px 60px #0008;text-align:center;color:#d0dce3}
+    #profile-modal .title{font-size:21px;color:#a5eeee;margin-bottom:15px;font-weight:600}
+    #profile-modal .message{font-size:14px;line-height:1.6}
+    #profile-modal .buttons{display:flex;gap:12px;margin-top:24px}
+    #profile-modal button{flex:1;padding:12px;border-radius:9px;border:1px solid #69dcdc55;cursor:pointer;font-size:14px}
+    #profile-yes{background:#397f86;color:white}
+    #profile-no{background:#ffffff0d;color:#c5d5dc}
+    </style>
+
+    <div id="profile-modal">
+        <div class="box">
+            <div id="profile-icon" style="font-size:32px;margin-bottom:12px">🔐</div>
+            <div class="title">Подтверждение</div>
+            <div class="message" id="profile-message"></div>
+            <div class="buttons">
+                <button id="profile-yes">Да, продолжить</button>
+                <button id="profile-no">Нет</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function(){
+        var modal=document.getElementById('profile-modal');
+        var message=document.getElementById('profile-message');
+        var icon=document.getElementById('profile-icon');
+        var yes=document.getElementById('profile-yes');
+        var no=document.getElementById('profile-no');
+        var currentLink=null;
+        var profileLink=document.getElementById('profile-link');
+        var telegramLink=document.getElementById('telegram-link');
+
+        profileLink.addEventListener('click',function(e){
+            e.preventDefault();
+            currentLink=profileLink;
+            icon.textContent='🔐';
+            message.textContent='Переходя к авторизации, вы соглашаетесь на обработку персональных данных, необходимых для идентификации посетителя и сохранения выбранных параметров профиля. Продолжим?';
+            modal.classList.add('active');
+        });
+
+        telegramLink.addEventListener('click',function(e){
+            e.preventDefault();
+            currentLink=telegramLink;
+            icon.textContent='💬';
+            message.textContent='Перед переходом в Telegram вас на всякий случай подстрахует система «Зеркальный Предел». Продолжая, вы соглашаетесь на обработку технических данных посещения, необходимых для работы системы и регистрации перехода на внешний ресурс. Продолжим?';
+            modal.classList.add('active');
+        });
+
+        yes.onclick=function(){
+            if(!currentLink)return;
+            var link=currentLink;
+            currentLink=null;
+            modal.classList.remove('active');
+            if(link===telegramLink)window.open(link.href,'_blank');
+            else location.href=link.href;
+        };
+
+        no.onclick=function(){
+            currentLink=null;
+            modal.classList.remove('active');
+        };
+
+        modal.addEventListener('click',function(e){
+            if(e.target===modal){
+                currentLink=null;
+                modal.classList.remove('active');
+            }
+        });
+    })();
+    </script>
+</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script>
+(() => {
+'use strict';
+
+const BOOKS=[
+{title:'Иноагенты Бытия',description:`Принято считать, что человечество давно разобралось с окружающим миром. Очень удобная версия. Особенно пока не обнаружится, что кое-что в нём разобралось с человечеством раньше.
+
+Открытие, связанное с артефактом «Изнаночки Мира», породило неприятную догадку: пришельцы могут не просто скрываться среди людей. Они могут подменять их — приходить на место тех, кого ты знал, занимать их жизнь и продолжать всё как ни в чём не бывало. Старое лицо. Привычный голос. Теже воспоминания. Почти безупречно.
+
+Одни назовут это мифом. Другие — правдой, которую благоразумнее не произносить вслух. Но если поверить пришельцу, приняв его за того, кого он подменил, можно однажды обнаружить, что поверил не тому человеку — и потерял своего навсегда.
+
+Где тут выдумка, а где правда? Вот в чём прелесть: пока ты ещё задаёшь этот вопрос — ты хотя бы уверен, что задаёшь его сам.`},
+{title:'Архив Бессмертия',description:`Мир давно потерял связь с тайной, способной даровать вечную молодость и совершенство. Клан «Семья Грандиозного Баланса» обнаружила утерянную технологию, запечатанную человечеством ещё на заре освоения нанотехнологий.
+
+Десятилетиями СГБ изучали её, осознавая: это не оружие и не инструмент власти над другими. Это ключ к самому себе — шанс переписать ДНК, ускорить эволюцию сознания и продолжить существование вне времени. Но технология опасна и неполна, и каждый шаг на пути к совершенству может стоить жизни, и не только своей.`},
+{title:'Возвращение разума',description:`Человек склонен верить, что разум — это нечто постоянное, данное навсегда. Кажется, что пока человек жив, его сознание останется с ним. Но трагедия разрушает это убеждение: внезапная болезнь, утрата, сильное потрясение — и ясность мыслей начинает рассыпаться. Память тускнеет, логика ломается, личность словно трескается изнутри. В этот момент становится очевидно, что разум не гарантирован, его можно потерять.
+
+И ещё страшнее мысль о том, что кто-то может никогда его не обрести с рождения.`},
+{title:'Смена плана',description:`А что, если Земля изначально пронизана порталами — скрытыми пространственными карманами, замаскированными под руины, подземелья, забытые здания или аномальные зоны? Что, если это не сбой реальности, а её функция?
+
+Тысячелетиями человечество натыкалось на них случайно: исчезновения, «чудеса», НЛО.
+
+Каждый раз, когда другое пространство приоткрывается, перед нами встаёт выбор: закрыть проход и сделать вид, что ничего не было или шагнуть вперёд. Хотя бы ради того, что за гранью привычного мира нас ждут другие законы, иные цивилизации и ответы на вопросы, которые Земля никогда не могла дать сама.`},
+{title:'Перелом Тетради Смерти',description:`Бывает, просыпаешься — и выясняется, что кто-то когда-то уже успел распорядиться твоей жизнью. Без тебя, конечно. Очень предусмотрительно с их стороны.
+
+Всё началось с пары записей в Тетради Смерти. Боги смерти заинтересовались, чужие судьбы пошли кувырком, а разгребать последствия пришлось тем, кто вообще не просил такого развлечения. И, как водится, никто толком не знает, кто здесь главный, зато каждый уверен, что именно он всё контролирует.
+
+Но тут есть одна занятная деталь. Записал — ещё не значит, что дело сделано. Во сне прошлое может запросто заглянуть в будущее, а то, что уже случилось, снова может оказаться незаконченной историей. Стоит вернуться к тому моменту, когда всё только начиналось, — и кое-что уже можно провернуть совсем иначе.
+
+В конце книги вас ждёт ссылка на бесплатную программу-практикум для собственного Перелома. Изначально инструмент для мужчин, для которых эта книга 5-я по очереди. Для женщин порядок меняется: «Бдилка за Пасьянсом Медичи» 5-я, Перелом 7-й.`},
+{title:'Нейросеть Тик Тока',description:`Однажды стало ясно: чтобы получить прибыль, не всегда нужно начинать с продажи. Иногда достаточно первым запустить деньги в движение.
+
+Суть проста: покупатель получает средства на выкуп товара, совершает покупку, а затем вложенная сумма возвращается с дополнительным доходом.
+
+Деньги не исчезают в покупке — они становятся началом нового оборота. Каждый следующий шаг продолжает предыдущий, превращая разовую операцию в цепочку взаимосвязанных действий.
+
+Здесь важно не просто потратить, а запустить процесс. Ведь иногда путь к прибыли начинается с того, что ты сначала отдаёшь.`},
+{title:'Бдилка за Пасьянсом Медичи',description:`Пасьянс Медичи собран. Бдилка откалибрована — редкий случай, когда инструмент смотрит на события так, будто заранее знает, где спрятана неприятность.
+
+Это не гадание и не сказка для тех, кому скучно жить. Это практическая система разбора событий, решений и последствий. Здесь всегда занимательный вопрос: «кого не хватает?».
+
+Потому что проблема порой держится не на ошибке, а на отсутствии нужного человека, решения, действия или обстоятельства. Добавьте недостающее — и вся конструкция внезапно меняет поведение. Очень неудобно для тех, кто уже успел назначить виновного.
+
+К книге прилагается программа-практикум. Ссылка указана в конце. Она вобрала весь Пасьянс Медичи — и даже больше: готова методично составлять топчики тех, кого не хватает, даже там, где, казалось бы, брать уже некого.
+
+Инструмент создан прежде всего для женщин — им следует прибегать к нему раньше «Перелома Тетради Смерти», на 5-й очереди прочтения, а на 7-м переходить к Перелому. Для мужчин Бдилка остаётся на 7-м.`},
+{title:'Запретная зона Схемокодеров',description:`На заре цифровой эры, когда первые байты ещё падали на землю, словно дождь, мир был местом довольно беспокойным. Тут тебе и скрипты, и библиотеки, и прочие сомнительные способы потратить ночь.
+
+Каждый начинающий кодер отправлялся искать своё место. Одни пропадали в пустынях кода, другие добровольно запирались в проклятом Notepad 6.66 — говорят, там даже отступы имели дурной характер.
+
+Но бывалые знали: в этом деле главное — найти точку, откуда можно держать всё под рукой. Модуль здесь, библиотека там, проект — желательно не потерять вовсе. Соединишь всё как следует — и, глядишь, код уже не разбегается в разные стороны, а послушно строится в нечто вполне пригодное для запуска.
+
+Так и становятся Схемокодерами. Не потому что им повезло. Просто они однажды нашли место, где всему этому безобразию можно было дать порядок.`}
+];
+
+let current=0;
+
+const params = new URLSearchParams(location.search);
+const bookParam = parseInt(params.get('book'), 10);
+
+if (bookParam >= 1 && bookParam <= BOOKS.length) {
+    current = bookParam;
+}
+
+let pdf=null;
+let page=1;
+let scale=1;
+
+let renderToken=0;
+let loadToken=0;
+
+let activeRenderTask=null;
+let activeLoadingTask=null;
+
+const $=id=>document.getElementById(id);
+
+function fileFor(index){
+    return 'modules/book-'+(index+1)+'.pdf';
+}
+
+function progressKey(){
+    return 'iznanochka_reader_progress_'+current;
+}
+
+function drawBooks(){
+    $('books').replaceChildren();
+
+    BOOKS.forEach((book,i)=>{
+        const b=document.createElement('button');
+        b.className='book'+(i===current?' active':'');
+        b.className='book'+(i===current?' active':'');
+        b.type='button';
+		b.style.backgroundImage =
+    "linear-gradient(rgba(25,25,25,.65),rgba(25,25,25,.95)), url('./modules/oblozki/"+(i+1)+".jpg')";
+b.style.backgroundSize = "cover";
+b.style.backgroundPosition = "center center";
+b.style.backgroundRepeat = "no-repeat";
+b.style.color = "#fff";
+
+        const excerpt=book.description.replace(/\s+/g,' ').trim();
+        const short=excerpt.length>138
+            ?excerpt.slice(0,138).replace(/\s+\S*$/,'')+'…'
+            :excerpt;
+
+        b.innerHTML='<strong>'+(i+1)+'. '+escapeHtml(book.title)+'</strong><small>'+escapeHtml(short)+'</small>';
+        b.onclick=()=>selectBook(i);
+
+        $('books').appendChild(b);
+    });
+}
+
+function showBookDescription(){
+    const b=BOOKS[current];
+    $('bookTitle').textContent=(current+1)+'. '+b.title;
+    $('bookDescription').textContent=b.description;
+}
+
+function showLoading(title,percent=0,indeterminate=false,detail='Это может занять некоторое время…'){
+    $('reader').querySelector('.empty')?.remove();
+
+    const box=document.createElement('div');
+    box.className='empty';
+
+    box.innerHTML=
+        '<div class="loading-box">'+
+        '<div class="loading-title">'+escapeHtml(title)+'</div>'+
+        '<div class="loading-detail" id="loadingDetail">'+escapeHtml(detail)+'</div>'+
+        '<div class="loading-track'+(indeterminate?' indeterminate':'')+'">'+
+        '<div id="loadingFill" style="width:'+Math.max(0,Math.min(100,percent))+'%"></div>'+
+        '</div></div>';
+
+    $('reader').appendChild(box);
+}
+
+function updateLoading(loaded,total){
+    const fill=$('loadingFill');
+    const detail=$('loadingDetail');
+    const track=$('reader').querySelector('.loading-track');
+
+    if(!fill||!detail||!track)return;
+
+    if(total>0){
+        const pct=Math.min(100,Math.round(loaded/total*100));
+
+        track.classList.remove('indeterminate');
+        fill.style.width=pct+'%';
+        detail.textContent=pct+'% · '+formatBytes(loaded)+' из '+formatBytes(total);
+    }else{
+        track.classList.add('indeterminate');
+        detail.textContent='Загружаем книгу — это может занять некоторое время…';
+    }
+}
+
+function formatBytes(bytes){
+    if(!Number.isFinite(bytes)||bytes<0)return '';
+
+    if(bytes<1024)return bytes+' Б';
+
+    const units=['КБ','МБ','ГБ'];
+    let n=bytes/1024;
+    let i=0;
+
+    while(n>=1024&&i<units.length-1){
+        n/=1024;
+        i++;
+    }
+
+    return n.toFixed(1)+' '+units[i];
+}
+
+function cancelCurrentOperations(){
+    // Инвалидируем все операции предыдущей книги.
+    ++renderToken;
+    ++loadToken;
+
+    // Отменяем активный рендер.
+    if(activeRenderTask){
+        try{
+            activeRenderTask.cancel();
+        }catch(e){}
+
+        activeRenderTask=null;
+    }
+
+    // Останавливаем загрузку предыдущего PDF.
+    if(activeLoadingTask){
+        const oldTask=activeLoadingTask;
+        activeLoadingTask=null;
+
+        try{
+            oldTask.destroy();
+        }catch(e){}
+    }
+}
+
+async function selectBook(index){
+    if(index<0||index>=BOOKS.length)return;
+
+    // Сначала отменяем загрузку и отрисовку старой книги.
+    cancelCurrentOperations();
+
+    current=index;
+    pdf=null;
+    page=1;
+    scale=1;
+
+    const token=loadToken;
+
+    // Удаляем старую страницу немедленно.
+    $('reader').querySelectorAll('canvas,.empty').forEach(el=>el.remove());
+
+    drawBooks();
+    showBookDescription();
+
+    $('pageInput').value=1;
+    $('pageInput').max=1;
+    $('pageTotal').textContent='из —';
+
+    $('progressBar').style.width='0%';
+
+    setZoomLabels();
+    updateControls();
+
+    // Показываем загрузку вместо предыдущей страницы.
+    showLoading('Загружаем книгу…',0,true);
+
+    await openBook(fileFor(index),token);
+}
+
+async function openBook(filename,token){
+    let task=null;
+
+    try{
+        if(!window.pdfjsLib){
+            throw new Error('Не удалось загрузить модуль чтения. Проверьте подключение к интернету и обновите страницу.');
+        }
+
+        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        task=pdfjsLib.getDocument({url:filename});
+        activeLoadingTask=task;
+
+        task.onProgress=({loaded,total})=>{
+            if(token!==loadToken)return;
+            updateLoading(loaded,total);
+        };
+
+        const loaded=await task.promise;
+
+        // Игнорируем результат, если пользователь уже выбрал другую книгу.
+        if(token!==loadToken){
+            try{
+                loaded.destroy();
+            }catch(e){}
+            return;
+        }
+
+        if(activeLoadingTask===task){
+            activeLoadingTask=null;
+        }
+
+        pdf=loaded;
+
+        const saved=Number(localStorage.getItem(progressKey())||1);
+        page=Math.max(1,Math.min(pdf.numPages,saved||1));
+
+        $('pageTotal').textContent='из '+pdf.numPages;
+        $('pageInput').max=pdf.numPages;
+
+        // Индикатор останется до полной отрисовки страницы.
+        showLoading('Подготавливаем страницу…',100,false,'Книга загружена. Подготавливаем страницу…');
+
+        await renderPage(page,{scroll:true});
+
+    }catch(e){
+        // Ошибки отменённой загрузки не должны менять интерфейс новой книги.
+        if(token!==loadToken)return;
+
+        pdf=null;
+
+        showLoading(
+            'Не удалось открыть книгу',
+            0,
+            false,
+            'Проверьте, что файл '+filename+' находится в папке modules.'
+        );
+
+        console.error(e);
+
+    }finally{
+        // Старый запрос не должен менять состояние новой книги.
+        if(token===loadToken){
+            if(activeLoadingTask===task){
+                activeLoadingTask=null;
+            }
+
+            updateControls();
+        }
+    }
+}
+
+function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g,c=>({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+    }[c]));
+}
+
+function scrollToBook(){
+    if(document.fullscreenElement===$('reader')){
+        $('reader').scrollTo({top:0,behavior:'smooth'});
+        return;
+    }
+
+    const y=$('reader').getBoundingClientRect().top+window.scrollY-14;
+    window.scrollTo({top:y,behavior:'smooth'});
+}
+
+function setZoomLabels(){
+    const value=Math.round(scale*100)+'%';
+
+    $('zoomLabel').textContent=value;
+    $('readerZoomLabel').textContent=value;
+}
+
+async function changeZoom(delta){
+    scale=Math.max(.5,Math.min(2.5,Math.round((scale+delta)*100)/100));
+    setZoomLabels();
+
+    if(pdf){
+        await renderPage(page);
+    }
+}
+
+async function renderPage(n,options={}){
+    const documentPdf=pdf;
+
+    if(!documentPdf)return;
+
+    // Каждый рендер получает отдельный токен.
+    const token=++renderToken;
+
+    // Отменяем предыдущую отрисовку страницы.
+    if(activeRenderTask){
+        try{
+            activeRenderTask.cancel();
+        }catch(e){}
+
+        activeRenderTask=null;
+    }
+
+    let renderTask=null;
+
+    try{
+        const p=await documentPdf.getPage(n);
+
+        // Пока получали страницу, могла быть выбрана другая книга.
+        if(token!==renderToken||documentPdf!==pdf)return;
+
+        const base=p.getViewport({scale:1});
+        const fullscreen=document.fullscreenElement===$('reader');
+
+        const availableWidth=Math.max(
+            280,
+            $('reader').clientWidth-(fullscreen?150:34)
+        );
+
+        const availableHeight=fullscreen
+            ?window.innerHeight-135
+            :Infinity;
+
+        const fit=Math.min(
+            1.7,
+            availableWidth/base.width,
+            availableHeight/base.height
+        )*scale;
+
+        const viewport=p.getViewport({scale:fit});
+
+        // Рисуем страницу во временный canvas, не добавляя его в DOM.
+        const canvas=document.createElement('canvas');
+        const ctx=canvas.getContext('2d');
+        const ratio=Math.min(window.devicePixelRatio||1,2);
+
+        canvas.width=Math.floor(viewport.width*ratio);
+        canvas.height=Math.floor(viewport.height*ratio);
+
+        canvas.style.width=Math.floor(viewport.width)+'px';
+        canvas.style.height=Math.floor(viewport.height)+'px';
+
+        ctx.setTransform(ratio,0,0,ratio,0,0);
+
+        renderTask=p.render({canvasContext:ctx,viewport});
+        activeRenderTask=renderTask;
+
+        // Ждём полного завершения отрисовки.
+        await renderTask.promise;
+
+        // Если книга или запрос сменились — ничего не обновляем.
+        if(token!==renderToken||documentPdf!==pdf)return;
+
+        // Только после успешного рендера убираем индикатор и старый canvas.
+        $('reader').querySelectorAll('canvas,.empty').forEach(el=>el.remove());
+        $('reader').appendChild(canvas);
+
+        page=n;
+
+        $('pageInput').value=n;
+
+        localStorage.setItem(progressKey(),String(n));
+
+        $('progressBar').style.width=(n/documentPdf.numPages*100)+'%';
+
+        setZoomLabels();
+
+        if(options.scroll||options.changed){
+            scrollToBook();
+        }
+
+    }catch(e){
+        // Отмена старого рендера — штатная ситуация.
+        if(e.name!=='RenderingCancelledException'){
+            if(token===renderToken){
+                console.error('Ошибка отрисовки страницы:',e);
+            }
+        }
+
+    }finally{
+        // Завершение старого рендера не затрагивает новый.
+        if(activeRenderTask===renderTask){
+            activeRenderTask=null;
+        }
+
+        if(token===renderToken&&documentPdf===pdf){
+            updateControls();
+        }
+    }
+}
+
+function updateControls(){
+    $('prev').disabled=!pdf||page<=1;
+    $('next').disabled=!pdf||page>=pdf.numPages;
+
+    $('sidePrev').disabled=!pdf||page<=1;
+    $('sideNext').disabled=!pdf||page>=pdf.numPages;
+
+    $('pageInput').disabled=!pdf;
+
+    $('pageTotal').textContent=pdf
+        ?'из '+pdf.numPages
+        :'из —';
+}
+
+function turn(delta){
+    if(!pdf)return;
+
+    const n=page+delta;
+
+    if(n>=1&&n<=pdf.numPages){
+        renderPage(n,{scroll:true});
+    }
+}
+
+$('prev').onclick=()=>turn(-1);
+$('next').onclick=()=>turn(1);
+$('sidePrev').onclick=()=>turn(-1);
+$('sideNext').onclick=()=>turn(1);
+
+$('zoomIn').onclick=()=>changeZoom(.1);
+$('zoomOut').onclick=()=>changeZoom(-.1);
+
+$('readerZoomIn').onclick=()=>changeZoom(.1);
+$('readerZoomOut').onclick=()=>changeZoom(-.1);
+
+$('readerTop').onclick=()=>{
+    if(document.fullscreenElement===$('reader')){
+        $('reader').scrollTo({top:0,behavior:'smooth'});
+    }else{
+        window.scrollTo({top:0,behavior:'smooth'});
+    }
+};
+
+$('pageInput').addEventListener('change',()=>{
+    if(!pdf)return;
+
+    const n=Math.max(
+        1,
+        Math.min(pdf.numPages,Number($('pageInput').value)||1)
+    );
+
+    renderPage(n,{scroll:true});
+});
+
+$('fullscreen').onclick=async()=>{
+    const el=$('reader');
+
+    try{
+        if(!document.fullscreenElement){
+            await el.requestFullscreen();
+        }else{
+            await document.exitFullscreen();
+        }
+    }catch(e){
+        console.error('Не удалось переключить полноэкранный режим',e);
+    }
+};
+
+$('readerExit').onclick=async()=>{
+    if(document.fullscreenElement){
+        await document.exitFullscreen();
+    }
+};
+
+document.addEventListener('fullscreenchange',()=>{
+    if(pdf){
+        renderPage(page);
+    }
+});
+
+document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT')return;
+
+    if(e.key==='ArrowRight'){
+        e.preventDefault();
+        turn(1);
+    }
+
+    if(e.key==='ArrowLeft'){
+        e.preventDefault();
+        turn(-1);
+    }
+});
+
+window.addEventListener('resize',()=>{
+    if(pdf&&!document.fullscreenElement){
+        renderPage(page);
+    }
+});
+
+const navObserver=new IntersectionObserver(entries=>{
+    const visible=entries[0].isIntersecting;
+
+    $('sidePrev').classList.toggle('hidden',visible);
+    $('sideNext').classList.toggle('hidden',visible);
+},{threshold:.08});
+
+navObserver.observe($('bottomNav'));
+
+drawBooks();
+selectBook(current);
+
+})();
+</script>
+
+<!-- monitor -->
+<script src="https://otherside-world.ru/monitor/js/monitor.js"></script>
+<!-- /monitor -->
+
+</body>
+</html>
