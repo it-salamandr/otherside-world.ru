@@ -98,6 +98,8 @@ footer a:hover{text-decoration:underline}
 #reader:fullscreen #sidePrev{left:4px}
 #reader:fullscreen #sideNext{right:4px}
 }
+.book-content{display:none}
+.book-content.visible{display:block}
 </style>
 </head>
 <body>
@@ -111,7 +113,7 @@ footer a:hover{text-decoration:underline}
 
 <main>
 <nav class="bookbar" id="books" aria-label="Выбор книги"></nav>
-
+<div id="bookContent" class="book-content">
 <section class="description" id="description">
     <h1 id="bookTitle"></h1>
     <p class="summary" id="bookDescription"></p>
@@ -147,10 +149,76 @@ footer a:hover{text-decoration:underline}
     <span class="spacer"></span>
     <button id="fullscreen">На весь экран</button>
 </section>
+</div>
+<footer class="library-footer">
+    <div class="footer-links">
+        <a target="_blank" href="https://t.me/otherside_world" id="telegram-link">
+            💬 Телеграм разработчика
+        </a>
+        <a href="./profile.html" id="profile-link" class="a_info2">
+            🔐 Ваш профиль
+        </a>
+    </div>
 
-<footer>
-    <a target="_blank" href="https://t.me/otherside_world" id="telegram-link">💬 Телеграм разработчика</a> |
-    <a href="./profile.html" id="profile-link" class="a_info2">🔐 Ваш профиль</a>
+    <style>
+    .library-footer{
+        text-align:center;
+        padding:35px 15px;
+        margin-top:25px;
+    }
+
+    .footer-links{
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        gap:14px;
+        flex-wrap:wrap;
+    }
+
+    .footer-links a{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        padding:12px 22px;
+        border:1px solid #65cbd0;
+        border-radius:12px;
+        background:linear-gradient(145deg,#153443ee,#0b1c2bee);
+        color:#b9f5f2;
+        text-decoration:none;
+        font-size:14px;
+        font-weight:600;
+        letter-spacing:.3px;
+        box-shadow:0 0 15px #48c5c533,inset 0 0 12px #48c5c311;
+        transition:.2s;
+    }
+
+    .footer-links a:hover{
+        color:#fff;
+        background:linear-gradient(145deg,#246071,#123b4c);
+        border-color:#a0ffff;
+        box-shadow:0 0 24px #48c5c577;
+        transform:translateY(-2px);
+    }
+
+    @media(max-width:520px){
+        .footer-links{
+            flex-direction:column;
+        }
+        .footer-links a{
+            width:min(280px,100%);
+        }
+    }
+
+    #profile-modal{display:none;position:fixed;inset:0;z-index:99999;background:#030a16d9;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
+    #profile-modal.active{display:flex}
+    #profile-modal .box{max-width:400px;width:100%;padding:28px 24px;border:1px solid #69dcdc55;border-radius:18px;background:linear-gradient(145deg,#142a38,#091722);box-shadow:0 15px 60px #0008;text-align:center;color:#d0dce3}
+    #profile-modal .title{font-size:21px;color:#a5eeee;margin-bottom:15px;font-weight:600}
+    #profile-modal .message{font-size:14px;line-height:1.6}
+    #profile-modal .buttons{display:flex;gap:12px;margin-top:24px}
+    #profile-modal button{flex:1;padding:12px;border-radius:9px;border:1px solid #69dcdc55;cursor:pointer;font-size:14px}
+    #profile-yes{background:#397f86;color:white}
+    #profile-no{background:#ffffff0d;color:#c5d5dc}
+    </style>
 
     <style>
     #profile-modal{display:none;position:fixed;inset:0;z-index:99999;background:#030a16d9;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
@@ -285,7 +353,7 @@ const BOOKS=[
 Так и становятся Схемокодерами. Не потому что им повезло. Просто они однажды нашли место, где всему этому безобразию можно было дать порядок.`}
 ];
 
-let current=0;
+let current='';
 
 const params = new URLSearchParams(location.search);
 const bookParam = parseInt(params.get('book'), 10);
@@ -319,7 +387,6 @@ function drawBooks(){
 
     BOOKS.forEach((book,i)=>{
         const b=document.createElement('button');
-        b.className='book'+(i===current?' active':'');
         b.className='book'+(i===current?' active':'');
         b.type='button';
 		b.style.backgroundImage =
@@ -432,6 +499,8 @@ async function selectBook(index){
     cancelCurrentOperations();
 
     current=index;
+	
+	$('bookContent').classList.add('visible');
     pdf=null;
     page=1;
     scale=1;
@@ -782,7 +851,8 @@ const navObserver=new IntersectionObserver(entries=>{
 navObserver.observe($('bottomNav'));
 
 drawBooks();
-selectBook(current);
+
+if(current!=''){selectBook(current);}
 
 })();
 </script>
