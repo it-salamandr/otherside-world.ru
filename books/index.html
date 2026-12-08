@@ -27,8 +27,8 @@ button:disabled{opacity:.3;cursor:not-allowed}
 .description h1{font-size:clamp(20px,3vw,27px);line-height:1.25;margin:0 0 10px}
 .description p{margin:0;color:#c2d0d8;white-space:pre-line}
 
-.reader{position:relative;background:#202b34;border:1px solid var(--line);border-radius:14px;padding:70px 16px 70px;min-height:420px;display:flex;justify-content:center;align-items:flex-start;overflow:auto;scroll-margin-top:16px}
-.reader canvas{display:block;max-width:100%;height:auto;background:white;box-shadow:0 8px 30px #0008}
+.reader{position:relative;background:white;border:1px solid var(--line);border-radius:14px;padding:70px 16px 70px;min-height:420px;display:flex;justify-content:center;align-items:flex-start;overflow:auto;scroll-margin-top:16px}
+.reader canvas{display:block;max-width:100%;height:auto;background:white;margin:0 auto}
 .empty{min-height:360px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:30px}
 .progress{height:4px;background:#263746;margin-top:12px;border-radius:4px;overflow:hidden}
 .progress>div{height:100%;width:0;background:var(--accent);transition:width .2s}
@@ -39,33 +39,218 @@ button:disabled{opacity:.3;cursor:not-allowed}
 .loading-track>div{height:100%;width:0;background:var(--accent);transition:width .18s}
 .loading-track.indeterminate>div{width:35%;animation:loadingMove 1.15s ease-in-out infinite alternate}
 @keyframes loadingMove{from{transform:translateX(0)}to{transform:translateX(185%)}}
+
 .controls{position:sticky;bottom:10px;z-index:30;margin-top:14px;padding:10px 12px;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;background:#121d27ed;backdrop-filter:blur(12px);box-shadow:0 8px 28px #0006}
 .page-input{width:72px;background:#0b141c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;text-align:center;font:inherit}
-.controls .spacer{width:1px;height:26px;background:var(--line);margin:0 3px}
-.side-turn{position:fixed;z-index:10002;top:50%;transform:translateY(-50%);width:52px;height:76px;border-radius:13px;background:#102431ed;border:1px solid #5b8998;color:#e8faff;font-size:43px;display:grid;place-items:center;padding:0;box-shadow:0 5px 22px #0009;transition:opacity .2s,transform .2s}
-#sidePrev{left:16px}
-#sideNext{right:16px}
+
+/* Стрелки только внутри области чтения */
+.side-turn{
+    position:absolute;
+    z-index:10002;
+    top:50%;
+    transform:translateY(-50%);
+    width:52px;
+    height:76px;
+    border-radius:13px;
+    background:#102431ed;
+    border:1px solid #5b8998;
+    color:#e8faff;
+    font-size:43px;
+    display:grid;
+    place-items:center;
+    padding:0;
+    box-shadow:0 5px 22px #0009;
+    transition:opacity .2s,transform .2s;
+}
+
+#sidePrev{left:8px;right:auto}
+#sideNext{right:8px;left:auto}
 .side-turn:hover{background:#1b4858;border-color:var(--accent)}
-.side-turn.hidden{opacity:0;pointer-events:none;transform:translateY(-50%) scale(.8)}
-.reader-tools{position:fixed;top:14px;right:18px;z-index:10003;display:none;align-items:center;gap:7px;padding:8px 10px;border:1px solid #45616e;border-radius:12px;background:#0b1725ed;backdrop-filter:blur(12px);box-shadow:0 5px 22px #0008}
-.reader-tools button{width:38px;height:36px;padding:0;font-size:22px;border-radius:8px;background:#1b3545;color:#e4f7ff}
+.side-turn.hidden{opacity:0;pointer-events:none;visibility:hidden;transform:translateY(-50%) scale(.8)}
+
+/* Панель управления в обычном режиме */
+.reader-tools{
+    position:absolute;
+    top:12px;
+    right:12px;
+    left:auto;
+    bottom:auto;
+    transform:none;
+    z-index:10003;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    padding:8px;
+    border:1px solid #45616e;
+    border-radius:12px;
+    background:#0b1725ed;
+    backdrop-filter:blur(12px);
+    box-shadow:0 5px 22px #0008;
+}
+
+.reader-tools button{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:38px;
+    height:36px;
+    padding:0;
+    font-size:22px;
+    border-radius:8px;
+    background:#1b3545;
+    color:#e4f7ff;
+}
+
 .reader-tools button:hover{background:#28556a}
 .reader-tools .tool-label{min-width:48px;text-align:center;color:#c5e3eb;font-size:12px}
-.reader-top{font-size:18px!important}
+
+/* Обёртка не меняет расположение элементов в обычном режиме */
+.fullscreen-controls{display:contents}
+
+/* Обычный режим */
+#readerFullscreen{display:flex}
+#readerExit{display:none}
+#readerTop{display:none}
+
+/* Полноэкранный режим */
+#reader:fullscreen{
+    display:block;
+    position:relative;
+    width:100vw;
+    height:100vh;
+    max-width:none;
+    min-height:100vh;
+    margin:0;
+    padding:24px 20px 110px;
+    background:white;
+    border:0;
+    border-radius:0;
+    overflow:auto;
+    overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+}
+
+/* Книга не центрируется по вертикали: верх всегда доступен для прокрутки */
+#reader:fullscreen canvas{
+    display:block;
+    max-width:none;
+    max-height:none;
+    width:auto;
+    height:auto;
+    object-fit:contain;
+    margin:0 auto;
+}
+
+/* Нижняя панель поверх книги */
+#reader:fullscreen .fullscreen-controls{
+    display:flex;
+    position:fixed;
+    left:50%;
+    bottom:12px;
+    bottom:max(12px,env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    z-index:10006;
+    width:min(680px,calc(100% - 32px));
+    min-height:64px;
+    padding:9px 12px;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    border:1px solid #45616e;
+    border-radius:14px;
+    background:#091724ed;
+    backdrop-filter:blur(14px);
+    box-shadow:0 5px 25px #000b;
+}
+
+/* Стрелки внутри нижней панели */
+#reader:fullscreen .fullscreen-controls .side-turn{
+    position:static;
+    flex:0 0 46px;
+    width:46px;
+    height:44px;
+    transform:none;
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    display:grid;
+    border-radius:10px;
+    background:#1b3545;
+    border-color:#45616e;
+    font-size:32px;
+    box-shadow:none;
+}
+
+#reader:fullscreen .fullscreen-controls .side-turn.hidden{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transform:none;
+}
+
+#reader:fullscreen .fullscreen-controls .side-turn:hover{
+    background:#28556a;
+    border-color:var(--accent);
+}
+
+/* Панель управления становится горизонтальной */
+#reader:fullscreen .reader-tools{
+    position:static;
+    flex:1 1 auto;
+    min-width:0;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    backdrop-filter:none;
+    box-shadow:none;
+}
+
+#reader:fullscreen .reader-tools button{
+    flex:0 0 40px;
+    width:40px;
+    height:40px;
+    font-size:22px;
+}
+
+#reader:fullscreen .reader-tools .tool-label{
+    min-width:48px;
+    font-size:13px;
+}
+
+/* Переключение кнопок */
+#reader:fullscreen #readerFullscreen{display:none}
+#reader:fullscreen #readerExit{display:flex}
+#reader:fullscreen #readerTop{display:flex}
+
+/* Убираем старую текстовую подсказку */
+#reader:fullscreen::after{display:none;content:none}
+
 .note{color:var(--muted);font-size:12px;text-align:center;margin:14px 0 24px}
-#reader:fullscreen{width:100vw;height:100vh;max-width:none;min-height:100vh;margin:0;padding:65px 75px 65px;background:#101923;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;overflow:auto}
-#reader:fullscreen canvas{max-height:none;width:auto;max-width:none;object-fit:contain}
-#reader:fullscreen .reader-tools{display:flex}
-#reader:fullscreen .side-turn.hidden{opacity:1;pointer-events:auto;transform:translateY(-50%)}
-#reader:fullscreen::after{content:'← ПРЕДЫДУЩАЯ СТРАНИЦА　·　ESC - ВЫХОД ИЗ ПОЛНОГО ЭКРАНА　·　СЛЕДУЮЩАЯ СТРАНИЦА →';position:fixed;left:0;right:0;bottom:0;padding:14px 10px;text-align:center;background:#09121ded;color:#c5e4ec;font-size:12px;letter-spacing:.5px;pointer-events:none;z-index:10001}
+
 @media(max-width:850px){
 .bookbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Планшет: стрелки остаются внутри reader */
 .side-turn{width:42px;height:58px;background:#10202bdc;font-size:34px}
-#sidePrev{left:5px}
-#sideNext{right:5px}
+#sidePrev{left:5px;right:auto}
+#sideNext{right:5px;left:auto}
+
 .reader{padding:65px 8px;min-height:320px}
-#reader:fullscreen{padding:65px 48px}
+#reader:fullscreen{padding:20px 12px 105px}
+#reader:fullscreen .fullscreen-controls{gap:8px;padding:8px 10px}
+#reader:fullscreen .fullscreen-controls .side-turn{flex-basis:40px;width:40px;height:42px}
+#reader:fullscreen .reader-tools{gap:6px}
+#reader:fullscreen .reader-tools button{flex-basis:36px;width:36px;height:38px}
 }
+
 @media(max-width:520px){
 body{padding:10px 5px}
 header{padding:13px 15px}
@@ -75,13 +260,47 @@ main{padding:10px}
 .description{padding:14px}
 .controls{gap:6px;padding:8px}
 .controls button{padding:8px 10px}
-.controls .spacer{display:none}
 .side-turn{width:36px;height:50px;border-radius:10px;font-size:27px}
-.reader-tools{top:8px;right:8px;gap:4px;padding:5px}
-.reader-tools button{width:32px;height:32px;font-size:19px}
-#reader:fullscreen{padding:58px 40px}
-#reader:fullscreen::after{font-size:9px;letter-spacing:0;padding:12px 4px}
+.reader-tools{top:8px;right:8px;gap:5px;padding:6px}
+.reader-tools button{width:34px;height:34px;font-size:19px}
+#reader:fullscreen{padding:14px 6px 100px}
+
+/* Компактная нижняя панель на телефонах */
+#reader:fullscreen .fullscreen-controls{
+    width:calc(100% - 12px);
+    bottom:8px;
+    bottom:max(8px,env(safe-area-inset-bottom));
+    min-height:54px;
+    padding:6px;
+    gap:5px;
+    border-radius:11px;
 }
+
+#reader:fullscreen .fullscreen-controls .side-turn{
+    flex:0 0 34px;
+    width:34px;
+    height:38px;
+    font-size:27px;
+}
+
+#reader:fullscreen .reader-tools{
+    gap:4px;
+}
+
+#reader:fullscreen .reader-tools button{
+    flex:0 0 32px;
+    width:32px;
+    height:34px;
+    font-size:18px;
+    border-radius:7px;
+}
+
+#reader:fullscreen .reader-tools .tool-label{
+    min-width:38px;
+    font-size:11px;
+}
+}
+
 .library-header{text-align:center;padding:55px 20px 45px;margin-bottom:30px;background:transparent;border:0}
 .library-header .brand{font-size:clamp(30px,5vw,48px);font-weight:700;letter-spacing:5px;line-height:1.2;color:#e6f4f5;text-shadow:0 0 30px rgba(90,190,210,.2)}
 .library-line{width:90px;height:1px;margin:22px auto 18px;background:linear-gradient(90deg,transparent,#69b8c5,transparent)}
@@ -90,16 +309,91 @@ main{padding:10px}
 footer{text-align:center;padding:20px;color:#b8cbd3;font-size:13px}
 footer a{color:#8ed8df;text-decoration:none}
 footer a:hover{text-decoration:underline}
-#readerExit{display:none;color:#ffb8b8}
-#reader:fullscreen #readerExit{display:block}
+
+.library-footer{text-align:center;padding:35px 15px;margin-top:25px}
+.footer-links{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap}
+.footer-links a{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;border:1px solid #65cbd0;border-radius:12px;background:linear-gradient(145deg,#153443ee,#0b1c2bee);color:#b9f5f2;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:.3px;box-shadow:0 0 15px #48c5c533,inset 0 0 12px #48c5c311;transition:.2s}
+.footer-links a:hover{color:#fff;background:linear-gradient(145deg,#246071,#123b4c);border-color:#a0ffff;box-shadow:0 0 24px #48c5c577;transform:translateY(-2px)}
 @media(max-width:520px){
-#reader:fullscreen::after{display:none}
-#reader:fullscreen .side-turn{position:fixed;top:50%;width:38px;height:60px;z-index:10005;background:#102431e8;font-size:30px}
-#reader:fullscreen #sidePrev{left:4px}
-#reader:fullscreen #sideNext{right:4px}
+.footer-links{flex-direction:column}
+.footer-links a{width:min(280px,100%)}
 }
+
+#profile-modal{display:none;position:fixed;inset:0;z-index:99999;background:#030a16d9;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
+#profile-modal.active{display:flex}
+#profile-modal .box{max-width:400px;width:100%;padding:28px 24px;border:1px solid #69dcdc55;border-radius:18px;background:linear-gradient(145deg,#142a38,#091722);box-shadow:0 15px 60px #0008;text-align:center;color:#d0dce3}
+#profile-modal .title{font-size:21px;color:#a5eeee;margin-bottom:15px;font-weight:600}
+#profile-modal .message{font-size:14px;line-height:1.6}
+#profile-modal .buttons{display:flex;gap:12px;margin-top:24px}
+#profile-modal button{flex:1;padding:12px;border-radius:9px;border:1px solid #69dcdc55;cursor:pointer;font-size:14px}
+#profile-yes{background:#397f86;color:white}
+#profile-no{background:#ffffff0d;color:#c5d5dc}
+
 .book-content{display:none}
 .book-content.visible{display:block}
+
+.description{
+    position:static;
+    overflow:hidden;
+    padding:26px 30px;
+    margin-bottom:16px;
+    border:1px solid rgba(105,190,205,.28);
+    border-radius:16px;
+    background:
+        radial-gradient(ellipse at 5% 0%,rgba(55,145,165,.16),transparent 55%),
+        linear-gradient(135deg,rgba(17,34,47,.97),rgba(9,19,30,.97));
+    box-shadow:
+        0 12px 35px rgba(0,0,0,.28),
+        inset 0 1px 0 rgba(255,255,255,.035);
+}
+
+.description::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:30px;
+    width:90px;
+    height:2px;
+    background:linear-gradient(90deg,#65d8d2,transparent);
+    box-shadow:0 0 12px rgba(84,197,195,.5);
+}
+
+.description h1{
+    position:relative;
+    font-size:clamp(22px,3vw,29px);
+    line-height:1.3;
+    margin:0 0 18px;
+    color:#b9eeeb;
+    font-weight:700;
+    letter-spacing:.3px;
+    text-shadow:0 2px 14px rgba(75,190,190,.18);
+}
+
+.description p{
+    position:relative;
+    margin:0;
+    color:#d0dce4;
+    font-size:15px;
+    line-height:1.85;
+    white-space:pre-line;
+    letter-spacing:.12px;
+}
+
+@media(max-width:520px){
+    .description{
+        padding:22px 18px;
+        border-radius:13px;
+    }
+
+    .description::before{
+        left:18px;
+    }
+
+    .description p{
+        font-size:14px;
+        line-height:1.75;
+    }
+}
 </style>
 </head>
 <body>
@@ -113,6 +407,7 @@ footer a:hover{text-decoration:underline}
 
 <main>
 <nav class="bookbar" id="books" aria-label="Выбор книги"></nav>
+
 <div id="bookContent" class="book-content">
 <section class="description" id="description">
     <h1 id="bookTitle"></h1>
@@ -120,18 +415,23 @@ footer a:hover{text-decoration:underline}
 </section>
 
 <div class="reader" id="reader">
-    <div class="reader-tools">
-        <button id="readerZoomOut" title="Уменьшить">−</button>
-        <span class="tool-label" id="readerZoomLabel">100%</span>
-        <button id="readerZoomIn" title="Увеличить">＋</button>
-        <button class="reader-top" id="readerTop" title="Прокрутить к началу">↑</button>
-        <button class="reader-top" id="readerExit" title="Выйти из полноэкранного режима">✕</button>
+
+    <div class="fullscreen-controls">
+        <button class="side-turn hidden" id="sidePrev" aria-label="Предыдущая страница" title="Предыдущая страница">‹</button>
+
+        <div class="reader-tools">
+            <button id="readerFullscreen" title="На весь экран">⛶</button>
+            <button id="readerExit" title="Закрыть полноэкранный режим">✕</button>
+            <button id="readerZoomOut" title="Уменьшить">−</button>
+            <span class="tool-label" id="readerZoomLabel">100%</span>
+            <button id="readerZoomIn" title="Увеличить">＋</button>
+            <button class="reader-top" id="readerTop" title="Прокрутить к началу">↑</button>
+        </div>
+
+        <button class="side-turn hidden" id="sideNext" aria-label="Следующая страница" title="Следующая страница">›</button>
     </div>
 
     <div class="empty">Загрузка книги…</div>
-
-    <button class="side-turn" id="sidePrev" aria-label="Предыдущая страница" title="Предыдущая страница">‹</button>
-    <button class="side-turn" id="sideNext" aria-label="Следующая страница" title="Следующая страница">›</button>
 </div>
 
 <div class="progress"><div id="progressBar"></div></div>
@@ -142,95 +442,14 @@ footer a:hover{text-decoration:underline}
     <input class="page-input" id="pageInput" type="number" min="1" value="1" aria-label="Номер страницы">
     <span id="pageTotal">из —</span>
     <button id="next" title="Следующая страница">Вперёд →</button>
-    <span class="spacer"></span>
-    <button id="zoomOut" title="Уменьшить">−</button>
-    <span id="zoomLabel">100%</span>
-    <button id="zoomIn" title="Увеличить">＋</button>
-    <span class="spacer"></span>
-    <button id="fullscreen">На весь экран</button>
 </section>
 </div>
+
 <footer class="library-footer">
     <div class="footer-links">
-        <a target="_blank" href="https://t.me/otherside_world" id="telegram-link">
-            💬 Телеграм разработчика
-        </a>
-        <a href="./profile.html" id="profile-link" class="a_info2">
-            🔐 Ваш профиль
-        </a>
+        <a target="_blank" href="https://t.me/otherside_world" id="telegram-link">💬 Телеграм разработчика</a>
+        <a href="./profile.html" id="profile-link" class="a_info2">🔐 Ваш профиль</a>
     </div>
-
-    <style>
-    .library-footer{
-        text-align:center;
-        padding:35px 15px;
-        margin-top:25px;
-    }
-
-    .footer-links{
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        gap:14px;
-        flex-wrap:wrap;
-    }
-
-    .footer-links a{
-        display:inline-flex;
-        align-items:center;
-        justify-content:center;
-        padding:12px 22px;
-        border:1px solid #65cbd0;
-        border-radius:12px;
-        background:linear-gradient(145deg,#153443ee,#0b1c2bee);
-        color:#b9f5f2;
-        text-decoration:none;
-        font-size:14px;
-        font-weight:600;
-        letter-spacing:.3px;
-        box-shadow:0 0 15px #48c5c533,inset 0 0 12px #48c5c311;
-        transition:.2s;
-    }
-
-    .footer-links a:hover{
-        color:#fff;
-        background:linear-gradient(145deg,#246071,#123b4c);
-        border-color:#a0ffff;
-        box-shadow:0 0 24px #48c5c577;
-        transform:translateY(-2px);
-    }
-
-    @media(max-width:520px){
-        .footer-links{
-            flex-direction:column;
-        }
-        .footer-links a{
-            width:min(280px,100%);
-        }
-    }
-
-    #profile-modal{display:none;position:fixed;inset:0;z-index:99999;background:#030a16d9;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
-    #profile-modal.active{display:flex}
-    #profile-modal .box{max-width:400px;width:100%;padding:28px 24px;border:1px solid #69dcdc55;border-radius:18px;background:linear-gradient(145deg,#142a38,#091722);box-shadow:0 15px 60px #0008;text-align:center;color:#d0dce3}
-    #profile-modal .title{font-size:21px;color:#a5eeee;margin-bottom:15px;font-weight:600}
-    #profile-modal .message{font-size:14px;line-height:1.6}
-    #profile-modal .buttons{display:flex;gap:12px;margin-top:24px}
-    #profile-modal button{flex:1;padding:12px;border-radius:9px;border:1px solid #69dcdc55;cursor:pointer;font-size:14px}
-    #profile-yes{background:#397f86;color:white}
-    #profile-no{background:#ffffff0d;color:#c5d5dc}
-    </style>
-
-    <style>
-    #profile-modal{display:none;position:fixed;inset:0;z-index:99999;background:#030a16d9;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
-    #profile-modal.active{display:flex}
-    #profile-modal .box{max-width:400px;width:100%;padding:28px 24px;border:1px solid #69dcdc55;border-radius:18px;background:linear-gradient(145deg,#142a38,#091722);box-shadow:0 15px 60px #0008;text-align:center;color:#d0dce3}
-    #profile-modal .title{font-size:21px;color:#a5eeee;margin-bottom:15px;font-weight:600}
-    #profile-modal .message{font-size:14px;line-height:1.6}
-    #profile-modal .buttons{display:flex;gap:12px;margin-top:24px}
-    #profile-modal button{flex:1;padding:12px;border-radius:9px;border:1px solid #69dcdc55;cursor:pointer;font-size:14px}
-    #profile-yes{background:#397f86;color:white}
-    #profile-no{background:#ffffff0d;color:#c5d5dc}
-    </style>
 
     <div id="profile-modal">
         <div class="box">
@@ -296,7 +515,7 @@ footer a:hover{text-decoration:underline}
 </footer>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="./modules/pdf-3.11.174.min.js"></script>
 
 <script>
 (() => {
@@ -355,27 +574,25 @@ const BOOKS=[
 
 let current='';
 
-const params = new URLSearchParams(location.search);
-const bookParam = parseInt(params.get('book'), 10);
+const params=new URLSearchParams(location.search);
+const bookParam=parseInt(params.get('book'),10);
 
-if (bookParam >= 1 && bookParam <= BOOKS.length) {
-    current = bookParam;
+if(bookParam>=1&&bookParam<=BOOKS.length){
+    current=bookParam-1;
 }
 
 let pdf=null;
 let page=1;
 let scale=1;
-
 let renderToken=0;
 let loadToken=0;
-
 let activeRenderTask=null;
 let activeLoadingTask=null;
 
 const $=id=>document.getElementById(id);
 
 function fileFor(index){
-    return 'modules/book-'+(index+1)+'.pdf';
+    return 'modules/mobile/book-'+(index+1)+'.pdf';
 }
 
 function progressKey(){
@@ -389,21 +606,17 @@ function drawBooks(){
         const b=document.createElement('button');
         b.className='book'+(i===current?' active':'');
         b.type='button';
-		b.style.backgroundImage =
-    "linear-gradient(rgba(25,25,25,.65),rgba(25,25,25,.95)), url('./modules/oblozki/"+(i+1)+".jpg')";
-b.style.backgroundSize = "cover";
-b.style.backgroundPosition = "center center";
-b.style.backgroundRepeat = "no-repeat";
-b.style.color = "#fff";
+        b.style.backgroundImage="linear-gradient(rgba(25,25,25,.65),rgba(25,25,25,.95)), url('./modules/oblozki/"+(i+1)+".jpg')";
+        b.style.backgroundSize="cover";
+        b.style.backgroundPosition="center center";
+        b.style.backgroundRepeat="no-repeat";
+        b.style.color="#fff";
 
         const excerpt=book.description.replace(/\s+/g,' ').trim();
-        const short=excerpt.length>138
-            ?excerpt.slice(0,138).replace(/\s+\S*$/,'')+'…'
-            :excerpt;
+        const short=excerpt.length>138?excerpt.slice(0,138).replace(/\s+\S*$/,'')+'…':excerpt;
 
         b.innerHTML='<strong>'+(i+1)+'. '+escapeHtml(book.title)+'</strong><small>'+escapeHtml(short)+'</small>';
         b.onclick=()=>selectBook(i);
-
         $('books').appendChild(b);
     });
 }
@@ -419,7 +632,6 @@ function showLoading(title,percent=0,indeterminate=false,detail='Это може
 
     const box=document.createElement('div');
     box.className='empty';
-
     box.innerHTML=
         '<div class="loading-box">'+
         '<div class="loading-title">'+escapeHtml(title)+'</div>'+
@@ -440,7 +652,6 @@ function updateLoading(loaded,total){
 
     if(total>0){
         const pct=Math.min(100,Math.round(loaded/total*100));
-
         track.classList.remove('indeterminate');
         fill.style.width=pct+'%';
         detail.textContent=pct+'% · '+formatBytes(loaded)+' из '+formatBytes(total);
@@ -452,7 +663,6 @@ function updateLoading(loaded,total){
 
 function formatBytes(bytes){
     if(!Number.isFinite(bytes)||bytes<0)return '';
-
     if(bytes<1024)return bytes+' Б';
 
     const units=['КБ','МБ','ГБ'];
@@ -468,46 +678,34 @@ function formatBytes(bytes){
 }
 
 function cancelCurrentOperations(){
-    // Инвалидируем все операции предыдущей книги.
     ++renderToken;
     ++loadToken;
 
-    // Отменяем активный рендер.
     if(activeRenderTask){
-        try{
-            activeRenderTask.cancel();
-        }catch(e){}
-
+        try{activeRenderTask.cancel()}catch(e){}
         activeRenderTask=null;
     }
 
-    // Останавливаем загрузку предыдущего PDF.
     if(activeLoadingTask){
         const oldTask=activeLoadingTask;
         activeLoadingTask=null;
-
-        try{
-            oldTask.destroy();
-        }catch(e){}
+        try{oldTask.destroy()}catch(e){}
     }
 }
 
 async function selectBook(index){
     if(index<0||index>=BOOKS.length)return;
 
-    // Сначала отменяем загрузку и отрисовку старой книги.
     cancelCurrentOperations();
-
     current=index;
-	
-	$('bookContent').classList.add('visible');
+    $('bookContent').classList.add('visible');
+
     pdf=null;
     page=1;
     scale=1;
 
     const token=loadToken;
 
-    // Удаляем старую страницу немедленно.
     $('reader').querySelectorAll('canvas,.empty').forEach(el=>el.remove());
 
     drawBooks();
@@ -516,14 +714,15 @@ async function selectBook(index){
     $('pageInput').value=1;
     $('pageInput').max=1;
     $('pageTotal').textContent='из —';
-
     $('progressBar').style.width='0%';
 
     setZoomLabels();
     updateControls();
-
-    // Показываем загрузку вместо предыдущей страницы.
     showLoading('Загружаем книгу…',0,true);
+
+    requestAnimationFrame(function(){
+        scrollToBook();
+    });
 
     await openBook(fileFor(index),token);
 }
@@ -536,7 +735,7 @@ async function openBook(filename,token){
             throw new Error('Не удалось загрузить модуль чтения. Проверьте подключение к интернету и обновите страницу.');
         }
 
-        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        pdfjsLib.GlobalWorkerOptions.workerSrc='./modules/pdf-3.11.174.worker.min.js';
 
         task=pdfjsLib.getDocument({url:filename});
         activeLoadingTask=task;
@@ -548,11 +747,8 @@ async function openBook(filename,token){
 
         const loaded=await task.promise;
 
-        // Игнорируем результат, если пользователь уже выбрал другую книгу.
         if(token!==loadToken){
-            try{
-                loaded.destroy();
-            }catch(e){}
+            try{loaded.destroy()}catch(e){}
             return;
         }
 
@@ -568,33 +764,21 @@ async function openBook(filename,token){
         $('pageTotal').textContent='из '+pdf.numPages;
         $('pageInput').max=pdf.numPages;
 
-        // Индикатор останется до полной отрисовки страницы.
         showLoading('Подготавливаем страницу…',100,false,'Книга загружена. Подготавливаем страницу…');
-
         await renderPage(page,{scroll:true});
 
     }catch(e){
-        // Ошибки отменённой загрузки не должны менять интерфейс новой книги.
         if(token!==loadToken)return;
 
         pdf=null;
-
-        showLoading(
-            'Не удалось открыть книгу',
-            0,
-            false,
-            'Проверьте, что файл '+filename+' находится в папке modules.'
-        );
-
+        showLoading('Не удалось открыть книгу',0,false,'Проверьте, что файл '+filename+' находится в папке modules.');
         console.error(e);
 
     }finally{
-        // Старый запрос не должен менять состояние новой книги.
         if(token===loadToken){
             if(activeLoadingTask===task){
                 activeLoadingTask=null;
             }
-
             updateControls();
         }
     }
@@ -621,10 +805,7 @@ function scrollToBook(){
 }
 
 function setZoomLabels(){
-    const value=Math.round(scale*100)+'%';
-
-    $('zoomLabel').textContent=value;
-    $('readerZoomLabel').textContent=value;
+    $('readerZoomLabel').textContent=Math.round(scale*100)+'%';
 }
 
 async function changeZoom(delta){
@@ -638,18 +819,12 @@ async function changeZoom(delta){
 
 async function renderPage(n,options={}){
     const documentPdf=pdf;
-
     if(!documentPdf)return;
 
-    // Каждый рендер получает отдельный токен.
     const token=++renderToken;
 
-    // Отменяем предыдущую отрисовку страницы.
     if(activeRenderTask){
-        try{
-            activeRenderTask.cancel();
-        }catch(e){}
-
+        try{activeRenderTask.cancel()}catch(e){}
         activeRenderTask=null;
     }
 
@@ -658,7 +833,6 @@ async function renderPage(n,options={}){
     try{
         const p=await documentPdf.getPage(n);
 
-        // Пока получали страницу, могла быть выбрана другая книга.
         if(token!==renderToken||documentPdf!==pdf)return;
 
         const base=p.getViewport({scale:1});
@@ -666,11 +840,11 @@ async function renderPage(n,options={}){
 
         const availableWidth=Math.max(
             280,
-            $('reader').clientWidth-(fullscreen?150:34)
+            $('reader').clientWidth-(fullscreen?40:90)
         );
 
         const availableHeight=fullscreen
-            ?window.innerHeight-135
+            ?Math.max(200,window.innerHeight-100)
             :Infinity;
 
         const fit=Math.min(
@@ -681,14 +855,12 @@ async function renderPage(n,options={}){
 
         const viewport=p.getViewport({scale:fit});
 
-        // Рисуем страницу во временный canvas, не добавляя его в DOM.
         const canvas=document.createElement('canvas');
         const ctx=canvas.getContext('2d');
         const ratio=Math.min(window.devicePixelRatio||1,2);
 
         canvas.width=Math.floor(viewport.width*ratio);
         canvas.height=Math.floor(viewport.height*ratio);
-
         canvas.style.width=Math.floor(viewport.width)+'px';
         canvas.style.height=Math.floor(viewport.height)+'px';
 
@@ -697,22 +869,17 @@ async function renderPage(n,options={}){
         renderTask=p.render({canvasContext:ctx,viewport});
         activeRenderTask=renderTask;
 
-        // Ждём полного завершения отрисовки.
         await renderTask.promise;
 
-        // Если книга или запрос сменились — ничего не обновляем.
         if(token!==renderToken||documentPdf!==pdf)return;
 
-        // Только после успешного рендера убираем индикатор и старый canvas.
         $('reader').querySelectorAll('canvas,.empty').forEach(el=>el.remove());
         $('reader').appendChild(canvas);
 
         page=n;
-
         $('pageInput').value=n;
 
         localStorage.setItem(progressKey(),String(n));
-
         $('progressBar').style.width=(n/documentPdf.numPages*100)+'%';
 
         setZoomLabels();
@@ -722,7 +889,6 @@ async function renderPage(n,options={}){
         }
 
     }catch(e){
-        // Отмена старого рендера — штатная ситуация.
         if(e.name!=='RenderingCancelledException'){
             if(token===renderToken){
                 console.error('Ошибка отрисовки страницы:',e);
@@ -730,7 +896,6 @@ async function renderPage(n,options={}){
         }
 
     }finally{
-        // Завершение старого рендера не затрагивает новый.
         if(activeRenderTask===renderTask){
             activeRenderTask=null;
         }
@@ -744,22 +909,17 @@ async function renderPage(n,options={}){
 function updateControls(){
     $('prev').disabled=!pdf||page<=1;
     $('next').disabled=!pdf||page>=pdf.numPages;
-
     $('sidePrev').disabled=!pdf||page<=1;
     $('sideNext').disabled=!pdf||page>=pdf.numPages;
-
     $('pageInput').disabled=!pdf;
 
-    $('pageTotal').textContent=pdf
-        ?'из '+pdf.numPages
-        :'из —';
+    $('pageTotal').textContent=pdf?'из '+pdf.numPages:'из —';
 }
 
 function turn(delta){
     if(!pdf)return;
 
     const n=page+delta;
-
     if(n>=1&&n<=pdf.numPages){
         renderPage(n,{scroll:true});
     }
@@ -769,9 +929,6 @@ $('prev').onclick=()=>turn(-1);
 $('next').onclick=()=>turn(1);
 $('sidePrev').onclick=()=>turn(-1);
 $('sideNext').onclick=()=>turn(1);
-
-$('zoomIn').onclick=()=>changeZoom(.1);
-$('zoomOut').onclick=()=>changeZoom(-.1);
 
 $('readerZoomIn').onclick=()=>changeZoom(.1);
 $('readerZoomOut').onclick=()=>changeZoom(-.1);
@@ -795,7 +952,7 @@ $('pageInput').addEventListener('change',()=>{
     renderPage(n,{scroll:true});
 });
 
-$('fullscreen').onclick=async()=>{
+async function toggleFullscreen(){
     const el=$('reader');
 
     try{
@@ -807,7 +964,9 @@ $('fullscreen').onclick=async()=>{
     }catch(e){
         console.error('Не удалось переключить полноэкранный режим',e);
     }
-};
+}
+
+$('readerFullscreen').onclick=toggleFullscreen;
 
 $('readerExit').onclick=async()=>{
     if(document.fullscreenElement){
@@ -817,7 +976,7 @@ $('readerExit').onclick=async()=>{
 
 document.addEventListener('fullscreenchange',()=>{
     if(pdf){
-        renderPage(page);
+        renderPage(page,{scroll:true});
     }
 });
 
@@ -852,7 +1011,9 @@ navObserver.observe($('bottomNav'));
 
 drawBooks();
 
-if(current!=''){selectBook(current);}
+if(current!==''){
+    selectBook(current);
+}
 
 })();
 </script>
