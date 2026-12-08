@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ваш профиль в Изнаночке Мира</title>
+<link rel="icon" type="image/png" href="./modules/iznanochka_mira.ico">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:30px 15px;background:#0b1220 url('./modules/auth.png') center center / cover fixed no-repeat;color:#e2e8f0;font-family:Arial,sans-serif}
+.profile{max-width:600px;margin:30px auto;padding:28px;background:#111c2e;border:1px solid #26364e;border-radius:14px}
+h1{margin:0 0 22px;font-size:24px}
+.subtitle{color:#94a3b8;font-size:14px;margin-bottom:28px}
+.back-home{display:inline-block;margin:0 0 22px;color:#7dd3fc;font-size:14px;text-decoration:none}
+.back-home:hover{color:#fff}
+label{display:block;margin-bottom:9px;font-size:14px;font-weight:700}
+input{width:100%;padding:13px;border:1px solid #34445d;border-radius:8px;background:#0b1525;color:#fff;font-size:15px;outline:none}
+input:focus{border-color:#38bdf8}
+.field{margin-bottom:23px}
+.email-row{display:flex;gap:9px}
+.email-row input{flex:1;min-width:0}
+.send-code-button{flex:0 0 auto;width:auto;padding:0 16px;background:#334155;white-space:nowrap}
+.send-code-button:hover{background:#475569}
+.send-code-button:disabled{opacity:.6;cursor:wait}
+.status-options{display:grid;gap:12px}
+.status-option{position:relative;display:flex;align-items:flex-start;gap:13px;padding:17px;border:1px solid #334155;border-radius:11px;background:#0d192a;cursor:pointer;transition:.2s}
+.status-option:hover{border-color:#64748b;background:#142238}
+.status-option.selected{border-color:#38bdf8;background:#142b42;box-shadow:0 0 0 1px rgba(56,189,248,.15)}
+.status-option input{display:none}
+.status-radio{flex:0 0 19px;width:19px;height:19px;margin-top:1px;border:2px solid #64748b;border-radius:50%;position:relative}
+.status-option.selected .status-radio{border-color:#38bdf8}
+.status-option.selected .status-radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#38bdf8}
+.status-content{display:block;flex:1;min-width:0}
+.status-title{display:block;color:#e2e8f0;font-size:15px;font-weight:700;line-height:1.4}
+.status-option.selected .status-title{color:#7dd3fc}
+.status-description{display:block;margin-top:8px;color:#94a3b8;font-size:13px;line-height:1.55}
+.status-option:not(.selected) .status-description{display:none}
+button{width:100%;padding:14px;border:0;border-radius:8px;background:#0284c7;color:white;font-size:15px;font-weight:700;cursor:pointer}
+button:hover{background:#0369a1}
+button:disabled{opacity:.6;cursor:wait}
+.message{padding:12px;margin-bottom:20px;border-radius:7px;font-size:14px}
+.error{background:#451d26;color:#fca5a5}
+.success{background:#123b30;color:#86efac}
+.user-id{margin-top:20px;color:#64748b;font-size:12px;text-align:center}
+@media(max-width:480px){
+.profile{padding:20px;margin:10px auto}
+.email-row{flex-direction:column}
+.send-code-button{width:100%;padding:13px}
+}
+.loading{display:flex;align-items:center;gap:11px;padding:14px;margin-bottom:20px;border-radius:7px;background:#142b42;color:#7dd3fc;font-size:14px}
+.loading-spinner{width:17px;height:17px;flex:0 0 17px;border:2px solid #334155;border-top-color:#38bdf8;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+
+<body>
+
+<div class="profile">
+
+    <h1>Ваш профиль</h1>
+
+    <a href="./index.html" class="back-home">← На главную</a>
+
+    <div class="subtitle">
+        Изнаночка Мира · Выбор предназначения и вектора развития
+    </div>
+
+    <!-- Сообщения загрузки профиля и отправки кода -->
+    <div id="message">
+        <div class="loading">
+            <span class="loading-spinner"></span>
+            Подключение к серверу, загрузка профиля...
+        </div>
+    </div>
+
+    <form id="profile-form" style="display:none;">
+
+        <div class="field">
+            <label for="user_email">Электронная почта</label>
+
+            <div class="email-row">
+                <input
+                    type="email"
+                    id="user_email"
+                    name="user_email"
+                    maxlength="255"
+                    placeholder="Введите email"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="send-code-button"
+                    id="send-code-button"
+                >Выслать код</button>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="user_email_code">Код подтверждения</label>
+
+            <input
+                type="text"
+                id="user_email_code"
+                name="user_email_code"
+                maxlength="4"
+                inputmode="numeric"
+                pattern="[0-9]{4}"
+                placeholder="Введите 4 цифры из письма"
+                required
+            >
+        </div>
+
+        <div class="field">
+            <label>Направление развития</label>
+            <div class="status-options" id="status-options"></div>
+        </div>
+
+        <!-- Сообщения сохранения профиля -->
+        <div id="form-message"></div>
+
+        <button type="submit" id="save-button">Сохранить изменения</button>
+
+        <div class="user-id" id="user-id"></div>
+
+    </form>
+
+</div>
+
+<script>
+(function() {
+
+    var API_URL = 'https://otherside-world.ru/monitor/profile-save.php';
+    var SEND_CODE_URL = 'https://otherside-world.ru/monitor/profile-send-code.php';
+
+    var token = '';
+
+    try {
+        token = localStorage.getItem('otherside_monitor_token_v1') || '';
+    } catch (e) {}
+
+    if (!token) {
+        var match = document.cookie.match(/(?:^|;\s*)om_visitor=([a-f0-9]{64})/);
+        if (match) token = match[1];
+    }
+
+    var message = document.getElementById('message');
+    var formMessage = document.getElementById('form-message');
+    var profileForm = document.getElementById('profile-form');
+    var statusOptions = document.getElementById('status-options');
+    var saveButton = document.getElementById('save-button');
+    var sendCodeButton = document.getElementById('send-code-button');
+
+    var statuses = {
+        'Свободный наблюдатель': 'Я пока не определил своё направление, не знаю, чего именно ищу и к чему стремлюсь. Оставляю за собой возможность исследовать разные пути, наблюдать и постепенно находить собственный ответ.',
+        'Творец событий': 'Мне близко самостоятельно формировать ход событий, менять привычные сценарии и создавать новые варианты развития действительности.',
+        'Архитектор реальности': 'Мне близко понимать устройство происходящего, находить скрытые закономерности и выстраивать новые структуры взаимодействия.',
+        'Исследователь времени': 'Мне близко исследовать связь прошлого, настоящего и будущего, работать со сновидениями и рассматривать альтернативные варианты развития событий.',
+        'Создатель мироздания': 'Мне близко воспринимать себя как участника глобальных преобразований, влияющего на действительность через волю, решения и намерения.'
+    };
+
+    function showMessage(text, type, target) {
+
+        var container = target === 'form' ? formMessage : message;
+
+        container.innerHTML = '';
+
+        var box = document.createElement('div');
+        box.className = 'message ' + type;
+        box.textContent = text;
+
+        container.appendChild(box);
+    }
+
+    function request(url, data) {
+        return fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        }).then(function(response) {
+            return response.json();
+        });
+    }
+
+    function renderStatuses(selectedStatus) {
+
+        statusOptions.innerHTML = '';
+
+        Object.keys(statuses).forEach(function(title) {
+
+            var option = document.createElement('label');
+            option.className = 'status-option';
+
+            if (selectedStatus === title) {
+                option.classList.add('selected');
+            }
+
+            var radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'user_status';
+            radio.value = title;
+            radio.checked = selectedStatus === title;
+
+            var circle = document.createElement('span');
+            circle.className = 'status-radio';
+
+            var content = document.createElement('span');
+            content.className = 'status-content';
+
+            var heading = document.createElement('span');
+            heading.className = 'status-title';
+            heading.textContent = title;
+
+            var description = document.createElement('span');
+            description.className = 'status-description';
+            description.textContent = statuses[title];
+
+            content.appendChild(heading);
+            content.appendChild(description);
+
+            option.appendChild(radio);
+            option.appendChild(circle);
+            option.appendChild(content);
+
+            option.addEventListener('click', function() {
+
+                document.querySelectorAll('.status-option').forEach(function(item) {
+                    item.classList.remove('selected');
+                    item.querySelector('input').checked = false;
+                });
+
+                option.classList.add('selected');
+                radio.checked = true;
+
+            });
+
+            statusOptions.appendChild(option);
+
+        });
+    }
+
+    if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+        showMessage('Токен посетителя не найден. Откройте главную страницу сайта.', 'error');
+        return;
+    }
+
+    request(API_URL, {
+        action: 'load',
+        token: token
+    }).then(function(result) {
+
+        if (!result.ok) {
+            showMessage(result.error || 'Не удалось загрузить профиль.', 'error');
+            return;
+        }
+
+        document.getElementById('user_email').value = result.visitor.user_email || '';
+
+        renderStatuses(result.visitor.user_status || '');
+
+        document.getElementById('user-id').textContent =
+            'ID пользователя: ' + (result.visitor.user_id || 'будет назначен автоматически');
+
+        profileForm.style.display = 'block';
+        message.innerHTML = '';
+
+    }).catch(function() {
+        showMessage('Ошибка соединения с сервером.', 'error');
+    });
+
+    sendCodeButton.addEventListener('click', function() {
+
+        var email = document.getElementById('user_email').value.trim();
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showMessage('Введите корректный email.', 'error');
+            return;
+        }
+
+        sendCodeButton.disabled = true;
+        sendCodeButton.textContent = 'Отправка...';
+
+        request(SEND_CODE_URL, {
+            token: token,
+            user_email: email
+        }).then(function(result) {
+
+            if (!result.ok) {
+                showMessage(result.error || 'Не удалось отправить код.', 'error');
+                return;
+            }
+
+            showMessage('Код подтверждения отправлен на ' + email, 'success');
+
+            document.getElementById('user_email_code').focus();
+
+        }).catch(function() {
+            showMessage('Ошибка соединения с сервером.', 'error');
+        }).finally(function() {
+
+            sendCodeButton.disabled = false;
+            sendCodeButton.textContent = 'Выслать код';
+
+        });
+
+    });
+
+    profileForm.addEventListener('submit', function(event) {
+
+        event.preventDefault();
+
+        var email = document.getElementById('user_email').value.trim();
+        var code = document.getElementById('user_email_code').value.trim();
+
+        var selected = document.querySelector('input[name="user_status"]:checked');
+        var status = selected ? selected.value : '';
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showMessage('Введите корректный email.', 'error', 'form');
+            return;
+        }
+
+        if (!/^[0-9]{4}$/.test(code)) {
+            showMessage('Введите четырёхзначный код из письма.', 'error', 'form');
+            return;
+        }
+
+        saveButton.disabled = true;
+
+        request(API_URL, {
+            action: 'save',
+            token: token,
+            user_email: email,
+            user_email_code: code,
+            user_status: status
+        }).then(function(result) {
+
+            if (!result.ok) {
+                showMessage(result.error || 'Не удалось сохранить данные.', 'error', 'form');
+                return;
+            }
+
+            showMessage('Данные успешно сохранены.', 'success', 'form');
+
+            document.getElementById('user_email_code').value = '';
+
+            document.getElementById('user-id').textContent =
+                'ID пользователя: ' + result.user_id;
+
+        }).catch(function() {
+            showMessage('Ошибка соединения с сервером.', 'error', 'form');
+        }).finally(function() {
+            saveButton.disabled = false;
+        });
+
+    });
+
+})();
+</script>
+
+<!-- monitor -->
+<script src="https://otherside-world.ru/monitor/js/monitor.js"></script>
+<!-- /monitor -->
+
+</body>
+</html>
