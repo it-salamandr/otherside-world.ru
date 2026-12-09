@@ -394,6 +394,20 @@ footer a:hover{text-decoration:underline}
         line-height:1.75;
     }
 }
+
+/* Нижняя навигация появляется только при видимой читалке */
+#bottomNav{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity .25s ease,visibility .25s ease;
+}
+
+#bottomNav.nav-visible{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+}
 </style>
 </head>
 <body>
@@ -402,7 +416,7 @@ footer a:hover{text-decoration:underline}
     <div class="brand">Серия книг Изнаночки Мира</div>
     <div class="library-line"></div>
     <div class="library-count">8 книг · Одна вселенная</div>
-    <div class="library-prompt">Прогресс чтения сохраняется отдельно для каждой книги.</div>
+    <div class="library-prompt">Прогресс чтения сохраняется отдельно для каждой книги. Для мобильных устройств используйте читалку <a href="https://www.litres.ru/series/iznanochka-mira-921074/?art_types=text_book">litres</a>.</div>
 </header>
 
 <main>
@@ -1003,11 +1017,11 @@ window.addEventListener('resize',()=>{
 const navObserver=new IntersectionObserver(entries=>{
     const visible=entries[0].isIntersecting;
 
-    $('sidePrev').classList.toggle('hidden',visible);
-    $('sideNext').classList.toggle('hidden',visible);
-},{threshold:.08});
+    $('bottomNav').classList.toggle('nav-visible',visible);
 
-navObserver.observe($('bottomNav'));
+},{threshold:0});
+
+navObserver.observe($('reader'));
 
 drawBooks();
 
