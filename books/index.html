@@ -303,7 +303,8 @@ main{padding:10px}
 
 
     .progress,
-    #bottomNav{
+    #bottomNav #prev,
+    #bottomNav #next{
         display:none !important;
     }
 }
@@ -1211,7 +1212,7 @@ function updateControls(){
     $('sideNext').disabled=!pdf||page>=pdf.numPages;
     $('pageInput').disabled=!pdf;
 
-    $('pageTotal').textContent=pdf?'из '+pdf.numPages:'из —';
+    $('pageTotal').textContent=pdf?'из '+pdf.numPages:'из — ...';
 }
 
 function turn(delta){
