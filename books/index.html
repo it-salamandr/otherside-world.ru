@@ -408,6 +408,156 @@ footer a:hover{text-decoration:underline}
     visibility:visible;
     pointer-events:auto;
 }
+
+
+/* Карточки книг — визуальное приглашение к чтению */
+.bookbar{
+    gap:16px;
+}
+
+.book{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    min-height:190px;
+    padding:22px 20px 52px;
+    overflow:hidden;
+    text-align:left;
+    border:1px solid rgba(115,210,220,.3);
+    border-radius:14px;
+    background-color:#101c29;
+    color:#e7f5ff;
+    cursor:pointer;
+    isolation:isolate;
+    box-shadow:
+        0 5px 20px rgba(0,0,0,.35),
+        inset 0 0 25px rgba(70,170,200,.06);
+    transition:
+        transform .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease,
+        filter .25s ease;
+		padding-bottom:52px;
+}
+
+/* Затемнение обложки */
+.book::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    background:linear-gradient(
+        180deg,
+        rgba(3,10,20,.12) 0%,
+        rgba(3,10,20,.48) 42%,
+        rgba(3,10,20,.96) 100%
+    );
+    transition:background .25s ease;
+}
+
+/* Название */
+.book strong{
+    display:block;
+    position:relative;
+    color:#a9eaff;
+    font-size:1.13rem;
+    line-height:1.4;
+    margin-bottom:9px;
+    text-shadow:0 2px 8px #000;
+}
+
+/* Аннотация */
+.book small{
+    display:block;
+    position:relative;
+    color:rgba(235,245,255,.82);
+    font-size:.84rem;
+    line-height:1.5;
+    text-shadow:0 1px 5px #000;
+}
+
+/* Явный индикатор открытия книги */
+.book::after{
+    content:"ЧИТАТЬ КНИГУ  →";
+    position:absolute;
+    left:20px;
+    bottom:15px;
+    padding:7px 13px;
+    border:1px solid rgba(110,215,255,.55);
+    border-radius:6px;
+    background:rgba(15,65,90,.72);
+    color:#b8eeff;
+    font-family:Arial,sans-serif;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:1.4px;
+    box-shadow:0 0 12px rgba(60,190,255,.12);
+    transition:all .25s ease;
+}
+
+/* Наведение */
+.book:hover{
+    transform:translateY(-4px);
+    border-color:rgba(100,220,255,.85);
+    box-shadow:
+        0 10px 28px rgba(0,0,0,.5),
+        0 0 20px rgba(60,190,255,.16);
+    filter:brightness(1.12);
+}
+
+.book:hover::after{
+    background:linear-gradient(110deg,#126b91,#174d70);
+    border-color:#8de5ff;
+    color:#fff;
+    box-shadow:0 0 18px rgba(70,200,255,.35);
+}
+
+/* Выбранная книга */
+.book.active{
+    border:1px solid #65d9ff;
+    box-shadow:
+        0 0 0 1px rgba(100,215,255,.25),
+        0 0 25px rgba(50,180,255,.22);
+}
+
+.book.active::after{
+    content:"✓  КНИГА ОТКРЫТА";
+    background:rgba(10,95,105,.85);
+    border-color:#72e8d0;
+    color:#baffed;
+}
+
+/* Нажатие */
+.book:active{
+    transform:scale(.985);
+}
+
+/* Фокус клавиатуры */
+.book:focus-visible{
+    outline:2px solid #8de5ff;
+    outline-offset:4px;
+}
+
+@media(max-width:600px){
+    .book{
+        min-height:165px;
+        padding:18px 15px 49px;
+    }
+
+    .book strong{
+        font-size:1rem;
+    }
+
+    .book small{
+        font-size:.8rem;
+    }
+
+    .book::after{
+        left:15px;
+        bottom:13px;
+    }
+}
 </style>
 </head>
 <body>
@@ -420,6 +570,7 @@ footer a:hover{text-decoration:underline}
 </header>
 
 <main>
+
 <nav class="bookbar" id="books" aria-label="Выбор книги"></nav>
 
 <div id="bookContent" class="book-content">
@@ -620,7 +771,7 @@ function drawBooks(){
         const b=document.createElement('button');
         b.className='book'+(i===current?' active':'');
         b.type='button';
-        b.style.backgroundImage="linear-gradient(rgba(25,25,25,.65),rgba(25,25,25,.95)), url('./modules/oblozki/"+(i+1)+".jpg')";
+        b.style.backgroundImage="linear-gradient(rgba(25,25,25,.65),rgba(25,25,25,.95)), url('./modules/oblozki_mini/"+(i+1)+".jpg')";
         b.style.backgroundSize="cover";
         b.style.backgroundPosition="center center";
         b.style.backgroundRepeat="no-repeat";
