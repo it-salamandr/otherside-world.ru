@@ -7,60 +7,421 @@
 <title>Книга Перелома Тетради Смерти</title>
   <link rel="icon" type="image/x-icon" href="./modules/images/note2.png" />
 <style>
-:root{--bg:#f5f0e8;--fg:#29251f;--muted:#777064;--panel:#eee7dc;--link:#76583c;--font:19px;--line:1.75;--measure:760px}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:82px}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif}
-body.dark{--bg:#17191c;--fg:#e4e0d8;--muted:#aaa49a;--panel:#24272b;--link:#d5b58d}
-body.sepia{--bg:#efe0c2;--fg:#493a2b;--muted:#806d55;--panel:#e5d3b3;--link:#79522d}
-.toolbar{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid color-mix(in srgb,var(--fg) 15%,transparent);padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:system-ui,sans-serif}
-button,.toolbar select{border:1px solid color-mix(in srgb,var(--fg) 22%,transparent);background:var(--bg);color:var(--fg);border-radius:8px;padding:8px 11px;font-size:14px}
-button{cursor:pointer}
-#fontSize{font:14px system-ui;min-width:42px;text-align:center}
-.progress{height:3px;background:transparent;position:sticky;top:58px;z-index:11}
-#progressBar{height:3px;width:0;background:var(--link)}
-.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:30px;max-width:1180px;margin:0 auto;padding:28px 20px}
-nav{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;font:14px/1.45 system-ui,sans-serif}
-nav h2{font-size:15px;margin:0 0 12px}
-nav a{display:block;color:var(--fg);text-decoration:none;padding:6px 8px;border-radius:6px}
-nav a:hover{background:var(--panel)}
-main{min-width:0}
-.bookhead{text-align:center;margin:10px auto 45px;max-width:var(--measure)}
-.cover{max-width:min(220px,70%);max-height:310px;object-fit:contain;display:block;margin:0 auto 22px;box-shadow:0 8px 28px #0002}
-.bookhead h1{font-size:clamp(25px,5vw,36px);line-height:1.2;margin:0 0 10px}
-.bookhead .author{color:var(--muted);font:15px system-ui,sans-serif}
-.chapter{max-width:var(--measure);margin:0 auto 64px;font-size:var(--font);line-height:var(--line);overflow-wrap:anywhere;word-break:normal}
-.chapter h2{font-size:1.55em;line-height:1.25;text-align:center;margin:0 0 1.7em;font-weight:600}
-.chapter h3{font-size:1.15em;line-height:1.35;margin:1.5em 0 .8em}
-.chapter p{margin:0 0 .9em;text-indent:1.35em}
-.chapter h2+p,.chapter h3+p,.chapter blockquote p,.chapter .poem p{text-indent:0}
-.chapter blockquote{margin:1.5em 1.2em;padding-left:1em;border-left:3px solid var(--muted);color:var(--muted)}
-.chapter figure{margin:1.5em auto;text-align:center}
-.chapter figure img{max-width:100%;height:auto;max-height:75vh;object-fit:contain}
-.poem{margin:1.4em 0 1.4em 1.5em}
-.stanza{margin:0 0 1em}
-.stanza p{text-indent:0;margin:0}
-.empty-line{height:.7em}
-.endmark{text-align:center;color:var(--muted);margin:3em 0}
-@media(max-width:760px){
- .layout{display:block;padding:18px 0}
- nav{display:none}
- .chapter{padding:0 19px;margin-bottom:48px}
- .bookhead{padding:0 18px;margin-bottom:38px}
- .toolbar{gap:6px;padding-top:8px;padding-bottom:8px}
- button,.toolbar select{padding:7px 9px}
- .progress{top:55px}
+:root {
+    --measure: 900px;
+    --font-size: 19px;
+    --line: 1.75;
+    --toolbar-height: 54px;
+    --bg: #ffffff;
+    --text: #222222;
+    --muted: #777777;
+    --border: #dddddd;
+    --toolbar-bg: rgba(255,255,255,.97);
+    --link: #1769aa;
 }
-@media print{.toolbar,.progress,nav{display:none!important}.layout{display:block;padding:0}.chapter{break-inside:auto}}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: auto;
+    scroll-padding-top: calc(var(--toolbar-height) + 15px);
+}
+
+body {
+    margin: 0;
+    padding-top: var(--toolbar-height);
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: var(--font-size);
+    line-height: var(--line);
+    transition: background .2s, color .2s;
+}
+
+body.theme-sepia {
+    --bg: #f4ecd8;
+    --text: #433625;
+    --muted: #806f57;
+    --border: #d8cbb1;
+    --toolbar-bg: rgba(244,236,216,.97);
+    --link: #80552b;
+}
+
+body.theme-dark {
+    --bg: #17191d;
+    --text: #dedede;
+    --muted: #999999;
+    --border: #383b42;
+    --toolbar-bg: rgba(23,25,29,.97);
+    --link: #83b9ed;
+}
+
+/* Панель управления */
+
+.toolbar {
+    position: fixed;
+    z-index: 1000;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    min-height: 54px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--toolbar-bg);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+}
+
+.toolbar button,
+.toolbar select {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.toolbar button:hover,
+.toolbar select:hover {
+    border-color: var(--link);
+}
+
+#fontSize {
+    min-width: 45px;
+    text-align: center;
+    white-space: nowrap;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* Основная область книги */
+
+.layout {
+    display: block;
+    width: 100%;
+    max-width: var(--measure);
+    margin: 0 auto;
+    padding: 25px 24px 80px;
+}
+
+main {
+    width: 100%;
+    min-width: 0;
+}
+
+main img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 25px auto;
+}
+
+main p {
+    margin: 0 0 1em;
+    text-align: justify;
+    overflow-wrap: break-word;
+}
+
+main h1,
+main h2,
+main h3 {
+    line-height: 1.3;
+    text-align: left;
+    scroll-margin-top: calc(var(--toolbar-height) + 18px);
+}
+
+main h1 {
+    margin: 35px 0;
+    font-size: 1.8em;
+}
+
+main h2 {
+    margin: 45px 0 25px;
+    font-size: 1.45em;
+}
+
+main h3 {
+    margin: 30px 0 18px;
+    font-size: 1.2em;
+}
+
+main a {
+    color: var(--link);
+}
+
+main blockquote {
+    margin: 20px 0;
+    padding: 10px 20px;
+    border-left: 3px solid var(--border);
+    color: var(--muted);
+}
+
+main pre {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}
+
+/* Прогресс чтения */
+
+.progress {
+    position: fixed;
+    z-index: 1001;
+    top: var(--toolbar-height);
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: transparent;
+}
+
+#progressBar {
+    width: 0;
+    height: 100%;
+    background: var(--link);
+}
+
+/* Оглавление */
+
+#toc {
+    display: none;
+}
+
+body.toc-open {
+    overflow: hidden;
+}
+
+body.toc-open #toc {
+    display: block;
+    position: fixed;
+    z-index: 2000;
+    top: calc(var(--toolbar-height) + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(600px, calc(100% - 24px));
+    max-height: calc(100dvh - var(--toolbar-height) - 24px);
+    overflow-y: auto;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.25);
+    line-height: 1.5;
+}
+
+#toc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#toc li {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--border);
+}
+
+#toc a {
+    display: block;
+    padding: 10px 5px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 16px;
+}
+
+#toc a:hover {
+    color: var(--link);
+}
+
+body.toc-open::after {
+    content: "";
+    position: fixed;
+    z-index: 1500;
+    inset: var(--toolbar-height) 0 0;
+    background: rgba(0,0,0,.35);
+}
+
+/* Экран загрузки */
+
+html.reader-loading,
+body.reader-loading {
+    overflow: hidden !important;
+}
+
+body.reader-loading {
+    overscroll-behavior: none;
+}
+
+#readerPreloader {
+    position: fixed;
+    z-index: 99999;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 25px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+#readerPreloader .reader-loader-spinner {
+    width: 44px;
+    height: 44px;
+    border: 4px solid var(--border);
+    border-top-color: var(--link);
+    border-radius: 50%;
+    animation: readerSpin .8s linear infinite;
+}
+
+#readerPreloader .reader-loader-title {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+#readerPreloader .reader-loader-status {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+#readerPreloader .reader-loader-track {
+    width: min(280px, 80vw);
+    height: 5px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: var(--border);
+}
+
+#readerPreloader .reader-loader-progress {
+    width: 0;
+    height: 100%;
+    border-radius: 5px;
+    background: var(--link);
+    transition: width .2s;
+}
+
+@keyframes readerSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Мобильные устройства */
+
+@media (max-width: 600px) {
+    .toolbar {
+        justify-content: center;
+        gap: 5px;
+        padding: 6px 5px;
+    }
+
+    .toolbar button,
+    .toolbar select {
+        min-height: 34px;
+        padding: 5px 7px;
+        font-size: 12px;
+    }
+
+    #fontSize {
+        min-width: 38px;
+        font-size: 12px;
+    }
+
+    .layout {
+        padding: 18px 15px 60px;
+    }
+
+    main p {
+        text-align: left;
+    }
+
+    body.toc-open #toc {
+        width: calc(100% - 20px);
+        padding: 15px;
+    }
+}
+.toolbar {
+    justify-content: space-between;
+    padding: 8px 24px;
+}
+
+.book-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: .035em;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.toolbar-controls {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+@media (max-width: 600px) {
+    .toolbar {
+        flex-direction: column;
+        gap: 5px;
+        padding: 6px 8px;
+    }
+
+    .book-title {
+        flex: none;
+        width: 100%;
+        text-align: center;
+        font-size: 14px;
+        letter-spacing: .04em;
+    }
+
+    .toolbar-controls {
+        width: 100%;
+        justify-content: center;
+        gap: 5px;
+    }
+}
 </style>
 </head>
 <body>
 <div class="toolbar" aria-label="Настройки чтения">
-<button id="smaller" title="Уменьшить шрифт">A−</button><span id="fontSize">19 px</span><button id="larger" title="Увеличить шрифт">A+</button>
-<button id="lineDown" title="Уменьшить интервал">Интервал −</button><button id="lineUp" title="Увеличить интервал">Интервал +</button>
-<select id="theme" aria-label="Тема"><option value="light">Светлая</option><option value="sepia">Сепия</option><option value="dark">Тёмная</option></select>
-<select id="width" aria-label="Ширина текста"><option value="640px">Узкая</option><option value="760px" selected>Обычная</option><option value="900px">Широкая</option></select>
-<button id="contents">Оглавление</button>
+    <div class="book-title">Книга Перелома Тетради Смерти</div>
+
+    <div class="toolbar-controls">
+        <button id="smaller" title="Уменьшить шрифт">A−</button>
+        <span id="fontSize">16 px</span>
+        <button id="larger" title="Увеличить шрифт">A+</button>
+
+        <select id="theme" aria-label="Тема">
+            <option value="light">Светлая</option>
+            <option value="sepia">Сепия</option>
+            <option value="dark">Тёмная</option>
+        </select>
+
+        <button id="contents">Оглавление</button>
+    </div>
 </div>
 <div class="progress"><div id="progressBar"></div></div>
 <div class="layout">
@@ -72,41 +433,554 @@ main{min-width:0}
 </main>
 </div>
 <script>
-(()=>{
-const body=document.body, root=document.documentElement;
-const defaults={font:19,line:1.75,theme:'light',width:'760px'};
-let settings={...defaults};
-try{settings={...defaults,...JSON.parse(localStorage.getItem('fb2-reader-settings')||'{}')}}catch(e){}
-function apply(){
- root.style.setProperty('--font',settings.font+'px');
- root.style.setProperty('--line',settings.line);
- root.style.setProperty('--measure',settings.width);
- body.classList.remove('dark','sepia');
- if(settings.theme!=='light')body.classList.add(settings.theme);
- document.getElementById('fontSize').textContent=settings.font+' px';
- document.getElementById('theme').value=settings.theme;
- document.getElementById('width').value=settings.width;
- try{localStorage.setItem('fb2-reader-settings',JSON.stringify(settings))}catch(e){}
-}
-document.getElementById('smaller').onclick=()=>{settings.font=Math.max(14,settings.font-1);apply()};
-document.getElementById('larger').onclick=()=>{settings.font=Math.min(36,settings.font+1);apply()};
-document.getElementById('lineDown').onclick=()=>{settings.line=Math.max(1.2,+(settings.line-.1).toFixed(2));apply()};
-document.getElementById('lineUp').onclick=()=>{settings.line=Math.min(2.4,+(settings.line+.1).toFixed(2));apply()};
-document.getElementById('theme').onchange=e=>{settings.theme=e.target.value;apply()};
-document.getElementById('width').onchange=e=>{settings.width=e.target.value;apply()};
-document.getElementById('contents').onclick=()=>{
- if(innerWidth<=760){const links=[...document.querySelectorAll('#toc a')];const choice=prompt('Оглавление:\n'+links.map((a,i)=>(i+1)+'. '+a.textContent).join('\n')+'\n\nВведите номер главы:');const n=parseInt(choice,10);if(n>0&&n<=links.length)location.hash=links[n-1].getAttribute('href')}
- else document.getElementById('toc').scrollIntoView({behavior:'smooth'});
-};
-apply();
-const key='fb2-reader-position-'+location.pathname;
-if(!location.hash){const pos=localStorage.getItem(key);if(pos)setTimeout(()=>scrollTo(0,Number(pos)),250)}
-let saveTimer;
-addEventListener('scroll',()=>{
- const max=document.documentElement.scrollHeight-innerHeight;
- document.getElementById('progressBar').style.width=(max>0?(scrollY/max*100):0)+'%';
- clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(key,String(scrollY))}catch(e){}},250);
-},{passive:true});
+(() => {
+    'use strict';
+
+    const body = document.body;
+    const root = document.documentElement;
+
+    const toolbar = document.querySelector('.toolbar');
+    const smaller = document.getElementById('smaller');
+    const larger = document.getElementById('larger');
+    const fontSizeLabel = document.getElementById('fontSize');
+    const themeSelect = document.getElementById('theme');
+    const contentsButton = document.getElementById('contents');
+    const toc = document.getElementById('toc');
+    const progressBar = document.getElementById('progressBar');
+
+    const storageKey = 'fb2-reader-position-' + location.pathname;
+    const settingsKey = 'fb2-reader-settings-' + location.pathname;
+
+    let fontSize = 19;
+    let restoringPosition = true;
+    let saveTimer = null;
+    let restoreStarted = false;
+
+    /* Не позволяем браузеру самостоятельно восстанавливать scroll */
+
+    if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+    }
+
+    /* Прелоадер */
+
+    const preloader = document.createElement('div');
+
+    preloader.id = 'readerPreloader';
+
+    preloader.innerHTML = `
+        <div class="reader-loader-spinner"></div>
+        <div class="reader-loader-title">Подготовка книги</div>
+        <div class="reader-loader-status">Загрузка изображений...</div>
+        <div class="reader-loader-track">
+            <div class="reader-loader-progress"></div>
+        </div>
+    `;
+
+    body.appendChild(preloader);
+
+    const loaderStatus = preloader.querySelector('.reader-loader-status');
+    const loaderProgress = preloader.querySelector('.reader-loader-progress');
+
+    body.classList.add('reader-loading');
+    root.classList.add('reader-loading');
+
+    /* Блокируем прокрутку и действия до завершения загрузки */
+
+    function preventDuringLoading(event) {
+        if (body.classList.contains('reader-loading')) {
+            event.preventDefault();
+        }
+    }
+
+    window.addEventListener('wheel', preventDuringLoading, {
+        passive: false
+    });
+
+    window.addEventListener('touchmove', preventDuringLoading, {
+        passive: false
+    });
+
+    window.addEventListener('keydown', event => {
+        if (!body.classList.contains('reader-loading')) return;
+
+        if ([
+            'ArrowUp',
+            'ArrowDown',
+            'PageUp',
+            'PageDown',
+            'Home',
+            'End',
+            ' '
+        ].includes(event.key)) {
+            event.preventDefault();
+        }
+    }, { passive: false });
+
+    /* Высота панели управления */
+
+    function updateToolbarHeight() {
+        if (!toolbar) return;
+
+        root.style.setProperty(
+            '--toolbar-height',
+            toolbar.offsetHeight + 'px'
+        );
+    }
+
+    if (toolbar) {
+        updateToolbarHeight();
+
+        if (window.ResizeObserver) {
+            new ResizeObserver(updateToolbarHeight).observe(toolbar);
+        }
+
+        window.addEventListener('resize', updateToolbarHeight);
+    }
+
+    /* Настройки чтения */
+
+    function saveSettings() {
+        try {
+            localStorage.setItem(settingsKey, JSON.stringify({
+                fontSize: fontSize,
+                theme: body.classList.contains('theme-dark')
+                    ? 'dark'
+                    : body.classList.contains('theme-sepia')
+                        ? 'sepia'
+                        : 'light'
+            }));
+        } catch (e) {}
+    }
+
+    function updateFontSize() {
+        root.style.setProperty('--font-size', fontSize + 'px');
+
+        if (fontSizeLabel) {
+            fontSizeLabel.textContent = fontSize + ' px';
+        }
+
+        saveSettings();
+    }
+
+    function setTheme(theme, save = true) {
+        body.classList.remove(
+            'theme-light',
+            'theme-sepia',
+            'theme-dark'
+        );
+
+        if (theme === 'dark') {
+            body.classList.add('theme-dark');
+        } else if (theme === 'sepia') {
+            body.classList.add('theme-sepia');
+        }
+
+        if (themeSelect) {
+            themeSelect.value = theme;
+        }
+
+        if (save) {
+            saveSettings();
+        }
+    }
+
+    function loadSettings() {
+        try {
+            const settings = JSON.parse(
+                localStorage.getItem(settingsKey) || '{}'
+            );
+
+            if (settings.fontSize) {
+                fontSize = Math.min(
+                    32,
+                    Math.max(12, Number(settings.fontSize))
+                );
+            }
+
+            if (settings.theme) {
+                setTheme(settings.theme, false);
+            }
+        } catch (e) {}
+
+        updateFontSize();
+    }
+
+    if (smaller) {
+        smaller.addEventListener('click', () => {
+            fontSize = Math.max(12, fontSize - 1);
+            updateFontSize();
+        });
+    }
+
+    if (larger) {
+        larger.addEventListener('click', () => {
+            fontSize = Math.min(32, fontSize + 1);
+            updateFontSize();
+        });
+    }
+
+    if (themeSelect) {
+        themeSelect.addEventListener('change', () => {
+            setTheme(themeSelect.value);
+        });
+    }
+
+    /* Оглавление */
+
+    function openToc() {
+        body.classList.add('toc-open');
+
+        if (contentsButton) {
+            contentsButton.setAttribute('aria-expanded', 'true');
+        }
+    }
+
+    function closeToc() {
+        body.classList.remove('toc-open');
+
+        if (contentsButton) {
+            contentsButton.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    if (contentsButton) {
+        contentsButton.addEventListener('click', () => {
+            if (body.classList.contains('toc-open')) {
+                closeToc();
+            } else {
+                openToc();
+            }
+        });
+    }
+
+    document.addEventListener('keydown', event => {
+        if (
+            event.key === 'Escape' &&
+            body.classList.contains('toc-open')
+        ) {
+            closeToc();
+        }
+    });
+
+    /* Индикатор прогресса */
+
+    function updateProgress() {
+        if (!progressBar) return;
+
+        const scrollHeight =
+            root.scrollHeight - window.innerHeight;
+
+        const progress = scrollHeight > 0
+            ? (window.scrollY / scrollHeight) * 100
+            : 0;
+
+        progressBar.style.width =
+            Math.min(100, Math.max(0, progress)) + '%';
+    }
+
+    /* Сохранение позиции */
+
+    function savePosition() {
+        if (
+            restoringPosition ||
+            body.classList.contains('toc-open') ||
+            body.classList.contains('reader-loading')
+        ) {
+            return;
+        }
+
+        try {
+            localStorage.setItem(
+                storageKey,
+                String(window.scrollY)
+            );
+        } catch (e) {}
+    }
+
+    function scheduleSavePosition() {
+        if (restoringPosition) return;
+
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(savePosition, 250);
+    }
+
+    window.addEventListener('scroll', () => {
+        updateProgress();
+        scheduleSavePosition();
+    }, { passive: true });
+
+    window.addEventListener('pagehide', savePosition);
+    window.addEventListener('beforeunload', savePosition);
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            savePosition();
+        }
+    });
+
+    /* Переход к главе из оглавления */
+
+    if (toc) {
+        toc.addEventListener('click', event => {
+            const link = event.target.closest('a');
+
+            if (!link) return;
+
+            const href = link.getAttribute('href');
+
+            if (!href || !href.startsWith('#')) return;
+
+            let targetId;
+
+            try {
+                targetId = decodeURIComponent(href.substring(1));
+            } catch (e) {
+                return;
+            }
+
+            const target = document.getElementById(targetId);
+
+            if (!target) return;
+
+            event.preventDefault();
+
+            clearTimeout(saveTimer);
+            restoringPosition = false;
+
+            closeToc();
+
+            const toolbarHeight =
+                toolbar ? toolbar.offsetHeight : 0;
+
+            const newPosition = Math.max(
+                0,
+                target.getBoundingClientRect().top +
+                window.scrollY -
+                toolbarHeight -
+                12
+            );
+
+            try {
+                localStorage.setItem(
+                    storageKey,
+                    String(newPosition)
+                );
+            } catch (e) {}
+
+            history.replaceState(
+                null,
+                '',
+                location.pathname + location.search
+            );
+
+            window.scrollTo({
+                top: newPosition,
+                behavior: 'auto'
+            });
+
+            requestAnimationFrame(() => {
+                savePosition();
+                updateProgress();
+            });
+        });
+    }
+
+    /* Загрузка всех изображений */
+
+    function loadAllImages() {
+        const images = Array.from(
+            document.querySelectorAll('main img')
+        );
+
+        if (images.length === 0) {
+            loaderProgress.style.width = '100%';
+            loaderStatus.textContent = 'Изображений нет';
+            return Promise.resolve();
+        }
+
+        let loadedCount = 0;
+        const total = images.length;
+
+        function updateLoader() {
+            const percent = Math.round(
+                loadedCount / total * 100
+            );
+
+            loaderProgress.style.width = percent + '%';
+            loaderStatus.textContent =
+                'Загружено изображений: ' +
+                loadedCount + ' из ' + total;
+        }
+
+        const imagePromises = images.map(img => {
+            return new Promise(resolve => {
+                let finished = false;
+
+                function finish() {
+                    if (finished) return;
+
+                    finished = true;
+                    loadedCount++;
+                    updateLoader();
+                    resolve();
+                }
+
+                img.addEventListener('load', finish, { once: true });
+                img.addEventListener('error', finish, { once: true });
+
+                /*
+                 * Поддержка отложенной загрузки:
+                 * loading="lazy", data-src, data-srcset.
+                 */
+
+                if (img.dataset.srcset && !img.srcset) {
+                    img.srcset = img.dataset.srcset;
+                    delete img.dataset.srcset;
+                }
+
+                if (img.dataset.src && !img.getAttribute('src')) {
+                    img.src = img.dataset.src;
+                    delete img.dataset.src;
+                }
+
+                img.loading = 'eager';
+
+                /*
+                 * Если изображение уже загружено из кеша,
+                 * событие load могло произойти раньше.
+                 */
+
+                if (img.complete) {
+                    finish();
+                    return;
+                }
+
+                /*
+                 * Не ждём бесконечно недоступное изображение.
+                 */
+
+                setTimeout(finish, 30000);
+            });
+        });
+
+        updateLoader();
+
+        /*
+         * Общий предел ожидания — 60 секунд.
+         * Ошибки отдельных изображений не блокируют открытие книги.
+         */
+
+        const timeoutPromise = new Promise(resolve => {
+            setTimeout(resolve, 60000);
+        });
+
+        return Promise.race([
+            Promise.all(imagePromises),
+            timeoutPromise
+        ]);
+    }
+
+    /* Восстановление позиции после загрузки изображений */
+
+    async function initializeReader() {
+        if (restoreStarted) return;
+
+        restoreStarted = true;
+
+        loadSettings();
+        updateToolbarHeight();
+
+        await loadAllImages();
+
+        /*
+         * Дополнительно ждём декодирование изображений.
+         */
+
+        const images = Array.from(
+            document.querySelectorAll('main img')
+        );
+
+        await Promise.all(
+            images.map(img => {
+                if (typeof img.decode !== 'function') {
+                    return Promise.resolve();
+                }
+
+                return img.decode().catch(() => {});
+            })
+        );
+
+        /*
+         * Ждём применения размеров изображений и шрифтов.
+         */
+
+        if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+        }
+
+        await new Promise(resolve => {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(resolve);
+            });
+        });
+
+        /*
+         * Восстанавливаем сохранённую позицию.
+         */
+
+        let savedPosition = 0;
+
+        try {
+            savedPosition = parseInt(
+                localStorage.getItem(storageKey) || '0',
+                10
+            );
+        } catch (e) {}
+
+        if (!Number.isFinite(savedPosition) || savedPosition < 0) {
+            savedPosition = 0;
+        }
+
+        updateToolbarHeight();
+
+        window.scrollTo({
+            top: savedPosition,
+            behavior: 'auto'
+        });
+
+        await new Promise(resolve => {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(resolve);
+            });
+        });
+
+        /*
+         * Только теперь показываем книгу и разрешаем прокрутку.
+         */
+
+        restoringPosition = false;
+
+        updateProgress();
+
+        body.classList.remove('reader-loading');
+        root.classList.remove('reader-loading');
+
+        preloader.remove();
+
+        updateToolbarHeight();
+    }
+
+    /* Запуск */
+
+    if (document.readyState === 'complete') {
+        initializeReader();
+    } else {
+        window.addEventListener('load', initializeReader, {
+            once: true
+        });
+    }
+
 })();
 </script>
 

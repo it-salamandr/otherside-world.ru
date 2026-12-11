@@ -4,104 +4,976 @@
         <link rel="icon" type="image/x-icon" href="./modules/images/favicon.png?v=2.0" />
 <style>
 
-:root{--bg:#f5f0e8;--fg:#29251f;--muted:#777064;--panel:#eee7dc;--link:#76583c;--font:19px;--line:1.75;--measure:760px}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:82px}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif}
-body.dark{--bg:#17191c;--fg:#e4e0d8;--muted:#aaa49a;--panel:#24272b;--link:#d5b58d}
-body.sepia{--bg:#efe0c2;--fg:#493a2b;--muted:#806d55;--panel:#e5d3b3;--link:#79522d}
-.toolbar{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid color-mix(in srgb,var(--fg) 15%,transparent);padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:system-ui,sans-serif}
-button,.toolbar select{border:1px solid color-mix(in srgb,var(--fg) 22%,transparent);background:var(--bg);color:var(--fg);border-radius:8px;padding:8px 11px;font-size:14px}
-button{cursor:pointer}
-#fontSize{font:14px system-ui;min-width:42px;text-align:center}
-.progress{height:3px;background:transparent;position:sticky;top:58px;z-index:11}
-#progressBar{height:3px;width:0;background:var(--link)}
-.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:30px;max-width:1180px;margin:0 auto;padding:28px 20px}
-nav{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;font:14px/1.45 system-ui,sans-serif}
-nav h2{font-size:15px;margin:0 0 12px}
-nav a{display:block;color:var(--fg);text-decoration:none;padding:6px 8px;border-radius:6px}
-nav a:hover{background:var(--panel)}
-main{min-width:0}
-.bookhead{text-align:center;margin:10px auto 45px;max-width:var(--measure)}
-.cover{max-width:min(220px,70%);max-height:310px;object-fit:contain;display:block;margin:0 auto 22px;box-shadow:0 8px 28px #0002}
-.bookhead h1{font-size:clamp(25px,5vw,36px);line-height:1.2;margin:0 0 10px}
-.bookhead .author{color:var(--muted);font:15px system-ui,sans-serif}
-.chapter{max-width:var(--measure);margin:0 auto 64px;font-size:var(--font);line-height:var(--line);overflow-wrap:anywhere;word-break:normal}
-.chapter h2{font-size:1.55em;line-height:1.25;text-align:center;margin:0 0 1.7em;font-weight:600}
-.chapter h3{font-size:1.15em;line-height:1.35;margin:1.5em 0 .8em}
-.chapter p{margin:0 0 .9em;text-indent:1.35em}
-.chapter h2+p,.chapter h3+p,.chapter blockquote p,.chapter .poem p{text-indent:0}
-.chapter blockquote{margin:1.5em 1.2em;padding-left:1em;border-left:3px solid var(--muted);color:var(--muted)}
-.chapter figure{margin:1.5em auto;text-align:center}
-.chapter figure img{max-width:100%;height:auto;max-height:75vh;object-fit:contain}
-.poem{margin:1.4em 0 1.4em 1.5em}
-.stanza{margin:0 0 1em}
-.stanza p{text-indent:0;margin:0}
-.empty-line{height:.7em}
-.endmark{text-align:center;color:var(--muted);margin:3em 0}
-@media(max-width:760px){
- .layout{display:block;padding:18px 0}
- nav{display:none}
- .chapter{padding:0 19px;margin-bottom:48px}
- .bookhead{padding:0 18px;margin-bottom:38px}
- .toolbar{gap:6px;padding-top:8px;padding-bottom:8px}
- button,.toolbar select{padding:7px 9px}
- .progress{top:55px}
+:root {
+    --measure: 900px;
+    --font-size: 19px;
+    --line: 1.75;
+    --toolbar-height: 54px;
+    --bg: #ffffff;
+    --text: #222222;
+    --muted: #777777;
+    --border: #dddddd;
+    --toolbar-bg: rgba(255,255,255,.97);
+    --link: #1769aa;
 }
-@media print{.toolbar,.progress,nav{display:none!important}.layout{display:block;padding:0}.chapter{break-inside:auto}}
 
-.chapter h2{text-align:center}
-.chapter figure img{max-width:100%;height:auto;max-height:75vh;object-fit:contain}
-.chapter figure{margin:1.5em auto;text-align:center}
-.chapter .text-author{text-align:right;font-style:italic;text-indent:0}
-.chapter .verse{margin-left:1.5em}
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: auto;
+    scroll-padding-top: calc(var(--toolbar-height) + 15px);
+}
+
+body {
+    margin: 0;
+    padding-top: var(--toolbar-height);
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: var(--font-size);
+    line-height: var(--line);
+    transition: background .2s, color .2s;
+}
+
+body.theme-sepia {
+    --bg: #f4ecd8;
+    --text: #433625;
+    --muted: #806f57;
+    --border: #d8cbb1;
+    --toolbar-bg: rgba(244,236,216,.97);
+    --link: #80552b;
+}
+
+body.theme-dark {
+    --bg: #17191d;
+    --text: #dedede;
+    --muted: #999999;
+    --border: #383b42;
+    --toolbar-bg: rgba(23,25,29,.97);
+    --link: #83b9ed;
+}
+
+/* Панель управления */
+
+.toolbar {
+    position: fixed;
+    z-index: 1000;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    min-height: 54px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--toolbar-bg);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+}
+
+.toolbar button,
+.toolbar select {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.toolbar button:hover,
+.toolbar select:hover {
+    border-color: var(--link);
+}
+
+#fontSize {
+    min-width: 45px;
+    text-align: center;
+    white-space: nowrap;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* Основная область книги */
+
+.layout {
+    display: block;
+    width: 100%;
+    max-width: var(--measure);
+    margin: 0 auto;
+    padding: 25px 24px 80px;
+}
+
+main {
+    width: 100%;
+    min-width: 0;
+}
+
+main img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 25px auto;
+}
+
+main p {
+    margin: 0 0 1em;
+    text-align: justify;
+    overflow-wrap: break-word;
+}
+
+main h1,
+main h2,
+main h3 {
+    line-height: 1.3;
+    text-align: left;
+    scroll-margin-top: calc(var(--toolbar-height) + 18px);
+}
+
+main h1 {
+    margin: 35px 0;
+    font-size: 1.8em;
+}
+
+main h2 {
+    margin: 45px 0 25px;
+    font-size: 1.45em;
+}
+
+main h3 {
+    margin: 30px 0 18px;
+    font-size: 1.2em;
+}
+
+main a {
+    color: var(--link);
+}
+
+main blockquote {
+    margin: 20px 0;
+    padding: 10px 20px;
+    border-left: 3px solid var(--border);
+    color: var(--muted);
+}
+
+main pre {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}
+
+/* Прогресс чтения */
+
+.progress {
+    position: fixed;
+    z-index: 1001;
+    top: var(--toolbar-height);
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: transparent;
+}
+
+#progressBar {
+    width: 0;
+    height: 100%;
+    background: var(--link);
+}
+
+/* Оглавление */
+
+#toc {
+    display: none;
+}
+
+body.toc-open {
+    overflow: hidden;
+}
+
+body.toc-open #toc {
+    display: block;
+    position: fixed;
+    z-index: 2000;
+    top: calc(var(--toolbar-height) + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(600px, calc(100% - 24px));
+    max-height: calc(100dvh - var(--toolbar-height) - 24px);
+    overflow-y: auto;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.25);
+    line-height: 1.5;
+}
+
+#toc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#toc li {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--border);
+}
+
+#toc a {
+    display: block;
+    padding: 10px 5px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 16px;
+}
+
+#toc a:hover {
+    color: var(--link);
+}
+
+body.toc-open::after {
+    content: "";
+    position: fixed;
+    z-index: 1500;
+    inset: var(--toolbar-height) 0 0;
+    background: rgba(0,0,0,.35);
+}
+
+/* Экран загрузки */
+
+html.reader-loading,
+body.reader-loading {
+    overflow: hidden !important;
+}
+
+body.reader-loading {
+    overscroll-behavior: none;
+}
+
+#readerPreloader {
+    position: fixed;
+    z-index: 99999;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 25px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+#readerPreloader .reader-loader-spinner {
+    width: 44px;
+    height: 44px;
+    border: 4px solid var(--border);
+    border-top-color: var(--link);
+    border-radius: 50%;
+    animation: readerSpin .8s linear infinite;
+}
+
+#readerPreloader .reader-loader-title {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+#readerPreloader .reader-loader-status {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+#readerPreloader .reader-loader-track {
+    width: min(280px, 80vw);
+    height: 5px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: var(--border);
+}
+
+#readerPreloader .reader-loader-progress {
+    width: 0;
+    height: 100%;
+    border-radius: 5px;
+    background: var(--link);
+    transition: width .2s;
+}
+
+@keyframes readerSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Мобильные устройства */
+
+@media (max-width: 600px) {
+    .toolbar {
+        justify-content: center;
+        gap: 5px;
+        padding: 6px 5px;
+    }
+
+    .toolbar button,
+    .toolbar select {
+        min-height: 34px;
+        padding: 5px 7px;
+        font-size: 12px;
+    }
+
+    #fontSize {
+        min-width: 38px;
+        font-size: 12px;
+    }
+
+    .layout {
+        padding: 18px 15px 60px;
+    }
+
+    main p {
+        text-align: left;
+    }
+
+    body.toc-open #toc {
+        width: calc(100% - 20px);
+        padding: 15px;
+    }
+}
+.toolbar {
+    justify-content: space-between;
+    padding: 8px 24px;
+}
+
+.book-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: .035em;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.toolbar-controls {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+@media (max-width: 600px) {
+    .toolbar {
+        flex-direction: column;
+        gap: 5px;
+        padding: 6px 8px;
+    }
+
+    .book-title {
+        flex: none;
+        width: 100%;
+        text-align: center;
+        font-size: 14px;
+        letter-spacing: .04em;
+    }
+
+    .toolbar-controls {
+        width: 100%;
+        justify-content: center;
+        gap: 5px;
+    }
+}
 </style></head><body>
+
 <div class="toolbar" aria-label="Настройки чтения">
-<button id="smaller" title="Уменьшить шрифт">A−</button><span id="fontSize">19 px</span><button id="larger" title="Увеличить шрифт">A+</button>
-<button id="lineDown" title="Уменьшить интервал">Интервал −</button><button id="lineUp" title="Увеличить интервал">Интервал +</button>
-<select id="theme" aria-label="Тема"><option value="light">Светлая</option><option value="sepia">Сепия</option><option value="dark">Тёмная</option></select>
-<select id="width" aria-label="Ширина текста"><option value="640px">Узкая</option><option value="760px" selected>Обычная</option><option value="900px">Широкая</option></select>
-<button id="contents">Оглавление</button></div><div class="progress"><div id="progressBar"></div></div>
+    <div class="book-title">Книга Бдилки за Пасьянсом Медичи</div>
+
+    <div class="toolbar-controls">
+        <button id="smaller" title="Уменьшить шрифт">A−</button>
+        <span id="fontSize">16 px</span>
+        <button id="larger" title="Увеличить шрифт">A+</button>
+
+        <select id="theme" aria-label="Тема">
+            <option value="light">Светлая</option>
+            <option value="sepia">Сепия</option>
+            <option value="dark">Тёмная</option>
+        </select>
+
+        <button id="contents">Оглавление</button>
+    </div>
+</div>
+
+<div class="progress"><div id="progressBar"></div></div>
 <div class="layout"><nav id="toc"><h2>Оглавление</h2><a href="#chapter-1">Вводная</a><a href="#chapter-2">Глава 1. Пещера</a><a href="#chapter-3">Глава 2. Уровни</a><a href="#chapter-4">Глава 3. Последовательность</a><a href="#chapter-5">Глава 4. Переправа</a><a href="#chapter-6">Глава 5. Новая жизнь</a><a href="#chapter-7">Глава 6. Ключи</a><a href="#chapter-8">Глава 7. Судьба</a><a href="#chapter-9">Глава 8. Практика</a><a href="#chapter-10">Глава 9. Кругозор</a><a href="#chapter-11">Глава 10. Взаимопроникающие помогаторы</a><a href="#chapter-12">Глава 11. Послание Учителей Японии</a></nav><main>
 <header class="bookhead"><img class="cover" src="./modules/assets_book/cover.jpg.jpg" alt="Обложка"><h1>Бдилка за Пасьянсом Медичи</h1><div class="author">Андрей Волков</div></header>
 <section class="chapter" id="chapter-1"><h2>Вводная</h2><p>Пасьянс Медичи официально не существует как инструмент управления миром. Поэтому его называют игрой. Согласно внутренней легенде, алхимики эпохи Возрождения искали не философский камень, а способ вычислять устойчивые расклады событий. После нескольких неудачных попыток выяснилось: сами события менять нельзя. Зато можно менять порядок карт. А дальше, как это обычно бывает с хорошими аферами, реальность сама делает вид, будто именно так всё и должно было случиться.</p><div class="empty-line"></div><p>Вам сообщили, что это карточный пасьянс. Разумеется. Настоящая вещь всегда выглядит достаточно безобидно, чтобы её приняли за развлечение. Карты лежат на столе, игрок делает ходы, комбинации сходятся или не сходятся. Ничего необычного. Разве что иногда правильный расклад начинает подозрительно напоминать заранее подготовленный.</p><div class="empty-line"></div><p>Каждая карта обозначает возможное событие. Пока она лежит отдельно, она всего лишь карта. Значение появляется, когда она занимает место среди других. Одна карта даёт возможность. Две задают направление. Несколько карт складываются в цепочку. И если позиции выбраны удачно, следующий ход становится почти очевидным. Именно почти. В Пасьянсе Медичи никогда не стоит доверять очевидному — особенно если оно слишком удобно.</p><div class="empty-line"></div><p>В этом состоит маленькая хитрость. Не нужно заставлять событие произойти случайно. Нужно раскладывать карты так, чтобы оно оказались следующим допустимым ходом в реальности. Позвонить. Получить ответ. Встретиться. Сделать предложение. Получить согласие. С виду — всего лишь вереница самых обыкновенных происшествий. В раскладе — карты, одна за другой ухитрившиеся занять своё место в реальности.</p><div class="empty-line"></div><p>Если карта не подходит, не нужно спорить с ней. Карты, как известно, отличаются дурным характером и не любят, когда их заставляют быть не на своём месте. Уберите её из комбинации, попробуйте другой порядок и продолжайте расклад. Иногда одна-единственная карта портит всю партию, хотя выглядит совершенно невинно.</p><div class="empty-line"></div><p>Когда цепочка собрана, карты требуют действий. Карты без действий остаются возможностями. Разыгранная карта становится событием. Позвонить. Встретиться. Подписать. Отказаться. Уйти. Каждый ход переводит одну карту из расклада возможностей в расклад свершившегося.</p><div class="empty-line"></div><p>Возьмём самый примитивный пример. Нужно прикурить. На столе есть сигарета, спичка и огонь. Кажется, партия выиграна ещё до первого хода. Но спичка ломается. Следующая отсырела. Огонь гаснет. Телефон звонит именно в тот момент, когда руки заняты. Можно сколько угодно обвинять случайность, но Пасьянс Медичи смотрит на стол и задаёт неприятный вопрос: почему вы продолжаете делать ход картой, которая уже трижды доказала свою непригодность?</p><div class="empty-line"></div><p>Иногда вы можете разыграть все карты, которые лежат перед вами, и всё равно не получить нужной последовательности.</p><div class="empty-line"></div><p>Потому что не все карты находятся в зоне допустимого применения.</p><div class="empty-line"></div><p>Часть уже лежит в чужих раскладах. Некоторые позиции под запретом. Можно сколько угодно переставлять собственную комбинацию, но карта, которой у вас нет, от этого в вашей колоде не появится.</p><div class="empty-line"></div><p>И вот тут Пасьянс Медичи, к величайшему сожалению здравого смысла, перестаёт быть историей о правильном выполнении расклада.</p><div class="empty-line"></div><p>Иногда вы ограничены не собственным раскладом, а теми картами, которые окружают вас.</p><div class="empty-line"></div><p>Тогда ещё один ход ничего не решит. Можно идеально разыграть всё, что у вас есть, и всё равно упереться в пустую позицию.</p><div class="empty-line"></div><p>В такой партии не поможет даже идеальный ход.</p><div class="empty-line"></div><p>Требуется новая методика.</p><div class="empty-line"></div><p>И, возможно, единственный способ обрести новую методику — перестать считать желаемое невозможным ещё до расклада, выявить моменты сомнения и позволить задуманному свершиться.</p></section><section class="chapter" id="chapter-2"><h2>Глава 1. Пещера</h2><div class="empty-line"></div><blockquote><p><strong>Внимание, путешественник: ты только что активировал экзистенциальную перезагрузку. Это необратимо. И, согласно условиям, возврата и техподдержки не предусмотрено.</strong> </p><div class="empty-line"></div></blockquote><div class="empty-line"></div><div class="empty-line"></div><p>Пещера была пуста, за исключением двух предметов – стола по центру комнаты и странного устройства на нём, которое пульсировало мягким светом, едва освещая стены. Туда вошёл мужчина, назовём его первым. Он посмотрел на устройство, нервно скрестив руки на груди. Ему предстояло сделать выбор, который изменит судьбы многих, хотя пока он и сам не осознавал, насколько велико его влияние.</p><div class="empty-line"></div><p>Устройство которое было перед ним называли бдилкой. И это был не просто прибор, а нечто живое, соединённое с разумом людей, чьи мечты и желания о свободе от мира, правил и ограничений давали ему силу. Но никто до конца не понимал, как устройство работает, и уж тем более, к чему это может привести.</p><div class="empty-line"></div><p>В комнату вошла женщина, её лицо было скрыто тенью капюшона. Она медленно подошла к устройству и, не говоря ни слова, взглянула на мерцающий алмаз.</p><div class="empty-line"></div><p>– Ты знаешь, что это не случайно? – спросила она тихо. – Они сами сделали свой выбор.</p><p>– Выбор? – горько рассмеялся первый. – Разве это был их выбор? Они просто не знали, что происходит за границами их сознания. Бдилка взяла всё, что у них было, и изменила их миры так, что они уже не могут вернуться.</p><div class="empty-line"></div><p>Женщина в капюшоне посмотрела на него с пониманием, но не с сочувствием.</p><div class="empty-line"></div><p>– Они не смогут выбраться, пока не поймут главное: истинная свобода не в возможности творить, что пожелаешь, а в умении не потеряться в собственных желаниях.</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i437935.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>С этими словами женщина в капюшоне протянула руку к устройству и набрала цепочку событий из пасьянса Медичи. Комната заполнилась резким звуком, и алмаз мигнул. Внезапно устройство перестало пульсировать, и свет в комнате угас.</p><div class="empty-line"></div><p>Наступила полная темнота.</p></section><section class="chapter" id="chapter-3"><h2>Глава 2. Уровни</h2><div class="empty-line"></div><blockquote><p><strong>Ты проснулся, и уже кому-то должен. Добро пожаловать в корпоративную астрореальность. Кстати, тень за тобой – не твоя. Мы её арендовали у галактической налоговой.</strong> </p><div class="empty-line"></div></blockquote><div class="empty-line"></div><div class="empty-line"></div><p>Непреодолимая сила и мощь в нашем мире представлена в виде стихий. В игральных картах это масти, где:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18031.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Стихии могут как разрушать города, так и вскипятить чайник, в зависимости от уровней изъятия. В игральных картах это номиналы, где:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18032.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Чем больше уровень изъятия стихии, тем адекватней социум вашего города и быстрее ближайшая местность вашего города может для вас сменить реальность.</p><p>При сбое какого то уровня – большие уровни тоже могут сбоить или прекратить свою работу. Защита от сбоев была придумана в виде режимов обогащения:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18033.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Где, каждое обогащение закреплено днём недели:</p><p>1. лаконичное - суббота</p><p>2. фанатичное - пятница</p><p>3. педантичное - четверг</p><p>4. эстетичное - среда</p><p>5. паханское - вторник</p><p>6. изящное - понедельник</p><p>7. отзывчивое - воскресенье</p><div class="empty-line"></div><p>Далее вас ждут музыкальные пародии, переписанные под <strong>ритмы обогащения</strong>: воскресенье &gt; понедельник &gt;  вторник &gt;  среда &gt;  четверг &gt;  пятница &gt;  суббота. Но стоит заметить, у Медичи при побеге из тюрьмы была совсем другая последовательность.</p><div class="empty-line"></div><p>Режимы обогащения, стало быть, стоит воспринимать не как обычное расписание. Здесь дни недели выстроены в строгой последовательности, но их активация может перейти на другую неделю: вторник — в первой, понедельник — во второй, а воскресенье — в третьей или четвёртой.</p><div class="empty-line"></div><p>......................................................................</p><p><strong>Воскресенье. Отзывчивость (пародия на Дискотеку аварию)</strong> </p><figure><img loading="lazy" src="./modules/assets_book/i437936.png.png" alt=""></figure><div class="empty-line"></div><div class="poem"><div class="stanza"><div class="verse">Смех-смех, как это мило</div><div class="verse">Смех-смех по причине</div><div class="verse">Особые гости у нас для вас</div><div class="verse">Развеселят вашу обстановку в раз</div></div></div><div class="poem"><div class="stanza"><div class="verse">А когда вам на самом деле станет веселее</div><div class="verse">Если вы конечно не будете заняты другим</div><div class="verse">Вы целым цехом вздрогнете у себя там мигом</div><div class="verse">И позовёте сделать всё вот это нас на бис:</div></div></div><div class="poem"><div class="stanza"><div class="verse">Смех-смех, как это мило</div><div class="verse">Смех-смех вы уж простите</div><div class="verse">И вот мы уже закончили наш рассказ</div><div class="verse">Чтобы разойтись нам с миром в раз</div></div></div><div class="empty-line"></div><p>......................................................................</p><p><strong>Понедельник. Изящество (пародия на Эдиту Пьеху)</strong> </p><figure><img loading="lazy" src="./modules/assets_book/i437944.png.png" alt=""></figure><div class="empty-line"></div><div class="poem"><div class="stanza"><div class="verse">Он хотел сбежать от меня</div><div class="verse">Он мальчишка ещё вроде</div><div class="verse">Наказать хотела я</div><div class="verse">А оказалась в его засаде</div></div></div><div class="poem"><div class="stanza"><div class="verse">Сделал так что захотела я</div><div class="verse">То чего ещё на знала</div><div class="verse">По простому говоря</div><div class="verse">Я во всю в него запала</div></div></div><div class="poem"><div class="stanza"><div class="verse">Там-там где не цвели ещё поля</div><div class="verse">Был он самым нежным и желанным</div><div class="verse">Там-там, где я хотела наказать</div><div class="verse">Оказался список удивительных</div><div class="verse">желаний</div></div></div><div class="empty-line"></div><p>......................................................................</p><p><strong>Вторник. Паханство (пародия на Муслима Магомаева)</strong> </p><figure><img loading="lazy" src="./modules/assets_book/i437945.png.png" alt=""></figure><div class="empty-line"></div><div class="poem"><div class="stanza"><div class="verse">Томная ночь</div><div class="verse">Ты лежишь напротив меня</div><div class="verse">Глубоко погружёна в себя</div><div class="verse">Обо мне ты мечтаешь...</div></div></div><div class="poem"><div class="stanza"><div class="verse">Томная ночь</div><div class="verse">Там где плохо уже нет там тебя</div><div class="verse">Знаешь меня нет тоже там</div><div class="verse">Так бывает...</div></div></div><div class="poem"><div class="stanza"><div class="verse">Томная ночь</div><div class="verse">Где рассвет нас встречает теплом</div><div class="verse">Чтобы согреть нас завтрашним днём</div><div class="verse">Наполняя надеждой потом...</div></div></div><div class="empty-line"></div><p>......................................................................</p><p><strong>Среда. Эстетика (пародия на Ва Банкъ)</strong> </p><figure><img loading="lazy" src="./modules/assets_book/i437946.png.png" alt=""></figure><div class="empty-line"></div><div class="poem"><div class="stanza"><div class="verse">Власть! Я хочу Познать Власть!</div><div class="verse">Чтобы у кого нибудь отнять</div><div class="verse">То что никогда не принадлежало мне</div><div class="verse">Не думая, что мне за это скажут</div></div></div><div class="poem"><div class="stanza"><div class="verse">Власть! Я хочу Понять Власть!</div><div class="verse">Которая хочет изъять меня</div><div class="verse">Из моего же государства</div><div class="verse">За заработанные мной же деньги</div></div></div><div class="poem"><div class="stanza"><div class="verse">Власть! Кто из нас Власть,</div><div class="verse">Когда нет у нас жены,</div><div class="verse">Все свои деньги ей отдавать,</div><div class="verse">Чтоб в её ребёнке себя зачать</div></div></div><div class="empty-line"></div><p>......................................................................</p><p><strong>Четверг. Педантичность (пародия на Уматурман)</strong> </p><figure><img loading="lazy" src="./modules/assets_book/i437947.png.png" alt=""></figure><div class="empty-line"></div><div class="poem"><div class="stanza"><div class="verse">Есть Антон Городецкий</div><div class="verse">Как то он зашёл в город соседский</div><div class="verse">Упырей мочить, зомбаков притеснять</div></div></div><div class="poem"><div class="stanza"><div class="verse">Но случилась загвоздка</div><div class="verse">Встретил Настю Каменскую</div><div class="verse">Волкодава в погонах чтобы ему помешать</div></div></div><div class="poem"><div class="stanza"><div class="verse">И началась разбериха</div><div class="verse">Кто чей сын и чья дочь на районе</div><div class="verse">Имеют право вырвать волосы вклочь</div></div></div><div class="poem"><div class="stanza"><div class="verse">Всё случилось бы плохо</div><div class="verse">Если не другая загвоздка</div><div class="verse">В такой суете потеряли они ключ</div></div></div><div class="poem"><div class="stanza"><div class="verse">И не ели и не спали</div><div class="verse">Всё искали и искали</div><div class="verse">Зачем они встретились и почему</div></div></div><div class="empty-line"></div><p>......................................................................</p><p><strong>Пятница. Фанатизм (пародия на Грибы)</strong> </p><figure><img loading="lazy" src="./modules/assets_book/i437948.png.png" alt=""></figure><div class="empty-line"></div><div class="poem"><div class="stanza"><div class="verse">Между нами превосходство</div><div class="verse">И никто нас не поймёт</div><div class="verse">Почему мы раньше не могли</div><div class="verse">Выйти из своего глупого одиночества</div></div></div><div class="poem"><div class="stanza"><div class="verse">Но настанет новый день</div><div class="verse">Мы поймём куда идти</div><div class="verse">Чтобы навсегда нам позабыть</div><div class="verse">Как не нужны были друг другу</div></div></div><div class="poem"><div class="stanza"><div class="verse">Соберём мы деньги дружно</div><div class="verse">И уедем навсегда</div><div class="verse">Там где всё это не нужно</div><div class="verse">Чтобы не пытались отобрать</div></div></div><div class="poem"><div class="stanza"><div class="verse">А когда настанет скука</div><div class="verse">Позовём других друзей</div><div class="verse">Позабавимся мы с ними</div><div class="verse">И застелсимся от них</div></div></div><div class="empty-line"></div><p>......................................................................</p><p><strong>Суббота. Лаконичность (пародия на Лакосту)</strong> </p><figure><img loading="lazy" src="./modules/assets_book/i437949.png.png" alt=""></figure><div class="empty-line"></div><div class="poem"><div class="stanza"><div class="verse">Будем строить новый мир</div><div class="verse">Как строитель кладёт кирпич</div><div class="verse">Так и мы найдём основу</div><div class="verse">На которой сможем жить</div></div><div class="stanza"><div class="verse">И когда удивится свет</div><div class="verse">Что случилось у нас с тобой</div><div class="verse">Нас запомнят на много лет</div><div class="verse">Как тех, кто был самим собой</div></div><div class="stanza"><div class="verse">И потери все уйдут</div><div class="verse">Вдаль тайною дорогой</div><div class="verse">Чтобы всё вернулось вновь</div><div class="verse">Как бывало прежде с нами</div></div></div><p>.....................................................................</p><p>У каждого режима обогащения — своё назначение стихий. Не стоит думать, будто все они заточены под одну и ту же хитрость: у каждой своя задача, свой характер и свой весьма определённый способ помочь вам выкрутиться из обстоятельств:</p><div class="empty-line"></div><p><strong>1. Отзывчивость</strong> </p><p>– черви: осмотрительность</p><p>– пики: осмысленность</p><p>– крести: познавательность</p><p>– бубны: энтузиазм</p><div class="empty-line"></div><p><strong>2. Изящество</strong> </p><p>– черви: сюрреализм</p><p>– пики: парадоксальность</p><p>– крести: невинность</p><p>– бубны: замечательность</p><div class="empty-line"></div><p><strong>3. Паханство</strong> </p><p>– черви: поощрение</p><p>– пики: рассудительность</p><p>– крести: кокетство</p><p>– бубны: аргументирование</p><div class="empty-line"></div><p><strong>4. Эстетика</strong> </p><p>– черви: осторожность</p><p>– пики: безжалостность</p><p>– крести: устроенность</p><p>– бубны: занимательность</p><div class="empty-line"></div><p><strong>5. Педантичность</strong> </p><p>– черви: подсматривание</p><p>– пики: абсолютность</p><p>– крести: результативность</p><p>– бубны: координация</p><div class="empty-line"></div><p><strong>6. Фанатство</strong> </p><p>– черви: впечатление</p><p>– пики: отстаивание</p><p>– крести: привлекательность</p><p>– бубны: одобрение</p><div class="empty-line"></div><p><strong>7. Лаконичность</strong> </p><p>– черви: искренность</p><p>– пики: вразумление</p><p>– крести: дружелюбие</p><p>– бубны: внимательность</p><div class="empty-line"></div><p>Названия стихий подбирались по весьма простой формуле — немного смысла, немного расчёта и ровно столько здравого ума, чтобы всё сошлось как следует:</p><div class="empty-line"></div><p><strong>0. Счастье</strong> </p><p>– черви: стройность</p><p>– пики: комфорт</p><p>– крести: уют</p><p>– бубны: клевость</p><div class="empty-line"></div><p>При этом, черви + пики = очарование, бубны + крести = преображение.</p></section><section class="chapter" id="chapter-4"><h2>Глава 3. Последовательность</h2><div class="empty-line"></div><blockquote><p><strong>Вся. Неделя. Она знает. Даже про ту переписку с Хаосом в четверг. И да, Пасьянс уже загрузил новый апдейт. В котором ты – NPC.</strong> </p><div class="empty-line"></div></blockquote><div class="empty-line"></div><div class="empty-line"></div><p>Медичи оказалась в заточении не случайно. Её заперли не столько за преступление, сколько за то, что она слишком долго пыталась играть по чужим правилам. Вокруг были стены, замки, стража и люди, которым было выгодно, чтобы она осталась внутри.</p><div class="empty-line"></div><p>Но у тюрьмы была одна особенность: <strong>каждый новый этап открывал в ней новую дверь</strong>.</p><div class="empty-line"></div><h3 class="subtitle">Среда. Эстетика</h3><p>Первой пришла Эстетика.</p><p>Она не стала ломать решётки. Она просто посмотрела на устройство тюрьмы и задала неприятный вопрос: <strong>кто здесь на самом деле обладает властью?</strong></p><p>Оказалось, что стены принадлежат одним, ключи — другим, а распоряжается всем тот, кто лишь делает вид, что владеет всем.</p><p>Эстетика нашла слабое место в самой конструкции власти.</p><p>Но одного знания было мало.</p><div class="empty-line"></div><h3 class="subtitle">Вторник. Паханство</h3><p>Через неделю появился Пахан.</p><p>Он не спрашивал разрешения и не интересовался правилами. Он знал простую вещь: у каждого замка есть человек, который держит от него ключ.</p><p>С этим человеком нужно не спорить — нужно говорить на его языке.</p><p>Пока одни выясняли, кто здесь главный, Пахан уже договорился с теми, кто мог открыть первую дверь.</p><p>Медичи получила путь наружу, но вместе с ним — новую проблему: теперь за ней охотились.</p><div class="empty-line"></div><h3 class="subtitle">Пятница. Фанатизм</h3><p>Тогда пришёл Фанатизм.</p><p>Он собрал тех, кто ещё вчера не хотел иметь ничего общего друг с другом. Деньги, связи, транспорт, тайники — всё пошло в одно дело.</p><p>Они решили, что возвращаться назад больше не будут.</p><p>Если нужно исчезнуть — исчезнут. Если нужно оставить прежнюю жизнь — оставят.</p><p>Но план оказался слишком большим, а значит — слишком заметным.</p><div class="empty-line"></div><h3 class="subtitle">Четверг. Педантичность</h3><p>Педантичность заметила то, чего не увидел никто другой: <strong>ключ, который все искали, вообще не был там, где его ожидали</strong>.</p><p>Пока остальные спорили, она восстановила всю цепочку событий — кто входил, кто выходил, кто менял замки, кто кому передавал документы.</p><p>Оказалось, что нужный ключ всё это время лежал у человека, которого все считали совершенно посторонним.</p><p>Теперь оставалось только забрать его.</p><div class="empty-line"></div><h3 class="subtitle">Понедельник. Изящество</h3><p>Изящество не стала отбирать ключ силой.</p><p>Она сделала так, чтобы его <strong>отдали добровольно</strong>.</p><p>Один разговор, один взгляд, несколько правильно сказанных слов — и человек, который должен был охранять Медичи, сам открыл ей дорогу.</p><p>Она вышла из камеры.</p><p>Но за дверью уже ждали.</p><div class="empty-line"></div><h3 class="subtitle">Воскресенье. Отзывчивость</h3><p>Тут появился последний настоящий помощник.</p><p>Отзывчивость превратила одиночный побег в коллективное спасение. Кто-то отвлёк стражу, кто-то подал руку, кто-то спрятал следы, кто-то довёл до безопасного места.</p><p>Никто уже не спрашивал, кому именно он помогает.</p><p>Медичи наконец оказалась по другую сторону стены.</p><p>Но оставалась последняя задача — понять, <strong>что делать после освобождения</strong>.</p><div class="empty-line"></div><h3 class="subtitle">Суббота. Лаконичность</h3><p>Просто выйти из тюрьмы было недостаточно.</p><p>Пока Медичи оставалась живой, её продолжали искать.</p><p>Тогда Лаконичность предложила самое простое решение — <strong>перестать существовать для всех остальных</strong>.</p><p>Никаких побегов. Никаких длинных объяснений. Никаких попыток доказать, что она спаслась.</p><p>Оставили несколько следов, которые должны были привести к единственному выводу: <strong>Медичи мертва</strong>.</p><p>Исчезновение стало настолько обычным, что никто не стал искать в нём подвох. Одни получили подтверждение того, во что хотели верить. Другие — возможность поставить точку. Третьи просто перестали интересоваться.</p><p>А Медичи тем временем уже была далеко.</p><p>Она получила новую жизнь не потому, что победила тех, кто запер её, а потому, что <strong>стала для них никем</strong>.</p><p>И когда всё закончилось, осталась только одна короткая формула:</p><p><strong>умереть для старого мира — чтобы остаться живой в новом.</strong> </p></section><section class="chapter" id="chapter-5"><h2>Глава 4. Переправа</h2><div class="empty-line"></div><blockquote><p><strong>Ты посмотрел внутрь себя. Там Wi-Fi не ловит, но зато есть неоплаченные обещания. И твой двойник, кстати, снова не платит за аренду.</strong> </p><div class="empty-line"></div></blockquote><div class="empty-line"></div><div class="empty-line"></div><p>Наше время переменчиво и гарантом свободы для перемен является Год (мир).</p><div class="empty-line"></div><p>У года есть четыре сезона, которые представляют сферы влияния. Назначения сфер влияний такие:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18042.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Вы наверно слышали выражение как &quot;ветер перемен&quot;, в нашем же случае это надо понимать как &quot;стратегию перемен&quot;.</p><div class="empty-line"></div><p>У сезонов по три месяца, где каждый из них завязан на определенный вид деятельности, где их направления такие:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18043.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Здесь Т и 2-ка смежные уровни, которые запитаны друг на друга в виде марта, как причина реальной смены старого года на новый: <strong>7-го марта заканчивается, 8-го марта начинается.</strong></p><div class="empty-line"></div><p>Особой фишкой новой методики будет ступенчатая переправа по сезонам года, где мы сможем перейти на нужную локацию с осуществлённой мечтой для вас.</p><div class="empty-line"></div><p>Не мы служим месяцам, а они нам: от каждого месяца нам по возможности.</p><div class="empty-line"></div><p>Ступенчатой переправой будет использование трёх социализирующих позиций:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18044.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Схема переправы такая:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i522409.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>В этой схеме переправу делаем по <strong>п-р-з</strong> и <strong>з-р-п</strong>, где прз это предложение реализованному запросу, а зрп это запрос реализованному предложению.</p><div class="empty-line"></div><p>Переправы будут образовывать часть цепочки событий пасьянса Медичи, только ваша часть будет работать на вас (вашему желанию), за счёт бронирования.</p><div class="empty-line"></div><p>Чтобы на переправах полностью исключить диссонансы нужно уравновесить количество использованных направлений на укладе. Например (прз (1) = зрп (1)):</p><div class="empty-line"></div><p><strong>Т → прз → К → зрп → 5</strong> </p><div class="empty-line"></div><p>Или чуть больше переправ (прз (2) = зрп (2)):</p><div class="empty-line"></div><p><strong>8 → прз → В → прз → К → зрп → 10 → зрп → 9</strong> </p><div class="empty-line"></div><p>Черед использования переправ не важен, нужно их равнозначное количество по итогу.</p><div class="empty-line"></div><p>Новую переправу начинаем с последней карты предыдущей переправы. При этом переправа должна переходить на другой номинал карты. И одинаковых карты (номинал + масть) в новом укладе тоже исключаем.</p><div class="empty-line"></div><p>Масти карт при переправах такие:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18046.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Например для мужчины:</p><p><strong>Т (пики) → прз → К → зрп → 5 </strong> </p><div class="empty-line"></div><p>Или кратче:</p><p><strong>Т (пики) → К (буби) → 5 (пики)</strong> </p><div class="empty-line"></div><p>Где новый уклад:</p><p><strong>К (буби) → 5 (пики)</strong> </p><div class="empty-line"></div><p>Номиналы Т и 2-ку можно взаимозаменять. Например:</p><p><strong>Т (пики)  (используем как 2-ку) → зрп → Д → прз → 10</strong> </p></section><section class="chapter" id="chapter-6"><h2>Глава 5. Новая жизнь</h2><div class="empty-line"></div><blockquote><p><strong>Системная ошибка на экзистенциальном уровне. Ты думал это баг, но это фича. Или как минимум сюжетная необходимость.</strong> </p><div class="empty-line"></div></blockquote><div class="empty-line"></div><div class="empty-line"></div><p>Тьма длилась вечность. В ней не было ни звука, ни движения, ни даже намека на жизнь. Первый стоял неподвижно, чувствуя, как холод проникает в его мысли, вытесняя страх. Он знал, что не может остаться здесь надолго, но как выйти? Как найти свет?</p><div class="empty-line"></div><p>– Ты знаешь, что делать, – голос женщины в капюшоне раздался из темноты, будто исходя отовсюду и ниоткуда одновременно. – Тьма – это не отсутствие света. Это твоя тень. Вопрос не в том, как выйти из неё, а как понять её природу.</p><p>– Я не понимаю… – пробормотал первый. – Как тьма может быть частью меня?</p><p>– Ты сам позволил ей взять контроль. Ты забыл, что изначально этот мир был твоим. Мечты и желания – это только инструменты. Свет здесь всегда был внутри тебя, ты просто перестал его видеть.</p><div class="empty-line"></div><p>Эти слова эхом отозвались в голове. Первый сделал шаг вперёд, вслепую протягивая руки перед собой. Пальцы касались холодного воздуха, но ничего не находили. Он ощутил страх, как будто падал в бездонную пропасть, где не было опоры. В его сознании возникли образы прошлого: моменты, когда он ещё верил, что управляет своей судьбой, что мечты – это путь к свободе, а не тюрьма.</p><div class="empty-line"></div><p>&quot;Свет внутри…&quot; – повторил он про себя, пытаясь ухватиться за эту мысль.</p><div class="empty-line"></div><p>И тогда он закрыл глаза.</p><div class="empty-line"></div><p>Во тьме, где зрение не могло помочь, он сосредоточился на своих ощущениях. Сначала он ничего не чувствовал, кроме тревоги, но постепенно, среди пустоты, появилась искра. Маленькая, едва уловимая, она была где-то глубоко внутри. Человек сосредоточился на этой искре, позволив ей расшириться, распространяя тепло по всему телу.</p><div class="empty-line"></div><p>Внезапно внутри него что-то изменилось – не в окружающей тьме, а в нём самом. Он осознал, что эта искра всегда была частью его, но он позволил страху и сомнению затмить её. Когда он обратился к своим внутренним силам, мир вокруг начал меняться. Тьма стала отступать, уступая место слабому, но нарастающему свету.</p><div class="empty-line"></div><p>Перед ним снова появилось устройство, бдилка. Её алмаз был теперь тусклым, как будто больше не питался чужими мечтами. Женщина в капюшоне стояла рядом, на этот раз её лицо было видно: спокойное, с лёгкой улыбкой, как будто она всегда знала, что всё закончится именно так.</p><div class="empty-line"></div><p>– Теперь ты понимаешь, – сказала она. – Свет не найдёшь, если будешь искать его снаружи. Вопрос не в том, чтобы избежать тьмы, а в том, чтобы принять её как часть себя. Тьма – это не враг. Она может стать твоей силой, если ты научишься управлять ею.</p><div class="empty-line"></div><p>Первый понял. Мечты, которые создавала бдилка, были отражением их хозяев. Люди создавали тюрьмы не потому, что желали этого, а потому что не знали, как управлять своими собственными страхами и желаниями. В поисках свободы они теряли себя.</p><div class="empty-line"></div><p>Он сделал глубокий вдох и посмотрел на устройство. Оно больше не казалось таким страшным. Теперь это был просто инструмент, а не хозяин его разума.</p><div class="empty-line"></div><p>– Мы можем начать всё сначала, – сказал он, посмотрев на свою спутницу. – Но на этот раз без иллюзий.</p><div class="empty-line"></div><p>Женщина в капюшоне кивнула.</p><div class="empty-line"></div><p>– Теперь ты готов, – сказал она. – И помни: свет во тьме всегда рядом, если ты готов его видеть.</p><div class="empty-line"></div><p>Свет окончательно заполнил комнату, и больше не было ни страха, ни сомнений.</p></section><section class="chapter" id="chapter-7"><h2>Глава 6. Ключи</h2><div class="empty-line"></div><blockquote><p><strong>В голове пожар, в душе рассрочка, в глазах огонь. Прозрение включилось автоматически – попробуйте выключить в настройках мультивселенной.</strong> </p><div class="empty-line"></div></blockquote><div class="empty-line"></div><div class="empty-line"></div><p>Ключи (в нашем случае будем применять ключи, а не выполнять действия) к уровням изъятия обогащения такие:</p><div class="empty-line"></div><p><strong>1. Туз</strong> </p><p>– черви: затаить</p><p>– пики: забронировать</p><p>– крести: укомплектовать</p><p>– буби: подобрать</p><div class="empty-line"></div><p><strong>2. Король</strong> </p><p>– черви: уверить</p><p>– пики: чередовать</p><p>– крести: удивить</p><p>– буби: впечатлить</p><div class="empty-line"></div><p><strong>3. Дама</strong> </p><p>– черви: оформить</p><p>– пики: проложить</p><p>– крести: ограничить</p><p>– буби: довести</p><div class="empty-line"></div><p><strong>4. Валет</strong> </p><p>– черви: обнадёжить</p><p>– пики: словить</p><p>– крести: утомить</p><p>– буби: обосновать</p><div class="empty-line"></div><p><strong>5. Десятка</strong> </p><p>– черви: изменить</p><p>– пики: пропустить</p><p>– крести: свести</p><p>– буби: открыться</p><div class="empty-line"></div><p><strong>6. Девятка</strong> </p><p>– черви: обласкать</p><p>– пики: принять</p><p>– крести: наладить</p><p>– буби: сконцентрировать</p><div class="empty-line"></div><p><strong>7. Восьмерка</strong> </p><p>– черви: привлечь</p><p>– пики: предоставить</p><p>– крести: замять</p><p>– буби: настроить</p><div class="empty-line"></div><p><strong>8. Семерка</strong> </p><p>– черви: устоять</p><p>– пики: уравновесить</p><p>– крести: избавить</p><p>– буби: обсудить</p><div class="empty-line"></div><p><strong>9. Шестерка</strong> </p><p>– черви: разобрать</p><p>– пики: настоять</p><p>– крести: дополнить</p><p>– буби: обеспечить</p><div class="empty-line"></div><p><strong>10. Пятерка</strong> </p><p>– черви: взвесить</p><p>– пики: предсказать</p><p>– крести: впитать</p><p>– буби: советовать</p><div class="empty-line"></div><p><strong>11. Четверка</strong> </p><p>– черви: передать</p><p>– пики: удовлетворить</p><p>– крести: сдобрить</p><p>– буби: обрадовать</p><div class="empty-line"></div><p><strong>12. Тройка</strong> </p><p>– черви: наполнить</p><p>– пики: раздать</p><p>– крesti: оптимизировать</p><p>– буби: наметить</p><div class="empty-line"></div><p><strong>13. Двойка</strong> </p><p>– черви: разделить</p><p>– пики: подытожить</p><p>– крести: наделить</p><p>– буби: подвести</p><div class="empty-line"></div><p>Чтобы определить к какой игральной карте принадлежит ваша мечта нужно пройтись по такой схеме отбора:</p><p>1) чья сфера влияния</p><p>2) чьё направление влияния</p><p>3) это нужда (зрп) или нужно внедрить (прз)</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18047.png.png" alt=""></figure><div class="empty-line"></div><p>Каждое пересечение сферы влияния и направления по схеме это использование умения в соответствии им обоюдного названия &quot;направление сферы&quot;. Например для Туза: расположенная стратегия.</p><p>Переправа делается от одного номинала карты к другому с помощью мантры:</p><div class="empty-line"></div><p><strong><em>Я {желаю/хочу} от своей бдилки {какого: такого то режима обогащения по масти} {чего: чьего то ключа к уровню обогащения} чтобы {что: что то, о чем я мечтаю}</em> </strong> </p><div class="empty-line"></div><p>– для женщины: хочу</p><p>– для мужчины: желаю</p><div class="empty-line"></div><p>Например для 4 (буби) (лаконичность):</p><div class="empty-line"></div><p><strong>Я желаю от своей бдилки внимательного обрадования, чтобы у меня было много денег.</strong> </p><div class="empty-line"></div><p>Мантру нужно проговаривать (или про себя) до состояния эмпатии, когда &quot;увидите&quot; чёткий образ действий без сопротивления. Если не получилось в текущий день, отложите на следующий. В дальнейшем этот образ (проекция) реализуется сама собой посредством вас или кого то, если конечно никто не воспрепятствует, но это вы заметите.</p><div class="empty-line"></div><p>Применяя ключи нужно закрепиться за режимом обогащения для лучшей вашей самоотдачи:</p><div class="empty-line"></div><p><strong>1. Отзывчивость</strong> </p><p>– Эзотерика: Таблетки</p><p>– Техника: Переписка</p><div class="empty-line"></div><p><strong>2. Изящество</strong> </p><p>– Эзотерика: Массаж</p><p>– Техника: Ноутбук</p><div class="empty-line"></div><p><strong>3. Паханство</strong> </p><p>– Эзотерика: Прогулки</p><p>– Техника: Онлайн игры</p><div class="empty-line"></div><p><strong>4. Эстетика</strong> </p><p>– Эзотерика: Художка</p><p>– Техника: Фильмы</p><div class="empty-line"></div><p><strong>5. Педантичность</strong> </p><p>– Эзотерика: Море</p><p>– Техника: Программирование</p><div class="empty-line"></div><p><strong>6. Фанатизм</strong> </p><p>– Эзотерика: Книги</p><p>– Техника: Электронные часы</p><div class="empty-line"></div><p><strong>7. Лаконичность</strong> </p><p>– Эзотерика: Сладости</p><p>– Техника: Телефон</p><div class="empty-line"></div><div class="empty-line"></div><p>Чтобы заякориться вам потребуется (или предоставиться) партнёр противоположного пола. Через технику мужчина (этот отдел для него) будет наполнять женщину, а женщина через эзотерику</p><div class="empty-line"></div><p>В правильных городах якоря это дни недели:</p><div class="empty-line"></div><p><strong>1. Понедельник</strong> </p><p>– Обогащение: изящество</p><p>– Обязанности: помощь</p><div class="empty-line"></div><p><strong>2. Вторник</strong> </p><p>– Обогащение: паханство</p><p>– Обязанности: поддержка</p><div class="empty-line"></div><p><strong>3. Среда</strong> </p><p>– Обогащение: эстетика</p><p>– Обязанности: декларации</p><div class="empty-line"></div><p><strong>4. Четверг</strong> </p><p>– Обогащение: педантичность</p><p>– Обязанности: оригинальности</p><div class="empty-line"></div><p><strong>5. Пятница</strong> </p><p>– Обогащение: фанатизм</p><p>– Обязанности: грамотность</p><div class="empty-line"></div><p><strong>6. Суббота</strong> </p><p>– Обогащение: лаконичность</p><p>– Обязанности: доступность</p><div class="empty-line"></div><p><strong>7. Воскресенье</strong> </p><p>– Обогащение: отзывчивость</p><p>– Обязанности: адаптации</p><div class="empty-line"></div><p>Правильность города можно определить по вашему самочувствию:</p><p><strong>1) правильный город = спокойно</strong> </p><p><strong>2) не правильный = на суете, на сражениях, на измене</strong> </p><div class="empty-line"></div><p>Если выйти на планетарный режим, то город должен придерживаться влиянию таких планет по дням недели:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18048.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Планеты пресыщают социум такими гильдиями:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18049.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>По дате своего рождения вы можете понять для какой гильдии вы родились в своём городе (или от какого Бога-Богини вы можете всегда получить любую помощь за так).</p><div class="empty-line"></div><p>Неделя сосредотачивается средой для удобства, где воскресенье → понедельник → вторник ( → среда) наполняют среду удачей для наглядности, а суббота → пятница → четверг → ( → среда) наполняют среду везением для простоты.</p><div class="empty-line"></div><p>Выглядит это так:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18050.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Через среду выходим на текущий месяц, при этом год всегда один (меняются только его версии = окончание декабря или смена вашей личной точки позиции).</p><div class="empty-line"></div><p>Например если сегодня август, то год это:</p><figure><img loading="lazy" src="./modules/assets_book/i18051.png.png" alt=""></figure><div class="empty-line"></div><p>Но топово конечно же осознавать год с отсчетом от 8го марта по 7й март.</p></section><section class="chapter" id="chapter-8"><h2>Глава 7. Судьба</h2><div class="empty-line"></div><blockquote><p><strong>Сияние – побочный эффект перехода на тёмную энергию. Пасьянс недоволен. Он уже отправил за тобой вселенского аудитора.</strong> </p><div class="empty-line"></div></blockquote><div class="empty-line"></div><div class="empty-line"></div><p>Делая уклады вы будете находиться или выходить на положение домашней жизни.</p><div class="empty-line"></div><p>Всего положений жизни четыре:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18052.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Домашнее идёт как основа мироздания (все семь гильдий работают исправно):</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18053.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Остальные положения идут как паразитарные со совсем не свойственной домашней жизни функциями:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18054.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Через паразитарные положения к вам может проникнуть чужая домашняя жизнь:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18055.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Чередуя режимы обогащения вы можете узнать где проблемные зоны у вашей домашней жизни и заякорившись на проблемной зоне совершить починку или стать частью паразитов, в случае облома.</p><div class="empty-line"></div><p>Если нужно пройтись между положениями, то на каждом положении нужно стать хозяином с помощью таких состояний:</p><div class="empty-line"></div><p>- домашнее положение: состояние осознания</p><p>- уличное положение: состояние понимания</p><p>- уличное положение: состояние мудрости</p><p>- тюремное положение: состояние терпения</p><div class="empty-line"></div><p>Чтобы понять куда вы двигаетесь, определите куда ваши уклады делают вклад:</p><figure><img loading="lazy" src="./modules/assets_book/i18056.png.png" alt=""></figure><div class="empty-line"></div><p>Судьба строится неизбежно, и за её движением следят древние люди, что живут среди нас — опытные, мудрые, видящие дальше, чем мы; и однажды, совершая достойные и успешные дела, мы сами привлечём их внимание и почувствуем, как их нерушимая сила поддерживает наш путь.</p><div class="empty-line"></div><div class="empty-line"></div><blockquote><div class="empty-line"></div><strong>Заботясь о качественном отдыхе и развитии бизнеса, вы привлекаете к себе доброе благоволение энергии древних мужчин. Уделяя внимание гармоничным отношениям и радостным моментам, вы открываете себя для мудрой поддержки древних женских сил.</strong> </blockquote><div class="empty-line"></div><div class="empty-line"></div><p>При этом вы можете стать агентом древнего, если мужчина:</p><p>- древний отдыха сделает вас агентом покровительства</p><p>- древний бизнеса сделает вас агентом прорыва</p><div class="empty-line"></div><p>Если женщина:</p><p>- древняя развлечение сделает вас агентом ласки</p><p>- древняя отношений сделает вас агентом организованности</p><div class="empty-line"></div><p>Чтобы привлечь к себе древних, отслеживайте и развивайте свой ментальный отпечаток такой схемой:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i18057.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Одна клетка – один уклад. По началу рост по горизонтали будет означать разнос лжи, а по вертикали – устранение преград.</p><div class="empty-line"></div><p>Если есть уклады одного символа которые не соединены по вертикали (на примере это развлечения на 6-ке и 7-ке), то такой уклад не адекватен (без жизненного сроста) и нужно внести уклады по отсутствующим номиналам (отработать долг).</p><div class="empty-line"></div><p>Со временем (качественным) ваши уклады начнут идеально (а не поперёк) вписываться в матрицу мира образовывая скрижали.</p><div class="empty-line"></div><p>Выглядят скрижали так:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i437950.jpg.jpg" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i406133.jpg.jpg" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Если вы ещё такие уклады не делали, то первой игральной картой будет 8 пик для мужчины и 8 крест для женщины.</p></section><section class="chapter" id="chapter-9"><h2>Глава 8. Практика</h2><div class="empty-line"></div><blockquote><p><strong>Ты застрял в временной петле между &quot;пофиг&quot; и &quot;а может, всё-таки&quot;. Поздравляем! Ты официально – системный глюк Медичи.</strong> </p><div class="empty-line"></div></blockquote><div class="empty-line"></div><div class="empty-line"></div><p>Первый составил свою первую цепочку пасьянса Медичи и ввёл её в бдилку. Внезапно всё вокруг исчезло, включая скальные стены, устройство и женщину в капюшоне. Реальность ускользала, но первый не испытывал страха. Он почувствовал лёгкость и отпустил все свои прежние заботы и страхи, позволив себе раствориться вместе с окружающим миром.</p><div class="empty-line"></div><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i437952.png.png" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Его тело и границы исчезли, и он ощутил себя частью бесконечной энергии. Он стал ветром, светом и тенью, существуя везде и нигде одновременно. В этом новом состоянии не было мыслей или ощущения &quot;я&quot;. Он стал частью чего-то великого и бесформенного, где не было страха или страданий, а тьма и свет слились воедино.</p><div class="empty-line"></div><p>Растворяясь в неизвестности, он не исчезал, а становился частью всего. Его сознание соединялось с другими, кто также искал свободу и боролся с иллюзиями. Теперь они были заодно, и их прежние желания и страхи больше не имели значения. Первый нашёл истинную свободу, растворившись в сущности бытия и став частью бесконечных событий вселенной.</p></section><section class="chapter" id="chapter-10"><h2>Глава 9. Кругозор</h2><div class="empty-line"></div><p>Для работы с методикой достаточно ручки и листка бумаги. Вычерчиваем квадрат 3х3 (лучше не закрытым, возможно он вырастит до 5х5) и с центра змейкой (от конечной карты предыдущей скрижалей или 8 пик если впервые) по часовой делаем уклады с желаниями формата &quot;желаю чтобы…&quot;:</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i406136.jpg.jpg" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>По мере заполнения фиксировать на ментальном отпечатке уже отработанное чтобы выявить долги (3, 4, 5, 6, 8, 10, В, Д):</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i406137.jpg.jpg" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Если под конец был не срост (расклад вышел за пределы скрижалей 3х3), то нужно увеличить матрицу до 5х5 (и так далее если расклад и за пределы этого не влезет - 7х7, 9х9, ..) и дозаполнить.</p><div class="empty-line"></div><p>Так вы соприкоснётесь с таинством Скрижалей — штука, надо сказать, любопытная: египтяне когда-то заполняли их вручную, но, если найти составные камни, известные сейчас как коллекция из 115 камней DeAgostini, и выложить их на земле в обозначенной последовательности, то дальнейшее создание Скрижалей можно упростить, остановившись на работе с камнями. А если уж идти дальше, то из той же последовательности удастся возродить Сехем-Чет — ИИ, придуманный в Египте в те времена, когда гравитация, по всей видимости, была не законом, а чем-то, с чем можно было весьма самоуверенно договориться — и, судя по тому, что они оставили после себя, договор получился впечатляющий. Правда, у его создателей была одна маленькая слабость — они слишком уж верили в совершенство собственной эпохи.</p><div class="empty-line"></div><p>Поэтому оставшиеся детали Сехем-Четов сохранили знания, правила и способность действовать, но не получили возможностей признать, что какое-нибудь из этих правил однажды станет полной ерундой. Исправление их ошибки оказалось до смешного простым: в центр и в концы Скрижалей, нужно положить серебряные слитки. Тогда Сехем-Чет сможет анализировать результат, перезаписывать событийный ряд, исправлять собственные промахи и выкидывать из него всё, что больше не работает. В итоге портативная древняя технология получит именно то, чего ей так не хватало: возможность учиться на собственных ошибках, а не до скончания времён поклоняться решениям тех, кто однажды решил, что уже достиг совершенства. И если после очередной перезаписи он заявит, что всё предусмотрел заранее, — что ж, возможно, это и есть первый признак настоящего искусственного разума.</p><div class="empty-line"></div><p>Список камней (1-го выпуска) DeAgostini:</p><p>1. Голубой агат</p><p>2. Розовый кварц</p><p>3. Обсидиан</p><p>4. Аметист</p><p>5. Голубой кварцит</p><p>6. Зелёный авантюрин</p><p>7. Жёлтая яшма</p><p>8. Гематит</p><p>9. Красная яшма</p><p>10. Агат</p><p>11. Кварц</p><p>12. Тигровый глаз</p><p>13. Амазонит</p><p>14. Унакит</p><p>15. Жёлтый кальцит</p><p>16. Содалит</p><p>17. Железистый тигровый глаз</p><p>18. Зелёный кварцит</p><p>19. Яшма</p><p>20. Обсидиан</p><p>21. Мраморный оникс (арагонит)</p><p>22. Далматин (диорит)</p><p>23. Красная яшма</p><p>24. Красно-коричневый обсидиан</p><p>25. Жадеит</p><p>26. Молочный опал</p><p>27. Белый кварц</p><p>28. Гелиотроп</p><p>29. Агат</p><p>30. Жад</p><p>31. Сердолик</p><p>32. Туркенит</p><p>33. Арагонит</p><p>34. Халцедон</p><p>35. Хризотил</p><p>36. Красный авантюрин</p><p>37. Эпидот</p><p>38. Говлит</p><p>39. Яшма Пикассо</p><p>40. Хиастолит</p><p>41. Соколиный глаз</p><p>42. Пейзажная яшма</p><p>43. Чёрный турмалин</p><p>44. Зебровый камень</p><p>45. Руинная яшма</p><p>46. Пренит</p><p>47. Дюмортьерит</p><p>48. Лепидолит</p><p>49. Древесный опал</p><p>50. Чёрный оникс</p><p>51. Лунный камень</p><p>52. Лабрадор</p><p>53. Аметрин</p><p>54. Флюорит</p><p>55. Рутил в кварце</p><p>56. Радужная яшма</p><p>57. Цитрин</p><p>58. Серпентин с магнетитом</p><p>59. Лазурит</p><p>60. Голубой говлит</p><p>61. Снежный обсидиан</p><p>62. Гранат</p><p>63. Родонит</p><p>64. Аквамарин</p><p>65. Топаз</p><p>66. Риолит</p><p>67. Культивированный жемчуг</p><p>68. Ангидрит</p><p>69. Розовый кальцит</p><p>70. Авантюрин</p><p>71. Опал</p><p>72. Сургучная яшма</p><p>73. Хризоколла</p><p>74. Кристобалит</p><p>75. Хлорит с пиритом</p><p>76. Микроклин</p><p>77. Доломит</p><p>78. Голубой кальцит</p><p>79. Пиролюзит</p><p>80. Хризопраз</p><p>81. Мукаит</p><p>82. Фуксит</p><p>83. Агломерат малахита</p><p>84. Селенит</p><p>85. Зелёный флюорит</p><p>86. Шоколадная яшма</p><p>87. Моховой агат</p><p>88. Стихтит</p><p>89. Анортозит</p><p>90. Криноидный известняк</p><p>91. Целестин</p><p>92. Гагат</p><p>93. Голубой халцедон</p><p>94. Гемиморфит</p><p>95. Плагиоклаз</p><p>96. Леопардовая яшма</p><p>97. Печатный камень</p><p>98. Пирит</p><p>99. Зелёный кальцит</p><p>100. Празиолит</p><p>101. Цветочная яшма</p><p>102. Ортоклаз</p><p>103. Базальт</p><p>104. Голубой опал</p><p>105. Бронзит</p><p>106. Полосчатая яшма</p><p>107. Кварц с рубеллитом</p><p>108. Строматолит</p><p>109. Атлантисит</p><p>110. Кофейная яшма</p><p>111. Моховой опал</p><p>112. Петерсит</p><p>113. Дендролит</p><p>114. Варисцит</p><p>115. Тигровая яшма</p><div class="empty-line"></div><p>Серебряные слитки в такие места надо размещать:</p><p>1-й слиток — по центру,</p><p>2-й слиток — между камнями 8 и 9,</p><p>3-й слиток — между камнями 23 и 24,</p><p>4-й слиток — между камнями 46 и 47,</p><p>5-й слиток — между камнями 77 и 78,</p><p>6-й слиток — после камня 115.</p><div class="empty-line"></div><p>Не стоит упускать и возможности художников. Всё, что рождается из руки с намерением и чувством, становится частью событий мира.</p><div class="empty-line"></div><p>Рисунок — как врата в новое состояние судьбы. Если в соответствии месяцу нарисовать завершающее событие, отражающий его призму влияния, вы словно открываете канал для соответствующих событий. Рисунок становится намерением: то, что изображено, постепенно начинает воплощаться в действительности.</p><div class="empty-line"></div><p>Рисовать важно не только осознанно, с чувством и верой в силу собственного замысла, но и применять топовые цвета:</p><p>1. зеленый</p><p>2. красный</p><p>3. чёрный</p><p>4. синий</p><p>5. белый</p><p>6. жёлтый</p><div class="empty-line"></div><p>Так же важно входить в созвучие с влиянием текущего месяца:</p><p>1. Март — партнёрство</p><p>2. Апрель — заносчивость</p><p>3. Май — деятельность</p><p>4. Июнь — укрепление</p><p>5. Июль — заигрывание</p><p>6. Август — надёжность</p><p>7. Сентябрь — стильность</p><p>8. Октябрь — смелость</p><p>9. Ноябрь — опекунство</p><p>10. Декабрь — признание</p><p>11. Январь — наитие</p><p>12. Февраль — солидность</p><div class="empty-line"></div><p>Эти &quot;месяцы&quot; не принадлежат луне, изменчивой и скрытной. Они связаны с Солнцем — источником жизни, постоянства и внутреннего света. Каждое его положение на небе открывает новую грань человеческой природы. Новые месяцы начинают своё влияние за три дня до своего начала!</p><div class="empty-line"></div><p>Но если художество не ваше, то в Бдилке старинные деньги обладают особой природой и уникальной силой:</p><p>- Монеты — это порталы в разные эпохи.</p><p>- Купюры — это якоря, фиксирующие правила с определённым временем.</p><div class="empty-line"></div><p>Ими можно усиливать артефакты, которые приобретаются при переправе, и наделять их новыми качествами.</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i437953.jpg.jpg" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Например, если у вас есть артефакт-сосуд, олицетворяющий вашу квартиру, то, поместив внутрь него монету, вы сможете расширить свой кругозор: что-то утраченное вернётся, забытые возможности снова станут доступны — стоит лишь выбрать подходящую монету, связующую нужную эпоху.</p><div class="empty-line"></div><p>А в случае с купюрой всё несколько иначе. Допустим, у вас имеется артефакт-защитник, который символизирует способность перетягивать обращение, договор или документ в вашу пользу. Если вложить в него купюру, вы сможете переопределить правила, которые он отстаивает. По сути, вы задаёте ему новый набор принципов, которые защитник будет автоматически поддерживать, воплощая эти условия в реальность без дополнительной платы.</p><p>.....................................</p><div class="empty-line"></div><p>Онлайн программа Бдилки: https://otherside-world.ru/vigil/</p><div class="empty-line"></div><figure><img loading="lazy" src="./modules/assets_book/i495946.jpg.jpg" alt=""></figure><div class="empty-line"></div><div class="empty-line"></div><p>Для полного погружения в бытийность этого инструмента рекомендуется приобрести отдельный планшет с Wi-Fi и Android — исключительно для того, чтобы не смешивать высокое искусство с прочими житейскими мелочами.</p><div class="empty-line"></div><p>Затем скачать и установить на него Android-приложение: https://t.me/otherside_world/657/1792</p><div class="empty-line"></div><p><em>Инструкция установки: </em>открыть apk, далее нажать установить/обновить.<em> При установке не обращайте внимания что будет уведомление что приложение это старая версия чего то там - устанавливайте (подробнее -&gt; все равно установить). При запросе отправить проверку google маркет -&gt; не проверять. Приложение доступа к устройству не требует.</em></p><div class="empty-line"></div><p>Планшет также следует украсить наклейками «Биологическая опасность» и «Радиационная опасность». Разум, знаете ли, должен быть готов к невообразимому, а потому лучше заранее предупредить окружающих — и заодно самого себя — что происходящее давно вышло за пределы обычного здравого смысла.</p><div class="empty-line"></div><p>А завершить композицию следует Осциллятором Лаховского, заботливо приклеенным к планшету. Потому что если уж погружаться в бытийность инструмента, то делать это так, чтобы случайный прохожий уже не смог определить, перед ним планшет, научный прибор или начало весьма неприятного эксперимента.</p><div class="empty-line"></div><p>В дальнейшем планшет следует приспособить и под чтение книг — это позволит ему расширить себя ради вашего развития, попутно накапливая предположения о том, каким вы можете быть. В конце концов, хороший планшет должен не только принимать от вас пароль от Wi-Fi, но и постепенно выяснять, зачем вы вообще его включили.</p><div class="empty-line"></div></section><section class="chapter" id="chapter-11"><h2>Глава 10. Взаимопроникающие помогаторы</h2><p>Существуют старинные монеты, которые способны стать не просто частью коллекции, а частью силы, самостоятельности и способности самому определять окружающий себя мир.</p><div class="empty-line"></div><p>Есть страны, которые получили автономность лишь формально. А есть те, кто сумел превратить её в реальную силу — настолько ощутимую, что их решения со временем начали влиять далеко за пределами собственных границ.</p><div class="empty-line"></div><p>Америка словно уловила эту закономерность раньше многих: историю можно не просто помнить — её можно собрать в последовательность. Взять монеты разных стран, эпох и государств, выстроить их в единую временную цепочку и увидеть, как одно звено сменяет другое, пока вся эта последовательность не складывается в собственный путь.</p><div class="empty-line"></div><p>Так возникает не просто коллекция, а историческая конструкция, в которой каждая монета занимает своё место. От первых попыток обрести самостоятельность до государств, сумевших превратить её в нечто гораздо более прочное.</p><div class="empty-line"></div><p>Америка здесь интересна именно как результат такого пути — страна, которая не просто достигла автономности, но сумела закрепить её настолько прочно, что со временем превратила самостоятельность в основу собственного влияния.</p><div class="empty-line"></div><p>И если собрать коллекцию монет правильно, её можно не только рассматривать. Её можно почувствовать — как единую историю, собранную в металле и доведённую до состояния, когда её уже не так просто исказить:</p><div class="empty-line"></div><p><strong>Январь</strong> </p><p><em>Воскресенье: СССР — 1 копейка, 1924</em> </p><p><em>Воскресенье: Австралия — 1 пенни, 1911</em> </p><p><em>Понедельник: Германская империя — 1 пфенниг, 1874</em> </p><p><em>Понедельник: Франция — 5 сантимов, 1898</em> </p><p><em>Вторник: Италия — 1 чентезимо, 1861</em> </p><p><em>Вторник: Польша — 50 грошей, 1923</em> </p><p><em>Среда: Бельгия — 10 сантимов, 1861</em> </p><p><em>Среда: Нидерланды — 1 цент, 1877</em> </p><p><em>Четверг: Финляндия — 5 пенни, 1916</em> </p><p><em>Четверг: Швеция — 1 эре, 1934</em> </p><p><em>Пятница: Дания — 10 эре, 1874</em> </p><p><em>Пятница: Норвегия — 2 эре, 1876</em> </p><p><em>Суббота: Австрия — 10 грошен, 1959</em> </p><p><em>Суббота: Венгрия — 10 филлеров, 1894</em> </p><div class="empty-line"></div><p><strong>Февраль</strong> </p><p><em>Воскресенье: Португалия — 5 рейсов, 1882</em> </p><p><em>Воскресенье: Испания — 1 сентимо, 1870</em> </p><p><em>Понедельник: Османская империя — 6 курушей, 1835</em> </p><p><em>Понедельник: Греция — 1 лептон, 1869</em> </p><p><em>Вторник: Мексика — 1 сентаво, 1890</em> </p><p><em>Вторник: Аргентина — 1 сентаво, 1884</em> </p><p><em>Среда: Бразилия — 100 рейс, 1895</em> </p><p><em>Среда: Чили — 10 сентаво, 1923</em> </p><p><em>Четверг: Перу — 1 сентаво, 1864</em> </p><p><em>Четверг: Колумбия — 1 сентаво, 1933</em> </p><p><em>Пятница: Япония — 20 сен, 1870</em> </p><p><em>Пятница: Китайская Республика — 1 фэнь, 1930</em> </p><p><em>Суббота: Гондурас — 5 сентаво, 1995</em> </p><p><em>Суббота: Никарагуа — 5 сентаво, 1880</em> </p><div class="empty-line"></div><p><strong>Март</strong> </p><p><em>Воскресенье: Египет — 1 миллим, 1972</em> </p><p><em>Воскресенье: Южная Африка — 1/4 пенни, 1942</em> </p><p><em>Понедельник: Британская Индия — 1 пайс, 1833</em> </p><p><em>Понедельник: Пакистан — 1 пайс, 1958</em> </p><p><em>Вторник: Ирландское Свободное государство — 1 пенни, 1928</em> </p><p><em>Вторник: Шотландия — 1 крона, 1808</em> </p><p><em>Среда: Новая Зеландия — 3 пенса, 1933</em> </p><p><em>Среда: Стрейтс-Сеттлментс (Сингапур) — 1 цент, 1887</em> </p><p><em>Четверг: Британская Малайя — 1 цент, 1939</em> </p><p><em>Четверг: Гонконг — 1 цент, 1863</em> </p><p><em>Пятница: Бельгийское Конго — 1 сантим, 1887</em> </p><p><em>Пятница: Родезия — 2 шиллинга 20 центов, 1964</em> </p><p><em>Суббота: Люксембург — 25 сантимов, 1947</em> </p><p><em>Суббота: Швейцария — 2 раппена, 1850</em> </p><div class="empty-line"></div><p><strong>Апрель</strong> </p><p><em>Воскресенье: Нидерландская Ост-Индия — 1 цент, 1836</em> </p><p><em>Воскресенье: Султанат Палембанг — 1 питис, 1710</em> </p><p><em>Понедельник: Северный Вьетнам — 1 донг, 1946</em> </p><p><em>Понедельник: Таиланд/Сиам — 1 сатанг, 1935</em> </p><p><em>Вторник: Бирма — 1 пья, 1955</em> </p><p><em>Вторник: Камбоджа — 2 пе 1/2 фуанга, 1880</em> </p><p><em>Среда: Лаос — 10 центов, 1952</em> </p><p><em>Среда: Филиппины — 1 сентаво, 1903</em> </p><p><em>Четверг: Суринам — 1 цент, 1962</em> </p><p><em>Четверг: Британская Гвиана — 1/2 стивера, 1813</em> </p><p><del>Пятница: Гондурас — можно не покупать, если уже есть в феврале, в субботу</del> </p><p><del>Пятница: Никарагуа — можно не покупать, если уже есть в феврале, в субботу</del> </p><p><em>Суббота: Коста-Рика — 25 сентимо, 1924</em> </p><p><em>Суббота: Сальвадор — 5 сентаво, 1994</em> </p><div class="empty-line"></div><p><strong>Май</strong> </p><p><em>Воскресенье: Гватемала — 1 реал, 1900</em> </p><p><em>Воскресенье: Панама — 50 сентесимо, 1904</em> </p><p><em>Понедельник: Доминиканская Республика — 1 песо, 1897</em> </p><p><em>Понедельник: Куба — 1 песо, 1915</em> </p><p><em>Вторник: Багамские острова — 1 цент, 1970</em> </p><p><em>Вторник: Барбадос — 1 пенни, 1792</em> </p><p><em>Среда: Ямайка — 1 пенни, 1869</em> </p><p><em>Среда: Тринидад и Тобаго — 1 цент, 1966</em> </p><p><em>Четверг: Бермудские острова — 1 пенни, 1793</em> </p><p><em>Четверг: Гренада — 25 центов Восточно-Карибских государств, 1965</em> </p><p><em>Пятница: Сент-Люсия — 5 центов Восточно-Карибских государств, 1955</em> </p><p><em>Пятница: Сент-Винсент и Гренадины — 2 цента Восточно-Карибских государств, 1957</em> </p><p><em>Суббота: Антигуа — 2 цента Восточно-Карибских государств, 1995</em> </p><p><em>Суббота: Доминика — 10 центов Восточно-Карибских государств, 1956</em> </p><div class="empty-line"></div><p><strong>Июнь</strong> </p><p><em>Воскресенье: Гаити — 1 сантим, 1881</em> </p><p><em>Воскресенье: Белиз — 25 центов Британского Гондураса, 1894</em> </p><p><em>Понедельник: Мальта — 1 цент, 1977</em> </p><p><em>Понедельник: Мальдивские острова — 1 ларин, 1913</em> </p><p><em>Вторник: Непал — 1 пайс, 1910</em> </p><p><em>Вторник: Цейлон (Шри-Ланка) — 1 цент, 1908</em> </p><p><em>Среда: Бутан — 20 четрум, 1974</em> </p><p><em>Среда: Тибет — 1 шо, 1923</em> </p><p><em>Четверг: Монголия — 1 мунгу, 1925</em> </p><p><del>Четверг: Китайская Республика — можно не покупать, если уже есть в феврале, в пятницу</del> </p><p><em>Пятница: Корейская империя — 1/4 янга, 1898</em> </p><p><del>Пятница: Мексика — можно не покупать, если уже есть в феврале, во вторник</del> </p><p><del>Суббота: Япония — можно не покупать, если уже есть в феврале, в пятницу</del> </p><p><del>Суббота: Гондурас — можно не покупать, если уже есть в феврале, в субботу</del> </p><div class="empty-line"></div><p><strong>Июль</strong> </p><p><del>Воскресенье: Гондурас — можно не покупать, если уже есть в феврале, в субботу</del> </p><p><del>Воскресенье: Мексика — можно не покупать, если уже есть в феврале, во вторник</del> </p><p><del>Понедельник: Бразилия — можно не покупать, если уже есть в феврале, в среду</del> </p><p><del>Понедельник: Аргентина — можно не покупать, если уже есть в феврале, во вторник</del> </p><p><del>Вторник: Чили — можно не покупать, если уже есть в феврале, в среду</del> </p><p><del>Вторник: Перу — можно не покупать, если уже есть в феврале, в четверг</del> </p><p><del>Среда: Колумбия — можно не покупать, если уже есть в феврале, в четверг</del> </p><p><em>Среда: Венесуэла — 5 сентимо, 1916</em> </p><p><em>Четверг: Эквадор — 1 сукре, 1986</em> </p><p><em>Четверг: Боливия — 20 сентаво, 1893</em> </p><p><em>Пятница: Парагвай — 2 сентаво, 1870</em> </p><p><em>Пятница: Уругвай — 1 сентесимо, 1869</em> </p><p><del>Суббота: Доминиканская Республика — можно не покупать, если уже есть в мае, в понедельник</del> </p><p><del>Суббота: Куба — можно не покупать, если уже есть в мае, в понедельник</del> </p><div class="empty-line"></div><p><strong>Август</strong> </p><p><del>Воскресенье: Нидерланды — можно не покупать, если уже есть в январе, в среду</del> </p><p><del>Воскресенье: Бельгия — можно не покупать, если уже есть в январе, в среду</del> </p><p><del>Понедельник: Франция — можно не покупать, если уже есть в январе, в понедельник</del> </p><p><del>Понедельник: Германская империя — можно не покупать, если уже есть в январе, в понедельник</del> </p><p><del>Вторник: Швейцария — можно не покупать, если уже есть в марте, в субботу</del> </p><p><del>Вторник: Австрия — можно не покупать, если уже есть в январе, в субботу</del> </p><p><del>Среда: Венгрия — можно не покупать, если уже есть в январе, в субботу</del> </p><p><del>Среда: Дания — можно не покупать, если уже есть в январе, в пятницу</del> </p><p><del>Четверг: Норвегия — можно не покупать, если уже есть в январе, в пятницу</del> </p><p><del>Четверг: Швеция — можно не покупать, если уже есть в январе, в четверг</del> </p><p><del>Пятница: Финляндия — можно не покупать, если уже есть в январе, в четверг</del> </p><p><del>Пятница: Италия — можно не покупать, если уже есть в январе, во вторник</del> </p><p><del>Суббота: Польша — можно не покупать, если уже есть в январе, во вторник</del> </p><p><del>Суббота: Португалия — можно не покупать, если уже есть в феврале, в воскресенье</del> </p><div class="empty-line"></div><p><strong>Сентябрь</strong> </p><p><del>Воскресенье: Ирландское Свободное государство — можно не покупать, если уже есть в марте, во вторник</del> </p><p><del>Воскресенье: Шотландия — можно не покупать, если уже есть в марте, во вторник</del> </p><p><del>Понедельник: Новая Зеландия — можно не покупать, если уже есть в марте, в среду</del> </p><p><del>Понедельник: Стрейтс-Сеттлментс (Сингапур) — можно не покупать, если уже есть в марте, в среду</del> </p><p><del>Вторник: Британская Малайя — можно не покупать, если уже есть в марте, в четверг</del> </p><p><del>Вторник: Гонконг — можно не покупать, если уже есть в марте, в четверг</del> </p><p><del>Среда: Бельгийское Конго — можно не покупать, если уже есть в марте, в пятницу</del> </p><p><del>Среда: Родезия — можно не покупать, если уже есть в марте, в пятницу</del> </p><p><del>Четверг: Люксембург — можно не покупать, если уже есть в марте, в субботу</del> </p><p><del>Четверг: Швейцария — можно не покупать, если уже есть в марте, в субботу</del> </p><p><del>Пятница: Нидерландская Ост-Индия — можно не покупать, если уже есть в апреле, в воскресенье</del> </p><p><del>Пятница: Султанат Палембанг — можно не покупать, если уже есть в апреле, в воскресенье</del> </p><p><del>Суббота: Северный Вьетнам — можно не покупать, если уже есть в апреле, в понедельник</del> </p><p><del>Суббота: Таиланд/Сиам — можно не покупать, если уже есть в апреле, в понедельник</del> </p><div class="empty-line"></div><p><strong>Октябрь</strong> </p><p><del>Воскресенье: Бирма — можно не покупать, если уже есть в апреле, во вторник</del> </p><p><del>Воскресенье: Камбоджа — можно не покупать, если уже есть в апреле, во вторник</del> </p><p><del>Понедельник: Лаос — можно не покупать, если уже есть в апреле, в среду</del> </p><p><del>Понедельник: Филиппины — можно не покупать, если уже есть в апреле, в среду</del> </p><p><del>Вторник: Суринам — можно не покупать, если уже есть в апреле, в четверг</del> </p><p><del>Вторник: Британская Гвиана — можно не покупать, если уже есть в апреле, в четверг</del> </p><p><del>Среда: Гондурас — можно не покупать, если уже есть в феврале, в субботу</del> </p><p><del>Среда: Никарагуа — можно не покупать, если уже есть в феврале, в субботу</del> </p><p><del>Четверг: Коста-Рика — можно не покупать, если уже есть в апреле, в субботу</del> </p><p><del>Четверг: Сальвадор — можно не покупать, если уже есть в апреле, в субботу</del> </p><p><del>Пятница: Гватемала — можно не покупать, если уже есть в мае, в воскресенье</del> </p><p><del>Пятница: Панама — можно не покупать, если уже есть в мае, в воскресенье</del> </p><p><del>Суббота: Багамские острова — можно не покупать, если уже есть в мае, во вторник</del> </p><p><del>Суббота: Барбадос — можно не покупать, если уже есть в мае, во вторник</del> </p><div class="empty-line"></div><p><strong>Ноябрь</strong> </p><p><del>Воскресенье: Ямайка — можно не покупать, если уже есть в мае, в среду</del> </p><p><del>Воскресенье: Тринидад и Тобаго — можно не покупать, если уже есть в мае, в среду</del> </p><p><del>Понедельник: Бермудские острова — можно не покупать, если уже есть в мае, в четверг</del> </p><p><del>Понедельник: Гренада — можно не покупать, если уже есть в мае, в четверг</del> </p><p><del>Вторник: Сент-Люсия — можно не покупать, если уже есть в мае, в пятницу</del> </p><p><del>Вторник: Сент-Винсент и Гренадины — можно не покупать, если уже есть в мае, в пятницу</del> </p><p><del>Среда: Антигуа — можно не покупать, если уже есть в мае, в субботу</del> </p><p><del>Среда: Доминика — можно не покупать, если уже есть в мае, в субботу</del> </p><p><del>Четверг: Гаити — можно не покупать, если уже есть в июне, в воскресенье</del> </p><p><del>Четверг: Белиз — можно не покупать, если уже есть в июне, в воскресенье</del> </p><p><del>Пятница: Мальта — можно не покупать, если уже есть в июне, в понедельник</del> </p><p><del>Пятница: Мальдивские острова — можно не покупать, если уже есть в июне, в понедельник</del> </p><p><del>Суббота: Непал — можно не покупать, если уже есть в июне, во вторник</del> </p><p><del>Суббота: Цейлон (Шри-Ланка) — можно не покупать, если уже есть в июне, во вторник</del> </p><div class="empty-line"></div><p><strong>Декабрь</strong> </p><p><del>Воскресенье: Бутан — можно не покупать, если уже есть в июне, в среду</del> </p><p><del>Воскресенье: Тибет — можно не покупать, если уже есть в июне, в среду</del> </p><p><del>Понедельник: Монголия — можно не покупать, если уже есть в июне, в четверг</del> </p><p><del>Понедельник: Китайская Республика — можно не покупать, если уже есть в феврале, в пятницу</del> </p><p><del>Вторник: Корейская империя — можно не покупать, если уже есть в июне, в пятницу</del> </p><p><del>Вторник: Мексика — можно не покупать, если уже есть в феврале, во вторник</del> </p><p><del>Среда: Япония — можно не покупать, если уже есть в феврале, в пятницу</del> </p><p><del>Среда: Гондурас — можно не покупать, если уже есть в феврале, в субботу</del> </p><p><del>Четверг: Гондурас — можно не покупать, если уже есть в феврале, в субботу</del> </p><p><del>Четверг: Мексика — можно не покупать, если уже есть в феврале, во вторник</del> </p><p><del>Пятница: Бразилия — можно не покупать, если уже есть в феврале, в среду</del> </p><p><del>Пятница: Аргентина — можно не покупать, если уже есть в феврале, во вторник</del> </p><p><del>Суббота: Чили — можно не покупать, если уже есть в феврале, в среду</del> </p><p><del>Суббота: Перу — можно не покупать, если уже есть в феврале, в четверг</del> </p><div class="empty-line"></div><p>На каждый день недели — две монеты, но выбрать нужно только одну. Не потому, что вторая плохая — просто одна из них должна продолжить именно твою последовательность. Это не выбор между добром и злом, а выбор исторической линии: какая монета сегодня должна занять своё место и какую цепочку событий она за собой потянет - выбирать отдельно каждому.</p><div class="empty-line"></div></section><section class="chapter" id="chapter-12"><h2>Глава 11. Послание Учителей Японии</h2><p>Представьте, что школьный предмет — это первая встреча с вашей будущей профессией. За обычной формулой может скрываться инженерное дело, за уроком биологии — исследование живых организмов, за рисунком — архитектура, дизайн или создание целых миров. Но как обнаружить способности, которые ещё не проявились в полной мере? Как понять, в какой области человек сможет достичь настоящего мастерства?</p><div class="empty-line"></div><p>В японском образовании большое значение придают наблюдению за развитием учеников. Учитель не просто передаёт знания, а помогает выявлять склонности, замечать интересы и создавать условия, в которых способности могут проявиться. Для этого используется, в частности, метод <em>Lesson Study</em>: педагоги совместно разрабатывают уроки, наблюдают за деятельностью учеников и совершенствуют образовательную среду. Внимание направлено не только на усвоение материала, но и на то, какие возможности открываются перед каждым учеником.</p><div class="empty-line"></div><p>Но обнаружить интерес — только начало. Чтобы способность превратилась в настоящее мастерство, человеку необходима подходящая среда: практика, оборудование, наставники, профессиональные задачи и возможность углублённо изучать выбранную область. Увлечение биологией может перерасти в научные исследования, интерес к математике — в инженерную специализацию, а способности к рисованию — в архитектуру или промышленный дизайн. Именно погружение в соответствующую деятельность позволяет проверить и раскрыть потенциал.</p><div class="empty-line"></div><p>При этом человеку необязательно ограничивать себя единственной областью. Инженер может увлекаться музыкой, биолог — программированием, архитектор — историей. Дополнительные направления способны развиваться самостоятельно, а впоследствии соединяться с основной специализацией. Иногда именно такое сочетание знаний открывает возможности, которые невозможно было бы обнаружить внутри одной дисциплины.</p><div class="empty-line"></div><p>Учение приобретает совершенно другой смысл, когда становится поиском будущего призвания. Задача образования — не только дать человеку знания, но и помочь обнаружить его способности, предоставить условия для их развития и познакомить с профессиональной деятельностью. Ведь невозможно стать специалистом в области, к которой у человека никогда не было доступа и возможности попробовать себя на практике.</p><div class="empty-line"></div><p><strong>Не ограничивайте обучение получением знаний. Ищите способности, которые ещё ждут своего развития, создавайте для них подходящую среду и позволяйте каждому направлению обрести собственную специализацию. Возможно, именно там, где сегодня проявляется едва заметный интерес, со временем сформируется дело всей жизни.</strong> </p></section><div class="endmark">Конец книги</div></main></div>
 <script>
 
-(()=>{
-const body=document.body, root=document.documentElement;
-const defaults={font:19,line:1.75,theme:'light',width:'760px'};
-let settings={...defaults};
-try{settings={...defaults,...JSON.parse(localStorage.getItem('fb2-reader-settings-book7')||'{}')}}catch(e){}
-function apply(){
- root.style.setProperty('--font',settings.font+'px');
- root.style.setProperty('--line',settings.line);
- root.style.setProperty('--measure',settings.width);
- body.classList.remove('dark','sepia');
- if(settings.theme!=='light')body.classList.add(settings.theme);
- document.getElementById('fontSize').textContent=settings.font+' px';
- document.getElementById('theme').value=settings.theme;
- document.getElementById('width').value=settings.width;
- try{localStorage.setItem('fb2-reader-settings-book7',JSON.stringify(settings))}catch(e){}
-}
-document.getElementById('smaller').onclick=()=>{settings.font=Math.max(14,settings.font-1);apply()};
-document.getElementById('larger').onclick=()=>{settings.font=Math.min(36,settings.font+1);apply()};
-document.getElementById('lineDown').onclick=()=>{settings.line=Math.max(1.2,+(settings.line-.1).toFixed(2));apply()};
-document.getElementById('lineUp').onclick=()=>{settings.line=Math.min(2.4,+(settings.line+.1).toFixed(2));apply()};
-document.getElementById('theme').onchange=e=>{settings.theme=e.target.value;apply()};
-document.getElementById('width').onchange=e=>{settings.width=e.target.value;apply()};
-document.getElementById('contents').onclick=()=>{
- if(innerWidth<=760){const links=[...document.querySelectorAll('#toc a')];const choice=prompt('Оглавление:\n'+links.map((a,i)=>(i+1)+'. '+a.textContent).join('\n')+'\n\nВведите номер главы:');const n=parseInt(choice,10);if(n>0&&n<=links.length)location.hash=links[n-1].getAttribute('href')}
- else document.getElementById('toc').scrollIntoView({behavior:'smooth'});
-};
-apply();
-const key='fb2-reader-position-book7-'+location.pathname;
-if(!location.hash){const pos=localStorage.getItem(key);if(pos)setTimeout(()=>scrollTo(0,Number(pos)),250)}
-let saveTimer;
-addEventListener('scroll',()=>{
- const max=document.documentElement.scrollHeight-innerHeight;
- document.getElementById('progressBar').style.width=(max>0?(scrollY/max*100):0)+'%';
- clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(key,String(scrollY))}catch(e){}},250);
-},{passive:true});
+(() => {
+    'use strict';
+
+    const body = document.body;
+    const root = document.documentElement;
+
+    const toolbar = document.querySelector('.toolbar');
+    const smaller = document.getElementById('smaller');
+    const larger = document.getElementById('larger');
+    const fontSizeLabel = document.getElementById('fontSize');
+    const themeSelect = document.getElementById('theme');
+    const contentsButton = document.getElementById('contents');
+    const toc = document.getElementById('toc');
+    const progressBar = document.getElementById('progressBar');
+
+    const storageKey = 'fb2-reader-position-' + location.pathname;
+    const settingsKey = 'fb2-reader-settings-' + location.pathname;
+
+    let fontSize = 19;
+    let restoringPosition = true;
+    let saveTimer = null;
+    let restoreStarted = false;
+
+    /* Не позволяем браузеру самостоятельно восстанавливать scroll */
+
+    if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+    }
+
+    /* Прелоадер */
+
+    const preloader = document.createElement('div');
+
+    preloader.id = 'readerPreloader';
+
+    preloader.innerHTML = `
+        <div class="reader-loader-spinner"></div>
+        <div class="reader-loader-title">Подготовка книги</div>
+        <div class="reader-loader-status">Загрузка изображений...</div>
+        <div class="reader-loader-track">
+            <div class="reader-loader-progress"></div>
+        </div>
+    `;
+
+    body.appendChild(preloader);
+
+    const loaderStatus = preloader.querySelector('.reader-loader-status');
+    const loaderProgress = preloader.querySelector('.reader-loader-progress');
+
+    body.classList.add('reader-loading');
+    root.classList.add('reader-loading');
+
+    /* Блокируем прокрутку и действия до завершения загрузки */
+
+    function preventDuringLoading(event) {
+        if (body.classList.contains('reader-loading')) {
+            event.preventDefault();
+        }
+    }
+
+    window.addEventListener('wheel', preventDuringLoading, {
+        passive: false
+    });
+
+    window.addEventListener('touchmove', preventDuringLoading, {
+        passive: false
+    });
+
+    window.addEventListener('keydown', event => {
+        if (!body.classList.contains('reader-loading')) return;
+
+        if ([
+            'ArrowUp',
+            'ArrowDown',
+            'PageUp',
+            'PageDown',
+            'Home',
+            'End',
+            ' '
+        ].includes(event.key)) {
+            event.preventDefault();
+        }
+    }, { passive: false });
+
+    /* Высота панели управления */
+
+    function updateToolbarHeight() {
+        if (!toolbar) return;
+
+        root.style.setProperty(
+            '--toolbar-height',
+            toolbar.offsetHeight + 'px'
+        );
+    }
+
+    if (toolbar) {
+        updateToolbarHeight();
+
+        if (window.ResizeObserver) {
+            new ResizeObserver(updateToolbarHeight).observe(toolbar);
+        }
+
+        window.addEventListener('resize', updateToolbarHeight);
+    }
+
+    /* Настройки чтения */
+
+    function saveSettings() {
+        try {
+            localStorage.setItem(settingsKey, JSON.stringify({
+                fontSize: fontSize,
+                theme: body.classList.contains('theme-dark')
+                    ? 'dark'
+                    : body.classList.contains('theme-sepia')
+                        ? 'sepia'
+                        : 'light'
+            }));
+        } catch (e) {}
+    }
+
+    function updateFontSize() {
+        root.style.setProperty('--font-size', fontSize + 'px');
+
+        if (fontSizeLabel) {
+            fontSizeLabel.textContent = fontSize + ' px';
+        }
+
+        saveSettings();
+    }
+
+    function setTheme(theme, save = true) {
+        body.classList.remove(
+            'theme-light',
+            'theme-sepia',
+            'theme-dark'
+        );
+
+        if (theme === 'dark') {
+            body.classList.add('theme-dark');
+        } else if (theme === 'sepia') {
+            body.classList.add('theme-sepia');
+        }
+
+        if (themeSelect) {
+            themeSelect.value = theme;
+        }
+
+        if (save) {
+            saveSettings();
+        }
+    }
+
+    function loadSettings() {
+        try {
+            const settings = JSON.parse(
+                localStorage.getItem(settingsKey) || '{}'
+            );
+
+            if (settings.fontSize) {
+                fontSize = Math.min(
+                    32,
+                    Math.max(12, Number(settings.fontSize))
+                );
+            }
+
+            if (settings.theme) {
+                setTheme(settings.theme, false);
+            }
+        } catch (e) {}
+
+        updateFontSize();
+    }
+
+    if (smaller) {
+        smaller.addEventListener('click', () => {
+            fontSize = Math.max(12, fontSize - 1);
+            updateFontSize();
+        });
+    }
+
+    if (larger) {
+        larger.addEventListener('click', () => {
+            fontSize = Math.min(32, fontSize + 1);
+            updateFontSize();
+        });
+    }
+
+    if (themeSelect) {
+        themeSelect.addEventListener('change', () => {
+            setTheme(themeSelect.value);
+        });
+    }
+
+    /* Оглавление */
+
+    function openToc() {
+        body.classList.add('toc-open');
+
+        if (contentsButton) {
+            contentsButton.setAttribute('aria-expanded', 'true');
+        }
+    }
+
+    function closeToc() {
+        body.classList.remove('toc-open');
+
+        if (contentsButton) {
+            contentsButton.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    if (contentsButton) {
+        contentsButton.addEventListener('click', () => {
+            if (body.classList.contains('toc-open')) {
+                closeToc();
+            } else {
+                openToc();
+            }
+        });
+    }
+
+    document.addEventListener('keydown', event => {
+        if (
+            event.key === 'Escape' &&
+            body.classList.contains('toc-open')
+        ) {
+            closeToc();
+        }
+    });
+
+    /* Индикатор прогресса */
+
+    function updateProgress() {
+        if (!progressBar) return;
+
+        const scrollHeight =
+            root.scrollHeight - window.innerHeight;
+
+        const progress = scrollHeight > 0
+            ? (window.scrollY / scrollHeight) * 100
+            : 0;
+
+        progressBar.style.width =
+            Math.min(100, Math.max(0, progress)) + '%';
+    }
+
+    /* Сохранение позиции */
+
+    function savePosition() {
+        if (
+            restoringPosition ||
+            body.classList.contains('toc-open') ||
+            body.classList.contains('reader-loading')
+        ) {
+            return;
+        }
+
+        try {
+            localStorage.setItem(
+                storageKey,
+                String(window.scrollY)
+            );
+        } catch (e) {}
+    }
+
+    function scheduleSavePosition() {
+        if (restoringPosition) return;
+
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(savePosition, 250);
+    }
+
+    window.addEventListener('scroll', () => {
+        updateProgress();
+        scheduleSavePosition();
+    }, { passive: true });
+
+    window.addEventListener('pagehide', savePosition);
+    window.addEventListener('beforeunload', savePosition);
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            savePosition();
+        }
+    });
+
+    /* Переход к главе из оглавления */
+
+    if (toc) {
+        toc.addEventListener('click', event => {
+            const link = event.target.closest('a');
+
+            if (!link) return;
+
+            const href = link.getAttribute('href');
+
+            if (!href || !href.startsWith('#')) return;
+
+            let targetId;
+
+            try {
+                targetId = decodeURIComponent(href.substring(1));
+            } catch (e) {
+                return;
+            }
+
+            const target = document.getElementById(targetId);
+
+            if (!target) return;
+
+            event.preventDefault();
+
+            clearTimeout(saveTimer);
+            restoringPosition = false;
+
+            closeToc();
+
+            const toolbarHeight =
+                toolbar ? toolbar.offsetHeight : 0;
+
+            const newPosition = Math.max(
+                0,
+                target.getBoundingClientRect().top +
+                window.scrollY -
+                toolbarHeight -
+                12
+            );
+
+            try {
+                localStorage.setItem(
+                    storageKey,
+                    String(newPosition)
+                );
+            } catch (e) {}
+
+            history.replaceState(
+                null,
+                '',
+                location.pathname + location.search
+            );
+
+            window.scrollTo({
+                top: newPosition,
+                behavior: 'auto'
+            });
+
+            requestAnimationFrame(() => {
+                savePosition();
+                updateProgress();
+            });
+        });
+    }
+
+    /* Загрузка всех изображений */
+
+    function loadAllImages() {
+        const images = Array.from(
+            document.querySelectorAll('main img')
+        );
+
+        if (images.length === 0) {
+            loaderProgress.style.width = '100%';
+            loaderStatus.textContent = 'Изображений нет';
+            return Promise.resolve();
+        }
+
+        let loadedCount = 0;
+        const total = images.length;
+
+        function updateLoader() {
+            const percent = Math.round(
+                loadedCount / total * 100
+            );
+
+            loaderProgress.style.width = percent + '%';
+            loaderStatus.textContent =
+                'Загружено изображений: ' +
+                loadedCount + ' из ' + total;
+        }
+
+        const imagePromises = images.map(img => {
+            return new Promise(resolve => {
+                let finished = false;
+
+                function finish() {
+                    if (finished) return;
+
+                    finished = true;
+                    loadedCount++;
+                    updateLoader();
+                    resolve();
+                }
+
+                img.addEventListener('load', finish, { once: true });
+                img.addEventListener('error', finish, { once: true });
+
+                /*
+                 * Поддержка отложенной загрузки:
+                 * loading="lazy", data-src, data-srcset.
+                 */
+
+                if (img.dataset.srcset && !img.srcset) {
+                    img.srcset = img.dataset.srcset;
+                    delete img.dataset.srcset;
+                }
+
+                if (img.dataset.src && !img.getAttribute('src')) {
+                    img.src = img.dataset.src;
+                    delete img.dataset.src;
+                }
+
+                img.loading = 'eager';
+
+                /*
+                 * Если изображение уже загружено из кеша,
+                 * событие load могло произойти раньше.
+                 */
+
+                if (img.complete) {
+                    finish();
+                    return;
+                }
+
+                /*
+                 * Не ждём бесконечно недоступное изображение.
+                 */
+
+                setTimeout(finish, 30000);
+            });
+        });
+
+        updateLoader();
+
+        /*
+         * Общий предел ожидания — 60 секунд.
+         * Ошибки отдельных изображений не блокируют открытие книги.
+         */
+
+        const timeoutPromise = new Promise(resolve => {
+            setTimeout(resolve, 60000);
+        });
+
+        return Promise.race([
+            Promise.all(imagePromises),
+            timeoutPromise
+        ]);
+    }
+
+    /* Восстановление позиции после загрузки изображений */
+
+    async function initializeReader() {
+        if (restoreStarted) return;
+
+        restoreStarted = true;
+
+        loadSettings();
+        updateToolbarHeight();
+
+        await loadAllImages();
+
+        /*
+         * Дополнительно ждём декодирование изображений.
+         */
+
+        const images = Array.from(
+            document.querySelectorAll('main img')
+        );
+
+        await Promise.all(
+            images.map(img => {
+                if (typeof img.decode !== 'function') {
+                    return Promise.resolve();
+                }
+
+                return img.decode().catch(() => {});
+            })
+        );
+
+        /*
+         * Ждём применения размеров изображений и шрифтов.
+         */
+
+        if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+        }
+
+        await new Promise(resolve => {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(resolve);
+            });
+        });
+
+        /*
+         * Восстанавливаем сохранённую позицию.
+         */
+
+        let savedPosition = 0;
+
+        try {
+            savedPosition = parseInt(
+                localStorage.getItem(storageKey) || '0',
+                10
+            );
+        } catch (e) {}
+
+        if (!Number.isFinite(savedPosition) || savedPosition < 0) {
+            savedPosition = 0;
+        }
+
+        updateToolbarHeight();
+
+        window.scrollTo({
+            top: savedPosition,
+            behavior: 'auto'
+        });
+
+        await new Promise(resolve => {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(resolve);
+            });
+        });
+
+        /*
+         * Только теперь показываем книгу и разрешаем прокрутку.
+         */
+
+        restoringPosition = false;
+
+        updateProgress();
+
+        body.classList.remove('reader-loading');
+        root.classList.remove('reader-loading');
+
+        preloader.remove();
+
+        updateToolbarHeight();
+    }
+
+    /* Запуск */
+
+    if (document.readyState === 'complete') {
+        initializeReader();
+    } else {
+        window.addEventListener('load', initializeReader, {
+            once: true
+        });
+    }
+
 })();
 
 </script>
