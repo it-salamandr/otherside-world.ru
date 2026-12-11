@@ -115,6 +115,123 @@ $baseFrom = "
     ) s ON s.visitor_id = v.id
 ";
 
+
+/////////////////////////////////////////////
+$cookieLifetime = 31536000;
+$cookieSecure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+
+/*
+ * Границы текущего месяца с учётом смещения Владивостока.
+ * В базе даты хранятся в UTC.
+ */
+$monthStart = (new DateTimeImmutable('first day of this month 00:00:00'))
+    ->modify("-{$TIME_OFFSET_HOURS} hours")
+    ->format('Y-m-d H:i:s');
+
+$nextMonthStart = (new DateTimeImmutable('first day of next month 00:00:00'))
+    ->modify("-{$TIME_OFFSET_HOURS} hours")
+    ->format('Y-m-d H:i:s');
+
+/*
+ * Последний ID обычного посетителя по всей базе.
+ */
+$lastVisitorStmt = $db->query("
+    SELECT COALESCE(MAX(v.id), 0)
+    " . $baseFrom . "
+    WHERE COALESCE(s.visits_count, 0) > 0
+      AND COALESCE(s.total_seconds, 0) > 0
+");
+
+$lastVisitorId = (int)$lastVisitorStmt->fetchColumn();
+
+/*
+ * Последний ID бота за текущий месяц по всей базе.
+ */
+$lastBotStmt = $db->prepare("
+    SELECT COALESCE(MAX(v.id), 0)
+    " . $baseFrom . "
+    WHERE (
+        COALESCE(s.visits_count, 0) = 0
+        OR COALESCE(s.total_seconds, 0) = 0
+    )
+      AND v.last_activity >= ?
+      AND v.last_activity < ?
+");
+
+$lastBotStmt->execute([$monthStart, $nextMonthStart]);
+
+$lastBotId = (int)$lastBotStmt->fetchColumn();
+
+/*
+ * Предыдущие контрольные ID.
+ * При первом открытии устанавливаем текущие ID,
+ * чтобы счётчики начинались с нуля.
+ */
+$previousVisitorId = isset($_COOKIE['monitor_last_visitor_id'])
+    ? (int)$_COOKIE['monitor_last_visitor_id']
+    : $lastVisitorId;
+
+$previousBotId = isset($_COOKIE['monitor_last_bot_id'])
+    ? (int)$_COOKIE['monitor_last_bot_id']
+    : $lastBotId;
+
+/*
+ * Разница ID с предыдущего запроса.
+ */
+$newVisitorsStmt = $db->prepare("
+    SELECT COUNT(*)
+    " . $baseFrom . "
+    WHERE v.id > ?
+      AND COALESCE(s.visits_count, 0) > 0
+      AND COALESCE(s.total_seconds, 0) > 0
+");
+$newVisitorsStmt->execute([$previousVisitorId]);
+$newVisitorsCount = (int)$newVisitorsStmt->fetchColumn();
+
+$newBotsStmt = $db->prepare("
+    SELECT COUNT(*)
+    " . $baseFrom . "
+    WHERE v.id > ?
+      AND (
+          COALESCE(s.visits_count, 0) = 0
+          OR COALESCE(s.total_seconds, 0) = 0
+      )
+      AND v.last_activity >= ?
+      AND v.last_activity < ?
+");
+$newBotsStmt->execute([$previousBotId, $monthStart, $nextMonthStart]);
+$newBotsCount = (int)$newBotsStmt->fetchColumn();
+
+/*
+ * Сохраняем новые контрольные ID при каждом GET-запросе.
+ * Не зависит от номера страницы пагинации.
+ */
+if ($_SERVER['REQUEST_METHOD'] === 'GET' and !isset($_GET['q'])) {
+
+	if(!isset($_GET['bots']) and !isset($_GET['bot_month'])){
+    setcookie(
+        'monitor_last_visitor_id',
+        (string)$lastVisitorId,
+        time() + $cookieLifetime,
+        '/',
+        '',
+        $cookieSecure,
+        true
+    );
+	}
+if(isset($_GET['bots']) and isset($_GET['bot_month'])){
+    setcookie(
+        'monitor_last_bot_id',
+        (string)$lastBotId,
+        time() + $cookieLifetime,
+        '/',
+        '',
+        $cookieSecure,
+        true
+    );
+}
+}
+
 $where = [];
 $params = [];
 
@@ -127,15 +244,6 @@ if ($showBots) {
 }
 
 if ($botMonthOnly) {
-    // Текущий календарный месяц по полю последней активности посетителя.
-    $monthStart = (new DateTimeImmutable('first day of this month 00:00:00'))
-    ->modify("-{$TIME_OFFSET_HOURS} hours")
-    ->format('Y-m-d H:i:s');
-
-$nextMonthStart = (new DateTimeImmutable('first day of next month 00:00:00'))
-    ->modify("-{$TIME_OFFSET_HOURS} hours")
-    ->format('Y-m-d H:i:s');
-
     $where[] = "v.last_activity >= ? AND v.last_activity < ?";
     $params[] = $monthStart;
     $params[] = $nextMonthStart;
@@ -157,8 +265,8 @@ if ($q !== '') {
                 FROM monitor_visits mv
                 WHERE mv.visitor_id = v.id
                   AND (
-                      mv.url LIKE ?
-                      OR mv.http_referer LIKE ?
+                    mv.url LIKE ?
+                    OR mv.http_referer LIKE ?
                   )
             )
         )";
@@ -206,11 +314,11 @@ if ($q !== '' && !ctype_digit($q) && $visitors) {
                 FROM monitor_visits mv2
                 WHERE mv2.visitor_id = mv.visitor_id
                   AND (
-                      mv2.started_at > mv.started_at
-                      OR (
-                          mv2.started_at = mv.started_at
-                          AND mv2.id > mv.id
-                      )
+                    mv2.started_at > mv.started_at
+                    OR (
+                        mv2.started_at = mv.started_at
+                        AND mv2.id > mv.id
+                    )
                   )
             ) AS position_number
         FROM monitor_visits mv
@@ -239,22 +347,23 @@ if ($q !== '' && !ctype_digit($q) && $visitors) {
 
 /*
  * Количество ботов за текущий месяц.
- * Учитываются записи, у которых last_activity попадает в текущий месяц.
  */
-$monthStart = (new DateTimeImmutable('first day of this month 00:00:00'))->format('Y-m-d H:i:s');
-$nextMonthStart = (new DateTimeImmutable('first day of next month 00:00:00'))->format('Y-m-d H:i:s');
-
 $botCountSql = "
     SELECT COUNT(*)
     " . $baseFrom . "
-    WHERE (COALESCE(s.visits_count, 0) = 0
-         OR COALESCE(s.total_seconds, 0) = 0)
+    WHERE (
+        COALESCE(s.visits_count, 0) = 0
+        OR COALESCE(s.total_seconds, 0) = 0
+    )
       AND v.last_activity >= ?
       AND v.last_activity < ?
 ";
+
 $botCountStmt = $db->prepare($botCountSql);
 $botCountStmt->execute([$monthStart, $nextMonthStart]);
 $botsThisMonth = (int)$botCountStmt->fetchColumn();
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 function page_url(int $pageNumber): string {
     $query = $_GET;
@@ -348,17 +457,29 @@ function duration(int $seconds): string {
 </form>
 
 <div class="meta">
-    <?= !$showBots ? 'Посетителей' : 'Ботов' ?> в выборке: <?=number_format($totalVisitors, 0, ',', ' ')?>
+    <?= !$showBots ? 'Посетителей' : 'Ботов' ?> в выборке:
+    <?=number_format($totalVisitors, 0, ',', ' ')?>
     · Страница <?= $page ?> из <?= $totalPages ?>
-    
-        <a class="<?= !$showBots ? 'active' : '' ?>" href="index.php">Все посетители</a>
-     <a href="index.php?bots=1&bot_month=1" class="<?= isset($_GET['bots'], $_GET['bot_month']) ? 'active' : '' ?>">
-    Боты за текущий месяц: <strong><?=number_format($botsThisMonth, 0, ',', ' ')?></strong>
-</a>
 
-<a href="index.php?bots=1" class="<?= isset($_GET['bots']) && !isset($_GET['bot_month']) ? 'active' : '' ?>">
-    Все боты
-</a>
+    <a class="<?= !$showBots ? 'active' : '' ?>" href="index.php">
+        Все посетители
+        <?php if ($newVisitorsCount > 0): ?>
+            <span class="new-count">+<?=number_format($newVisitorsCount, 0, ',', ' ')?></span>
+        <?php endif; ?>
+    </a>
+
+    <a href="index.php?bots=1&bot_month=1"
+       class="<?= $botMonthOnly ? 'active' : '' ?>">
+        Боты за текущий месяц
+        <?php if ($newBotsCount > 0): ?>
+            <span class="new-count">+<?=number_format($newBotsCount, 0, ',', ' ')?></span>
+        <?php endif; ?>
+    </a>
+
+    <a href="index.php?bots=1"
+       class="<?= $showBots && !$botMonthOnly ? 'active' : '' ?>">
+        Все боты
+    </a>
 </div>
 
 <div class="table-wrap">
@@ -379,7 +500,19 @@ function duration(int $seconds): string {
 <?php
 $hasIdentity = trim((string)$v['user_email']) !== '';
 ?>
-<tr>
+
+
+<tr<?php 
+
+$prevId = (!isset($_GET['bots']) and !isset($_GET['bot_month']))?  $previousVisitorId : ((isset($_GET['bots']) and isset($_GET['bot_month']))?$previousBotId:false);
+
+	if($prevId and $v['id']>$prevId){
+		
+		echo ' style="background: #d1fae5;"';
+		
+	}
+
+?>>
 
 
 <td>
@@ -967,7 +1100,21 @@ function scrollToVisitor(element) {
 /* =====================================================
    ОСНОВНЫЕ ПЕРЕМЕННЫЕ
 ===================================================== */
-
+.meta a .new-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    margin-left: 5px;
+    border-radius: 6px;
+    background: #d1fae5;
+    color: #047857;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+}
 :root {
     --bg: #e8edf3;
     --surface: #edf2f7;
