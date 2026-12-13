@@ -397,7 +397,7 @@ main.link-container:has([open]) {
                 <input
                     type="text"
                     class="ns-name-input"
-                    placeholder="Введите имя, например Вероника"
+                    placeholder="Введите имя, например Вероника/Марина"
                     autocomplete="off"
                 >
 
@@ -967,10 +967,43 @@ for (let index = 0; index < letters.length; index++) {
 
         // Общий смысл
 
-        addParagraph(
+        
+		
+		
+		if(name=='ВЕРОНИКА'){
+		addParagraph(
+            historyContainer,
+            '<a href="./modules/obraz_veronika.png" target="_blank" rel="noopener noreferrer" class="book-series__link" style="max-width: 100%;"><img src="./modules/obraz_veronika.png" alt="Вероника" class="book-series__image">'
+        );
+		
+		}
+		else if(name=='МАРИНА'){
+		addParagraph(
+            historyContainer,
+            '<a href="./modules/obraz_marina.jpg" target="_blank" rel="noopener noreferrer" class="book-series__link" style="max-width: 100%;"><img src="./modules/obraz_marina.jpg" alt="Марина" class="book-series__image">'
+        );
+		
+		}
+		else if(name=='АНТОНИНА'){
+		addParagraph(
+            historyContainer,
+            '<a href="./modules/obraz_antonina.jpg" target="_blank" rel="noopener noreferrer" class="book-series__link" style="max-width: 100%;"><img src="./modules/obraz_antonina.jpg" alt="Антонина" class="book-series__image">'
+        );
+		
+		}
+		else if(name=='ДАРЬЯ'){
+		addParagraph(
+            historyContainer,
+            '<a href="./modules/obraz_darya.png" target="_blank" rel="noopener noreferrer" class="book-series__link" style="max-width: 100%;"><img src="./modules/obraz_darya.png" alt="Дарья" class="book-series__image">'
+        );
+		
+		}
+		else{
+		addParagraph(
             historyContainer,
             "<strong>Общий образ: </strong>" + buildConclusion(letters)
         );
+		}
 
         // Последовательность букв
 
@@ -979,8 +1012,9 @@ for (let index = 0; index < letters.length; index++) {
             letters.join(' — ') + '.';
 
         // Карточки букв
-
+		
         letterContainer.innerHTML = '';
+
 
         letters.forEach(function (letter, index) {
             const card = document.createElement('div');
@@ -1451,6 +1485,289 @@ for (let index = 0; index < letters.length; index++) {
 </div>
 </div>
 
+
+<div class="accordion-section">
+<button class="accordion-title" aria-expanded="false">Опасное знание</button>
+<div class="accordion-content">
+
+<div class="black-canon">
+    <style>
+        .black-canon {
+            --bc-bg: #090a0d;
+            --bc-text: #d8d2c8;
+            --bc-muted: #85817b;
+            --bc-accent: #a58b70;
+            --bc-line: rgba(165,139,112,.25);
+
+            position: relative;
+            overflow: hidden;
+            padding: 65px 25px;
+            color: var(--bc-text);
+            background:
+                radial-gradient(ellipse at 50% 25%, rgba(86,65,52,.2), transparent 55%),
+                radial-gradient(ellipse at 50% 100%, rgba(39,46,57,.2), transparent 50%),
+                var(--bc-bg);
+            font-family: Georgia, 'Times New Roman', serif;
+            text-align: center;
+        }
+
+        .black-canon * {
+            box-sizing: border-box;
+        }
+
+        .bc-inner {
+            position: relative;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .bc-label {
+            color: var(--bc-accent);
+            font: 10px Arial, sans-serif;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+
+        .bc-symbol {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--bc-line);
+            border-radius: 50%;
+            color: var(--bc-accent);
+            font-size: 38px;
+            position: relative;
+        }
+
+        .bc-symbol:after {
+            content: "";
+            position: absolute;
+            inset: -8px;
+            border: 1px dashed var(--bc-line);
+            border-radius: 50%;
+        }
+
+        .black-canon h2 {
+            margin: 25px 0 15px;
+            color: #e7e0d6;
+            font-size: clamp(42px, 8vw, 76px);
+            font-weight: 400;
+            line-height: 1;
+            letter-spacing: 5px;
+        }
+
+        .bc-subtitle {
+            color: var(--bc-muted);
+            font-size: 19px;
+            line-height: 1.5;
+        }
+
+        .bc-author {
+            margin-top: 30px;
+            color: var(--bc-accent);
+            font: 11px Arial, sans-serif;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+        }
+
+        .bc-divider {
+            width: 65px;
+            height: 1px;
+            margin: 48px auto;
+            background: var(--bc-accent);
+            opacity: .6;
+        }
+
+        .bc-section {
+            margin-top: 65px;
+        }
+
+        .bc-section-title {
+            margin-bottom: 28px;
+            color: var(--bc-accent);
+            font: 10px Arial, sans-serif;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .bc-text {
+            max-width: 650px;
+            margin: auto;
+            color: #bcb7ae;
+            font: 14px/2 Arial, sans-serif;
+        }
+
+        .bc-text p {
+            margin: 0 0 20px;
+        }
+
+        .bc-text strong {
+            color: #e5ddd1;
+            font-weight: 500;
+        }
+
+        .bc-warning {
+            margin: 55px auto;
+            padding: 35px 15px;
+            border-top: 1px solid var(--bc-line);
+            border-bottom: 1px solid var(--bc-line);
+            color: #d9c9b8;
+            font-size: clamp(22px, 4vw, 32px);
+            line-height: 1.5;
+        }
+
+        .bc-button {
+            display: inline-block;
+            margin-top: 35px;
+            padding: 16px 30px;
+            border: 1px solid var(--bc-accent);
+            color: #e1d6c8 !important;
+            background: transparent;
+            font: 10px Arial, sans-serif;
+            letter-spacing: 3px;
+            text-decoration: none !important;
+            text-transform: uppercase;
+            transition: .3s;
+        }
+
+        .bc-button:hover {
+            color: #090a0d !important;
+            background: var(--bc-accent);
+        }
+
+        .bc-footer {
+            margin-top: 65px;
+            padding-top: 25px;
+            border-top: 1px solid var(--bc-line);
+            color: #77716a;
+            font: 10px Arial, sans-serif;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        @media(max-width: 600px) {
+            .black-canon {
+                padding: 45px 18px;
+            }
+
+            .bc-subtitle {
+                font-size: 16px;
+            }
+
+            .bc-text {
+                font-size: 13px;
+            }
+
+            .bc-section {
+                margin-top: 50px;
+            }
+        }
+    </style>
+
+    <div class="bc-inner">
+
+        <div class="bc-symbol">ЧК</div>
+
+        <div class="bc-label">Новое произведение</div>
+
+        <h2>ЧЁРНЫЙ<br>КАНОН</h2>
+
+        <div class="bc-subtitle">
+            Знание, к которому не следует приближаться
+        </div>
+
+        <div class="bc-author">Андрей Волков</div>
+
+        <div class="bc-divider"></div>
+
+        <div class="bc-section">
+            <div class="bc-section-title">Начало работы</div>
+
+            <div class="bc-text">
+                <p>
+                    Началась работа над новой книгой —
+                    <strong>«Чёрный Канон»</strong>.
+                </p>
+                <p>
+                    Это самостоятельное произведение, которое будет
+                    постепенно раскрываться и наполняться новыми
+                    главами на ЛитРес.
+                </p>
+                <p>
+                    Книга не входит в систему «Архитектуры».
+                    Она не является её частью, продолжением
+                    или очередной ступенью познания.
+                </p>
+            </div>
+        </div>
+
+        <div class="bc-section">
+            <div class="bc-section-title">За пределами известного</div>
+
+            <div class="bc-text">
+                <p>Здесь речь идёт об ином.</p>
+                <p>
+                    О знаниях, которые не предназначены для созидания.
+                    О тайнах, прикосновение к которым может фатально изменить
+                    само представление о реальности.
+                </p>
+                <p>
+                    О границах, существование которых,
+                    возможно, имеет причину.
+                </p>
+            </div>
+
+            <div class="bc-warning">
+                «Чёрный Канон» —<br>
+                не приглашение к исследованию.<br>
+                Это предупреждение.
+            </div>
+
+            <div class="bc-text">
+                <p>
+                    Не всякую дверь следует открывать.
+                    Не всякую истину необходимо искать.
+                    И не всякое знание становится благом
+                    лишь потому, что оно доступно разуму.
+                </p>
+            </div>
+        </div>
+
+        <div class="bc-section">
+            <div class="bc-section-title">Публикация</div>
+
+            <div class="bc-text">
+                <p>
+                    Книга находится в процессе написания.
+                    Новые главы будут появляться постепенно,
+                    по мере завершения работы над ними.
+                </p>
+                <p>
+                    Следить за развитием произведения
+                    можно на его странице в ЛитРес.
+                </p>
+            </div>
+
+            <a class="bc-button"
+               href="https://www.litres.ru/book/andrey-volkov-33168547/chiornyi-kanon-75228189/"
+               target="_blank"
+               rel="noopener noreferrer">
+                Открыть книгу на ЛитРес
+            </a>
+        </div>
+
+        <div class="bc-footer">
+            Чёрный канон &nbsp; · &nbsp; Андрей Волков &nbsp; · &nbsp; 2026
+        </div>
+
+    </div>
+</div>
+
+</div>
+</div>
 
 <div class="accordion-section">
 <button class="accordion-title" aria-expanded="false">Обратная связь</button>

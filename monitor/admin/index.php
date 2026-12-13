@@ -489,7 +489,7 @@ function duration(int $seconds): string {
 <th><?= !$showBots ? 'Браузер' : 'Бот' ?></th>
 <th><?= !$showBots ? 'Последняя страница' : 'Запрос' ?></th>
 <th><?= !$showBots ? 'Последняя активность' : 'Время запроса' ?></th>
-<th>Посещений</th>
+<th>Подключений</th>
 <th>Присутствия</th>
 <th style="text-align: right;    padding-right: 25px;">Подробности</th>
 </tr>
@@ -2304,7 +2304,7 @@ table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(3)::before {
 }
 
 table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(4)::before {
-    content: "Посещений";
+    content: "Подключений";
 }
 
 table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(5)::before {
