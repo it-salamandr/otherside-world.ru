@@ -86,6 +86,25 @@ $stmt->execute();
 $visits = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 foreach ($visits as &$visit) {
+
+    $startedAt = strtotime($visit['started_at']);
+    $lastPing = strtotime($visit['last_ping']);
+    $activeSeconds = (int)$visit['active_seconds'];
+
+    // Корректируем last_ping по фактическому времени активности.
+    $actualSeconds = $lastPing - $startedAt;
+
+    if ($activeSeconds > $actualSeconds) {
+        $lastPing = $startedAt + $activeSeconds;
+
+        // Сохраняем скорректированное время в московской временной зоне.
+        $visit['last_ping'] = date('Y-m-d H:i:s', $lastPing);
+    }
+
+    $visit['last_ping_diff'] = time() - $lastPing;
+    $visit['last_ping_time'] = $lastPing;
+    $visit['started_at_time'] = $startedAt;
+
     $visit['started_at'] = display_time($visit['started_at']);
     $visit['last_ping'] = display_time($visit['last_ping']);
 }

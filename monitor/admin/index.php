@@ -32,13 +32,13 @@ if (!admin_logged_in()):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Мониторинг — вход</title>
+<title>Мониторинг работоспособности сайта <?= htmlspecialchars($_SERVER['HTTP_HOST'], ENT_QUOTES, 'UTF-8') ?> — вход</title>
 <link rel="icon" type="image/png" href="/modules/iznanochka_mira.ico">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="login-page">
 <form class="login-box" method="post">
-<h1>Мониторинг</h1>
+<h1>Мониторинг работоспособности сайта <?= htmlspecialchars($_SERVER['HTTP_HOST'], ENT_QUOTES, 'UTF-8') ?></h1>
 <?php if ($error): ?><p class="error"><?=htmlspecialchars($error)?></p><?php endif; ?>
 <label>Логин<input name="username" required autocomplete="username"></label>
 <label>Пароль<input type="password" name="password" required autocomplete="current-password"></label>
@@ -435,14 +435,20 @@ function duration(int $seconds): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Мониторинг посетителей</title>
+<title>Мониторинг работоспособности сайта <?= htmlspecialchars($_SERVER['HTTP_HOST'], ENT_QUOTES, 'UTF-8') ?></title>
 <link rel="icon" type="image/png" href="/modules/iznanochka_mira.ico">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="topbar">
-<strong>Мониторинг посетителей</strong>
+<strong><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="18" height="15" rx="2"/>
+    <path d="M7 11h2l2-4 3 8 2-4h2"/>
+    <path d="M8 21h8M12 18v3"/>
+</svg> Мониторинг работоспособности сайта <?= htmlspecialchars($_SERVER['HTTP_HOST'], ENT_QUOTES, 'UTF-8') ?></strong>
 <nav><a href="?logout=1">Выйти</a></nav>
 </header>
 
@@ -488,9 +494,10 @@ function duration(int $seconds): string {
 <tr>
 <th><?= !$showBots ? 'Браузер' : 'Бот' ?></th>
 <th><?= !$showBots ? 'Последняя страница' : 'Запрос' ?></th>
-<th><?= !$showBots ? 'Последняя активность' : 'Время запроса' ?></th>
-<th>Подключений</th>
-<th>Присутствия</th>
+<th><?= !$showBots ? 'Последнее присутствие' : 'Время запроса' ?></th>
+<th>Заходов</th>
+<th>Активности</th>
+<th>Ошибок</th>
 <th style="text-align: right;    padding-right: 25px;">Подробности</th>
 </tr>
 </thead>
@@ -562,9 +569,19 @@ $prevId = (!isset($_GET['bots']) and !isset($_GET['bot_month']))?  $previousVisi
 <small><?=h($v['last_url'])?></small>
 </td>
 
-<td><?=h(display_time($v['last_activity']))?></td>
-<td><?= (int)$v['visits_count'] ?></td>
+<?php
+$lastActivityTime = strtotime($v['last_activity']);
+$diff = abs(time() - $lastActivityTime);
+?>
+
+<td
+    <?= $diff <= 10 ? 'style="color:#00c853;font-weight:600;" title="Недавний сеанс"' : '' ?>
+>
+    <?= h(display_time($v['last_activity'])) ?>
+</td>
+<td><?= (int)$v['visits_count']>0?(int)$v['visits_count']:1 ?></td>
 <td><?=h(duration((int)$v['total_seconds']))?></td>
+<td>0</td>
 <td>
     <?php if($v['visits_count']>0){ ?> <div class="history-actions">
     <button class="expand history-main-btn"
@@ -702,7 +719,6 @@ document.querySelectorAll('.identity-edit').forEach(function(btn) {
 });
 
 /* Открытие и закрытие истории */
-/* Открытие и закрытие истории */
 document.querySelectorAll('.expand').forEach(function(btn) {
     btn.addEventListener('click', function() {
         var id = this.dataset.id;
@@ -836,11 +852,12 @@ function loadHistory(id, page) {
         var query = historySearchQueries[id] || '';
 
         var html = '<table class="inner"><thead><tr>' +
-            '<th>Источник захода</th>' +
+            '<th>Заход</th>' +
             '<th>Страница</th>' +
-            '<th>Начало</th>' +
+            '<th>Источник</th>' +
+            '<th>Активность</th>' +
             '<th>Присутствие</th>' +
-            '<th>Последний сигнал</th>' +
+            '<th>Ошибок</th>' +
             '</tr></thead><tbody>';
 
         html += data.visits.map(function(v) {
@@ -857,12 +874,12 @@ function loadHistory(id, page) {
             var matched = query !== '' && searchable.includes(query);
 
             return '<tr class="' + (matched ? 'search-match' : '') + '">' +
-                '<td class="url">' + source + '</td>' +
-                '<td><a target="_blank" rel="noopener" href="' + esc(v.url) + '">' +
-                esc(v.page_title || v.url) + '</a><small>' + esc(v.url) + '</small></td>' +
                 '<td>' + esc(shiftDisplayTime(v.started_at)) + '</td>' +
+                '<td><a target="_blank" rel="noopener" href="' + esc(v.url) + '">' + esc(v.page_title || v.url) + '</a><small>' + esc(v.url) + '</small></td>' +
+                '<td class="url">' + source + '</td>' +
                 '<td>' + fmt(v.active_seconds) + '</td>' +
-                '<td>' + esc(shiftDisplayTime(v.last_ping)) + '</td>' +
+                '<td' + (v.last_ping_diff <= 10 ? ' style="color:#00c853;font-weight:600;" title="Недавний сеанс - ' + esc(shiftDisplayTime(v.last_ping)) + '"': ' title="' + esc(shiftDisplayTime(v.last_ping)) + '"') +'>' + esc(shiftDisplayTime2(v.last_ping_time, v.started_at_time)) + '</td>' +
+                '<td>Нет</td>' +
                 '</tr>';
         }).join('');
 
@@ -876,7 +893,7 @@ function loadHistory(id, page) {
         }
 
         html += '<span>Страница ' + data.page + ' из ' + data.total_pages +
-            ' · Всего: ' + data.total + '</span>';
+            ' · Заходов: ' + data.total + '</span>';
 
         if (data.total_pages > 1) {
             html += '<button type="button" data-page="' + (data.page + 1) + '"' +
@@ -906,6 +923,25 @@ scrollToVisitor(row);
 
 
 
+}
+
+function shiftDisplayTime2(lastPing, startedAt) {
+    const seconds = Math.max(0, Math.floor(
+        Number(lastPing) - Number(startedAt)
+    ));
+	
+
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remaining = seconds % 60;
+
+    const parts = [];
+
+    if (hours > 0) parts.push(hours + ' ч.');
+    if (minutes > 0) parts.push(minutes + ' мин.');
+    if (remaining > 0 || parts.length === 0) parts.push(remaining + ' сек.');
+
+    return parts.join(' ');
 }
 
 /* Экранирование HTML */
@@ -956,11 +992,21 @@ function shiftDisplayTime(value) {
 
 /* Форматирование времени */
 function fmt(n) {
-    n = Number(n) || 0;
+    n = Math.max(0, Math.floor(Number(n) || 0));
 
-    if (n < 60) return n + ' сек.';
+    if (n === 0) return 'Отсутствует';
 
-    return Math.floor(n / 60) + ' мин. ' + n % 60 + ' сек.';
+    const hours = Math.floor(n / 3600);
+    const minutes = Math.floor((n % 3600) / 60);
+    const seconds = n % 60;
+
+    const parts = [];
+
+    if (hours > 0) parts.push(hours + ' ч.');
+    if (minutes > 0) parts.push(minutes + ' мин.');
+    if (seconds > 0) parts.push(seconds + ' сек.');
+
+    return parts.join(' ');
 }
 
 function highlightText(element, query) {
@@ -1096,58 +1142,100 @@ function scrollToVisitor(element) {
 }
 </script>
 
+
 <style>
 /* =====================================================
-   ОСНОВНЫЕ ПЕРЕМЕННЫЕ
+   DREADMOOR — ANGLER'S MONITOR
+   Dark fishing-survival / industrial maritime interface
 ===================================================== */
-.meta a .new-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 22px;
-    height: 20px;
-    padding: 0 6px;
-    margin-left: 5px;
-    border-radius: 6px;
-    background: #d1fae5;
-    color: #047857;
-    font-size: 11px;
-    font-weight: 800;
-    line-height: 1;
-}
+
 :root {
-    --bg: #e8edf3;
-    --surface: #edf2f7;
-    --surface-light: #f7faff;
-    --text: #26364a;
-    --muted: #8290a2;
-    --accent: #477db5;
-    --accent-dark: #315d8b;
-    --green: #398b65;
-    --green-light: #e1f1e8;
-    --radius: 15px;
-    --shadow-out:
-        7px 7px 16px rgba(139,153,171,.22),
-        -7px -7px 16px rgba(255,255,255,.9);
-    --shadow-in:
-        inset 4px 4px 8px rgba(139,153,171,.18),
-        inset -4px -4px 8px rgba(255,255,255,.9);
-    --shadow-hover:
-        9px 9px 19px rgba(139,153,171,.24),
-        -9px -9px 19px rgba(255,255,255,.95);
+    --bg: #10191b;
+    --bg-deep: #0a1113;
+    --surface: #192528;
+    --surface-light: #202f32;
+    --surface-raised: #263638;
+
+    --text: #d3d6c9;
+    --text-bright: #edf0df;
+    --muted: #899794;
+
+    --accent: #80a99d;
+    --accent-bright: #a4c7b6;
+    --accent-dark: #456d63;
+
+    --green: #83aa83;
+    --green-light: #263e34;
+
+    --gold: #c4a36a;
+    --gold-dark: #806541;
+
+    --rust: #b87550;
+    --danger: #bd6556;
+
+    --border: #354648;
+    --border-light: #465a5b;
+
+    --radius: 5px;
+
+    --shadow:
+        0 8px 24px rgba(0,0,0,.32),
+        inset 0 1px 0 rgba(255,255,255,.025);
+
+    --shadow-deep:
+        0 12px 30px rgba(0,0,0,.45),
+        inset 0 1px 0 rgba(255,255,255,.025);
+
+    --inset:
+        inset 0 2px 6px rgba(0,0,0,.35);
+
+    --metal:
+        linear-gradient(145deg, #263638, #192426);
 }
+
+/* =====================================================
+   GLOBAL
+===================================================== */
 
 * {
     box-sizing: border-box;
 }
 
+html {
+    color-scheme: dark;
+    scrollbar-color: #536a67 #111b1d;
+    scrollbar-width: thin;
+}
+
 body {
     margin: 0;
-    background: var(--bg);
+    background:
+        radial-gradient(ellipse at 50% -15%, rgba(65,105,98,.16), transparent 55%),
+        linear-gradient(180deg, #142023 0%, #10191b 55%, #0c1416 100%);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-family:
+        "Segoe UI",
+        Roboto,
+        Arial,
+        sans-serif;
     font-size: 14px;
     line-height: 1.5;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .14;
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 3px,
+            rgba(185,210,190,.025) 4px
+        );
 }
 
 button,
@@ -1156,58 +1244,99 @@ input {
 }
 
 a {
-    color: var(--accent-dark);
+    color: var(--accent);
     text-decoration: none;
-    transition: color .2s ease;
+    transition: color .2s ease, border-color .2s ease;
 }
 
 a:hover {
-    color: #214e7d;
+    color: var(--accent-bright);
 }
 
 /* =====================================================
-   ВЕРХНЯЯ ПАНЕЛЬ
+   TOPBAR — SHIP CONTROL PANEL
 ===================================================== */
 
 .topbar {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 68px;
+    min-height: 70px;
     padding: 0 32px;
-    background: linear-gradient(145deg, #344d68, #26394f);
-    color: #fff;
-    box-shadow: 0 5px 16px rgba(35,52,72,.25), inset 0 1px 0 rgba(255,255,255,.12);
+
+    background:
+        linear-gradient(180deg, rgba(42,59,59,.98), rgba(22,35,37,.99));
+
+    border-bottom: 2px solid #53675e;
+
+    color: var(--text-bright);
+
+    box-shadow:
+        0 5px 20px rgba(0,0,0,.4),
+        inset 0 1px 0 rgba(255,255,255,.07);
+}
+
+.topbar::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    left: 32px;
+    right: 32px;
+    height: 1px;
+    background: rgba(192,163,106,.35);
 }
 
 .topbar strong {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: .3px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: #d8d8c8;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
 }
+
+
 
 .topbar nav a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 37px;
-    padding: 0 16px;
-    border: 1px solid rgba(255,255,255,.15);
-    border-radius: 10px;
-    background: rgba(255,255,255,.09);
-    color: #fff;
-    box-shadow: 3px 3px 7px rgba(0,0,0,.14), inset 1px 1px 2px rgba(255,255,255,.12);
-    transition: transform .2s, background .2s;
+    min-height: 38px;
+    padding: 0 17px;
+
+    border: 1px solid #53625c;
+    border-radius: 3px;
+
+    background:
+        linear-gradient(180deg, #354747, #243436);
+
+    color: #c4cec1;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+
+    box-shadow:
+        0 3px 8px rgba(0,0,0,.25),
+        inset 0 1px 0 rgba(255,255,255,.06);
+
+    transition: .2s ease;
 }
 
 .topbar nav a:hover {
-    background: rgba(255,255,255,.17);
-    transform: translateY(-2px);
-    text-decoration: none;
+    border-color: var(--gold-dark);
+    background: linear-gradient(180deg, #465b56, #293d3b);
+    color: #e7d4a9;
+    transform: translateY(-1px);
 }
 
 /* =====================================================
-   ОСНОВНАЯ ОБЛАСТЬ
+   MAIN AREA
 ===================================================== */
 
 .wrap {
@@ -1217,42 +1346,56 @@ a:hover {
 }
 
 /* =====================================================
-   ПОИСК
+   SEARCH — NAVIGATION CONSOLE
 ===================================================== */
 
 .search {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 17px;
+
+    padding: 16px;
     margin-bottom: 17px;
-    border: 1px solid rgba(255,255,255,.8);
+
+    border: 1px solid var(--border);
+    border-top: 2px solid #52675f;
     border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: var(--shadow-out);
+
+    background:
+        linear-gradient(145deg, #1d2b2e, #162225);
+
+    box-shadow: var(--shadow);
 }
 
 .search input {
     flex: 1;
     min-width: 180px;
     height: 43px;
+
     padding: 0 15px;
-    border: 0;
-    border-radius: 11px;
+
+    border: 1px solid #3c5151;
+    border-radius: 3px;
     outline: none;
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-in);
-    transition: box-shadow .25s, background .25s;
+
+    background: #101a1c;
+    color: var(--text-bright);
+
+    box-shadow: var(--inset);
+
+    transition: .2s ease;
 }
 
 .search input:focus {
-    background: #f5f9ff;
-    box-shadow: var(--shadow-in), 0 0 0 2px rgba(71,125,181,.25);
+    border-color: var(--accent-dark);
+    background: #142224;
+    box-shadow:
+        var(--inset),
+        0 0 0 2px rgba(128,169,157,.12);
 }
 
 .search input::placeholder {
-    color: #a0adbc;
+    color: #71817e;
 }
 
 .search button,
@@ -1260,49 +1403,59 @@ a:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
     min-height: 43px;
     padding: 0 20px;
-    border: 0;
-    border-radius: 11px;
-    font-weight: 650;
+
+    border: 1px solid;
+    border-radius: 3px;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+
     cursor: pointer;
-    transition: transform .2s, box-shadow .2s, filter .2s;
+    transition: .2s ease;
 }
 
 .search button {
-    background: linear-gradient(145deg, #6096c9, #376d9f);
-    color: #fff;
-    box-shadow: 4px 4px 9px rgba(53,91,130,.25), inset 1px 1px 2px rgba(255,255,255,.3);
+    border-color: #647f70;
+
+    background:
+        linear-gradient(180deg, #617f6c, #3c5b4c);
+
+    color: #f0eee0;
+
+    box-shadow:
+        0 3px 8px rgba(0,0,0,.25),
+        inset 0 1px 0 rgba(255,255,255,.12);
 }
 
 .search button:hover {
-    filter: brightness(1.07);
-    transform: translateY(-2px);
+    border-color: #9ab69b;
+    filter: brightness(1.13);
+    transform: translateY(-1px);
 }
 
 .search button:active {
-    transform: translateY(1px) scale(.98);
-    box-shadow: var(--shadow-in);
+    transform: translateY(1px);
 }
 
 .search a {
-    background: var(--surface);
-    color: #65768a;
-    box-shadow: var(--shadow-out);
+    border-color: #465857;
+    background: linear-gradient(180deg, #344747, #243638);
+    color: #b9c9bd;
 }
 
 .search a:hover {
-    transform: translateY(-2px);
-    text-decoration: none;
-}
-
-.search a:active {
-    transform: translateY(1px);
-    box-shadow: var(--shadow-in);
+    border-color: var(--gold-dark);
+    color: #e1c48c;
+    background: #354747;
 }
 
 /* =====================================================
-   ИНФОРМАЦИЯ
+   META — EXPEDITION STATUS
 ===================================================== */
 
 .meta {
@@ -1310,46 +1463,93 @@ a:hover {
     flex-wrap: wrap;
     align-items: center;
     gap: 9px;
+
     padding: 15px 19px;
     margin-bottom: 19px;
-    border: 1px solid rgba(255,255,255,.8);
-    border-radius: 13px;
-    background: var(--surface);
-    color: #78889a;
-    font-size: 13px;
-    box-shadow: var(--shadow-out);
+
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold-dark);
+    border-radius: var(--radius);
+
+    background:
+        linear-gradient(120deg, #1e2d2f, #172426);
+
+    color: var(--muted);
+    font-size: 12px;
+
+    box-shadow: var(--shadow);
 }
 
 .meta a {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 5px 10px;
-    border-radius: 8px;
-    background: #e9eff6;
-    color: #416d98;
-    box-shadow: 2px 2px 5px rgba(139,153,171,.16), -2px -2px 5px rgba(255,255,255,.8);
+    gap: 5px;
+
+    padding: 6px 11px;
+
+    border: 1px solid #405451;
+    border-radius: 3px;
+
+    background: #243638;
+    color: #a9c2b5;
+
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .3px;
+
+    transition: .2s ease;
 }
 
 .meta a:hover {
-    background: #e0eaf5;
-    text-decoration: none;
+    border-color: var(--accent-dark);
+    background: #304744;
+    color: #d5e5d7;
 }
 
 .meta strong {
-    color: #2f5e89;
+    color: var(--gold);
+}
+
+/* New visitor counters */
+
+.meta a .new-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    margin-left: 5px;
+
+    border: 1px solid #647c62;
+    border-radius: 3px;
+
+    background: #304b3b;
+    color: #c1e0b7;
+
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
 }
 
 /* =====================================================
-   ТАБЛИЦА
+   TABLE — SHIP'S LOGBOOK
 ===================================================== */
+
 .table-wrap {
     overflow-x: auto;
+
     padding: 7px;
-    border: 1px solid rgba(255,255,255,.85);
-    border-radius: 17px;
-    background: var(--surface);
-    box-shadow: var(--shadow-out);
+
+    border: 1px solid #405251;
+    border-top: 2px solid #65786c;
+    border-radius: 5px;
+
+    background:
+        linear-gradient(145deg, #1c292b, #142023);
+
+    box-shadow: var(--shadow-deep);
 }
 
 table {
@@ -1370,12 +1570,17 @@ table:not(.inner) td:last-child {
 
 table thead th {
     padding: 15px 13px;
-    border-bottom: 1px solid #dce4ed;
-    color: #718198;
-    background: transparent;
-    font-size: 11px;
-    font-weight: 750;
-    letter-spacing: .6px;
+
+    border-bottom: 1px solid #435654;
+
+    background:
+        linear-gradient(180deg, #2c3d3d, #223233);
+
+    color: #b4c1b4;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
     text-align: left;
     text-transform: uppercase;
     white-space: nowrap;
@@ -1383,16 +1588,19 @@ table thead th {
 
 table tbody td {
     padding: 14px 13px;
-    border-bottom: 1px solid rgba(203,215,228,.55);
+
+    border-bottom: 1px solid rgba(75,99,94,.35);
+
+    color: #c2c9bd;
     vertical-align: middle;
 }
 
 table tbody tr:not(.history-row) {
-    transition: background .2s;
+    transition: background .2s ease;
 }
 
 table tbody tr:not(.history-row):hover {
-    background: rgba(255,255,255,.48);
+    background: rgba(118,157,139,.07);
 }
 
 table tbody tr:last-child td {
@@ -1402,7 +1610,8 @@ table tbody tr:last-child td {
 table td small {
     display: block;
     margin-top: 5px;
-    color: var(--muted);
+
+    color: #84928c;
     font-size: 11px;
     line-height: 1.5;
 }
@@ -1413,51 +1622,62 @@ table td.url {
 }
 
 table td.url > a {
+    color: #a8c6b5;
     font-weight: 650;
+}
+
+table td.url > a:hover {
+    color: #d1e4ce;
 }
 
 table td.url small {
     overflow-wrap: anywhere;
+    color: #7e928a;
 }
 
 .empty {
     padding: 40px !important;
-    color: var(--muted);
+    color: #87958d;
     text-align: center;
 }
 
 /* =====================================================
-   ПОСЕТИТЕЛЬ
+   VISITOR IDENTITY
 ===================================================== */
 
 .identity-edit {
     display: block;
     max-width: 230px;
+
     padding: 0;
     border: 0;
+
     background: transparent;
-    color: var(--text);
+    color: #d0d5c7;
+
     font: inherit;
-    font-weight: 700;
+    font-weight: 750;
     text-align: left;
+
     cursor: pointer;
-    transition: color .2s;
+    transition: color .2s ease;
 }
 
 .identity-edit:hover {
-    color: var(--accent);
+    color: var(--gold);
 }
 
 .identity-edit small {
     display: block;
     margin-top: 5px;
-    color: var(--muted);
+
+    color: #87958e;
     font-size: 11px;
     font-weight: 400;
 }
 
 /* =====================================================
-   КНОПКИ ИСТОРИИ И ПОИСКА
+   HISTORY BUTTONS
 ===================================================== */
 
 .history-actions {
@@ -1466,11 +1686,12 @@ table td.url small {
     flex-wrap: nowrap;
     align-items: stretch;
     gap: 8px;
+
     width: 100%;
     min-width: 255px;
 
     justify-content: flex-end;
-        padding-right: 10px;
+    padding-right: 10px;
 }
 
 .history-actions > .history-main-btn {
@@ -1489,24 +1710,34 @@ table td.url small {
     align-items: center;
     justify-content: center;
     gap: 6px;
+
     width: 100%;
     min-height: 44px;
     padding: 8px 7px;
-    border: 1px solid rgba(255,255,255,.9);
-    border-radius: 12px;
+
+    border: 1px solid #536965;
+    border-radius: 3px;
+
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 750;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .4px;
     line-height: 1.2;
     white-space: nowrap;
+
     cursor: pointer;
-    transition: transform .25s, box-shadow .2s, background .2s;
+    transition: .2s ease;
 }
 
 .history-main-btn {
-    background: linear-gradient(145deg, #f8fbff, #e1eaf3);
-    color: #416e9b;
-    box-shadow: 5px 5px 10px rgba(139,153,171,.22), -5px -5px 10px rgba(255,255,255,.9);
+    background:
+        linear-gradient(180deg, #3a5050, #26393a);
+
+    color: #c0d0c3;
+
+    box-shadow:
+        0 3px 7px rgba(0,0,0,.25),
+        inset 0 1px 0 rgba(255,255,255,.05);
 }
 
 .history-found {
@@ -1515,9 +1746,16 @@ table td.url small {
 }
 
 .history-found-toggle {
-    background: linear-gradient(145deg, #f1faf4, #dcefe3);
-    color: #347b59;
-    box-shadow: 5px 5px 10px rgba(107,148,121,.15), -5px -5px 10px rgba(255,255,255,.9);
+    border-color: #526e5d;
+
+    background:
+        linear-gradient(180deg, #354d40, #263b32);
+
+    color: #bad1b8;
+
+    box-shadow:
+        0 3px 7px rgba(0,0,0,.25),
+        inset 0 1px 0 rgba(255,255,255,.05);
 }
 
 .history-found-toggle span {
@@ -1528,12 +1766,17 @@ table td.url small {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
     min-width: 19px;
     height: 19px;
     padding: 0 5px;
-    border-radius: 6px;
-    background: #cce8d6;
-    color: #286c49;
+
+    border: 1px solid #6b8869;
+    border-radius: 3px;
+
+    background: #405c43;
+    color: #d0e4bd;
+
     font-size: 11px;
     flex-shrink: 0;
 }
@@ -1541,43 +1784,49 @@ table td.url small {
 .history-main-btn::after,
 .history-found-toggle::after {
     content: "+";
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
     width: 19px;
     height: 19px;
     flex: 0 0 19px;
-    border-radius: 50%;
+
+    border: 1px solid rgba(190,205,185,.2);
+    border-radius: 3px;
+
     font-size: 15px;
     font-weight: 600;
     line-height: 1;
 }
 
 .history-main-btn::after {
-    background: linear-gradient(145deg, #fff, #dce7f2);
-    color: #477db5;
+    background: #263b3b;
+    color: var(--accent-bright);
 }
 
 .history-found-toggle::after {
-    background: linear-gradient(145deg, #fff, #dcefe3);
-    color: #347b59;
+    background: #304b3b;
+    color: #b6d5aa;
 }
 
 .history-main-btn:hover,
 .history-found-toggle:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
+    filter: brightness(1.18);
+    border-color: var(--gold-dark);
 }
 
 .history-main-btn:active,
 .history-found-toggle:active {
-    transform: scale(.97);
-    box-shadow: var(--shadow-in);
+    transform: translateY(1px);
 }
 
 .history-main-btn[aria-expanded="true"],
 .history-found-toggle[aria-expanded="true"] {
-    box-shadow: var(--shadow-in);
+    border-color: var(--gold-dark);
+    filter: brightness(1.2);
 }
 
 .history-main-btn[aria-expanded="true"]::after,
@@ -1586,49 +1835,57 @@ table td.url small {
 }
 
 /* =====================================================
-   СПИСОК НАЙДЕННЫХ СТРАНИЦ
+   FOUND PAGES
 ===================================================== */
-
-
 
 .matched-history-page {
     width: 100%;
     min-width: 0;
     min-height: 34px;
+
     padding: 6px 5px;
-    border: 1px solid #d5e5da;
-    border-radius: 7px;
-    background: linear-gradient(145deg, #fff, #e8f4ec);
-    color: #347b59;
+
+    border: 1px solid #536f5d;
+    border-radius: 3px;
+
+    background: linear-gradient(180deg, #354e40, #273c33);
+    color: #c3d9b8;
+
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 750;
     text-align: center;
     white-space: nowrap;
+
     cursor: pointer;
-    transition: transform .2s, background .2s;
+    transition: .2s ease;
 }
 
 .matched-history-page:hover {
-    transform: translateY(-2px);
-    background: #dcefe3;
-    border-color: #9ac9aa;
+    transform: translateY(-1px);
+    border-color: #9aae7e;
+    background: #415b43;
+    color: #e3edce;
 }
 
 .matched-history-page:active {
     transform: translateY(1px);
-    box-shadow: var(--shadow-in);
 }
 
 /* =====================================================
-   РЕЗУЛЬТАТЫ ПОИСКА
+   FOUND RESULTS
 ===================================================== */
 
 .history-matches {
     padding: 13px;
-    border: 1px solid #d3e8dc;
-    border-radius: 12px;
-    background: linear-gradient(145deg, #edf8f1, #dfeee5);
-    box-shadow: 4px 4px 9px rgba(116,155,130,.14), -4px -4px 9px rgba(255,255,255,.85);
+
+    border: 1px solid #536f5d;
+    border-left: 3px solid #8da77b;
+    border-radius: 4px;
+
+    background:
+        linear-gradient(145deg, #253b32, #1b2c29);
+
+    box-shadow: var(--shadow);
 }
 
 .history-matches-title {
@@ -1636,19 +1893,25 @@ table td.url small {
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+
     margin-bottom: 11px;
-    color: #347b59;
+
+    color: #c0d6b7;
     font-size: 12px;
-    font-weight: 750;
+    font-weight: 800;
+    letter-spacing: .5px;
 }
 
 .history-matches-title span {
     padding: 3px 9px;
-    border-radius: 20px;
-    background: #d3eadc;
-    color: #347b59;
+
+    border: 1px solid #607c60;
+    border-radius: 3px;
+
+    background: #344b39;
+    color: #c7deb6;
+
     font-size: 11px;
-    box-shadow: var(--shadow-in);
 }
 
 .history-pages {
@@ -1659,28 +1922,37 @@ table td.url small {
 
 .history-matches-hint {
     margin-top: 9px;
-    color: #82998a;
+    color: #81968a;
     font-size: 10px;
 }
 
 /* =====================================================
-   РАСКРЫТАЯ ИСТОРИЯ
+   EXPANDED HISTORY
 ===================================================== */
 
 .history-row > td {
     padding: 18px !important;
-    background: #e8eef5;
-    border-bottom: 1px solid #d5dfe9 !important;
+
+    background: #142124;
+
+    border-bottom: 1px solid #3a4f4e !important;
 }
 
 .history-content {
     padding: 17px;
+
     overflow-x: auto;
-    border: 1px solid rgba(255,255,255,.9);
-    border-radius: 13px;
-    background: var(--surface);
-    color: #718198;
-    box-shadow: var(--shadow-in);
+
+    border: 1px solid #405553;
+    border-top: 2px solid #687c6e;
+    border-radius: 4px;
+
+    background:
+        linear-gradient(145deg, #1d2c2e, #152224);
+
+    color: #a9b8ae;
+
+    box-shadow: var(--inset);
 }
 
 .history-content > table {
@@ -1695,14 +1967,22 @@ table td.url small {
 
 .inner thead th {
     padding: 11px;
-    border-bottom: 1px solid #dce4ed;
-    color: #718198;
+
+    border-bottom: 1px solid #435654;
+
+    background: #263839;
+    color: #aebdb1;
+
     font-size: 10px;
+    letter-spacing: .8px;
 }
 
 .inner tbody td {
     padding: 12px;
-    border-bottom: 1px solid rgba(203,215,228,.6);
+
+    border-bottom: 1px solid rgba(75,99,94,.35);
+
+    color: #c0c9bd;
     font-size: 12px;
 }
 
@@ -1711,7 +1991,7 @@ table td.url small {
 }
 
 .inner tbody tr:hover {
-    background: rgba(255,255,255,.5);
+    background: rgba(128,169,157,.06);
 }
 
 .inner td.url {
@@ -1720,17 +2000,17 @@ table td.url small {
 }
 
 .inner td.url a {
-    color: #416e9b;
+    color: #a8c6b5;
     font-weight: 600;
 }
 
 /* =====================================================
-   ПОДСВЕТКА СОВПАДЕНИЙ
+   SEARCH HIGHLIGHT
 ===================================================== */
 
 .history-row.search-match {
-    background: #d9f5df !important;
-    outline: 2px solid #65bd7b;
+    background: #293d32 !important;
+    outline: 2px solid #819e70;
     outline-offset: -2px;
     transition: background .2s ease;
 }
@@ -1741,16 +2021,21 @@ table td.url small {
 
 .history-match {
     padding: 1px 3px;
-    border-radius: 3px;
-    background: #fff0b8;
-    color: #76520b;
-    font-weight: 600;
+
+    border: 1px solid rgba(196,163,106,.45);
+    border-radius: 2px;
+
+    background: rgba(153,112,54,.28);
+    color: #f0d39a;
+
+    font-weight: 700;
+
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
 }
 
 /* =====================================================
-   ПАГИНАЦИЯ ИСТОРИИ
+   HISTORY PAGINATION
 ===================================================== */
 
 .history-pagination {
@@ -1759,44 +2044,50 @@ table td.url small {
     justify-content: center;
     flex-wrap: wrap;
     gap: 13px;
+
     padding: 17px 0 3px;
 }
 
 .history-pagination button {
     min-height: 34px;
     padding: 6px 14px;
-    border: 0;
-    border-radius: 9px;
-    background: var(--surface);
-    color: #416e9b;
-    font-size: 12px;
-    font-weight: 650;
+
+    border: 1px solid #4b625d;
+    border-radius: 3px;
+
+    background: linear-gradient(180deg, #344848, #243638);
+    color: #b8cbbd;
+
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .5px;
+
     cursor: pointer;
-    box-shadow: var(--shadow-out);
-    transition: transform .2s, box-shadow .2s;
+    transition: .2s ease;
 }
 
 .history-pagination button:hover:not(:disabled) {
-    transform: translateY(-2px);
+    border-color: var(--gold-dark);
+    color: #e5d0a2;
+    transform: translateY(-1px);
 }
 
 .history-pagination button:active:not(:disabled) {
     transform: translateY(1px);
-    box-shadow: var(--shadow-in);
 }
 
 .history-pagination button:disabled {
-    opacity: .4;
+    opacity: .35;
     cursor: default;
 }
 
 .history-pagination span {
-    color: #78889a;
+    color: #9aa79d;
     font-size: 12px;
 }
 
 /* =====================================================
-   ОСНОВНАЯ ПАГИНАЦИЯ
+   MAIN PAGINATION
 ===================================================== */
 
 .main-pagination {
@@ -1805,6 +2096,7 @@ table td.url small {
     justify-content: center;
     flex-wrap: wrap;
     gap: 9px;
+
     padding: 23px 0 32px;
 }
 
@@ -1813,136 +2105,196 @@ table td.url small {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
     min-width: 39px;
     min-height: 39px;
     padding: 7px 12px;
-    border: 0;
-    border-radius: 10px;
-    background: var(--surface);
-    color: #65778c;
+
+    border: 1px solid #405452;
+    border-radius: 3px;
+
+    background: linear-gradient(180deg, #2b3d3e, #1d2e30);
+    color: #aebdb1;
+
     font-size: 12px;
-    font-weight: 650;
+    font-weight: 750;
+
     text-decoration: none;
-    box-shadow: var(--shadow-out);
-    transition: transform .2s, box-shadow .2s;
+    transition: .2s ease;
 }
 
 .main-pagination a:hover {
-    transform: translateY(-2px);
-    color: var(--accent-dark);
-    text-decoration: none;
-}
-
-.main-pagination a:active {
-    transform: translateY(1px);
-    box-shadow: var(--shadow-in);
+    transform: translateY(-1px);
+    border-color: var(--gold-dark);
+    color: #e3c991;
 }
 
 .main-pagination .current {
-    background: linear-gradient(145deg, #5c91c1, #376b9c);
-    color: #fff;
-    box-shadow: 4px 4px 9px rgba(53,91,130,.28), inset 1px 1px 2px rgba(255,255,255,.3);
+    border-color: #81977b;
+
+    background: linear-gradient(180deg, #657e68, #405a49);
+    color: #f0efdc;
+
+    box-shadow:
+        0 3px 9px rgba(0,0,0,.3),
+        inset 0 1px 0 rgba(255,255,255,.1);
 }
 
 /* =====================================================
-   АВТОРИЗАЦИЯ
+   LOGIN — CAPTAIN'S ACCESS
 ===================================================== */
 
 .login-page {
     display: flex;
     align-items: center;
     justify-content: center;
+
     min-height: 100vh;
     padding: 20px;
-    background: var(--bg);
+
+    background:
+        radial-gradient(ellipse at 50% 35%, rgba(68,107,99,.17), transparent 55%),
+        linear-gradient(180deg, #142124, #0a1214);
 }
 
 .login-box {
+    position: relative;
+
     width: 100%;
     max-width: 390px;
     padding: 35px;
-    border: 1px solid rgba(255,255,255,.9);
-    border-radius: 20px;
-    background: var(--surface);
-    box-shadow: 12px 12px 25px rgba(139,153,171,.25), -12px -12px 25px rgba(255,255,255,.95);
+
+    border: 1px solid #52645d;
+    border-top: 3px solid #8a9b79;
+    border-radius: 4px;
+
+    background:
+        linear-gradient(145deg, #263638, #182628);
+
+    box-shadow:
+        0 18px 50px rgba(0,0,0,.55),
+        inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+.login-box::before {
+    content: "⚓  DREADMOOR / ACCESS TERMINAL";
+
+    display: block;
+    margin-bottom: 22px;
+
+    color: var(--gold);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-align: center;
 }
 
 .login-box h1 {
     margin: 0 0 28px;
-    color: var(--text);
-    font-size: 25px;
-    font-weight: 750;
+
+    color: #e0dfcf;
+
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
     text-align: center;
+    text-transform: uppercase;
 }
 
 .login-box label {
     display: block;
     margin-bottom: 18px;
-    color: #66788d;
-    font-size: 13px;
-    font-weight: 650;
+
+    color: #aab8ad;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .5px;
 }
 
 .login-box input {
     display: block;
+
     width: 100%;
     height: 45px;
+
     margin-top: 8px;
     padding: 0 13px;
-    border: 0;
-    border-radius: 10px;
+
+    border: 1px solid #435958;
+    border-radius: 3px;
     outline: none;
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-in);
-    transition: box-shadow .2s;
+
+    background: #111d1f;
+    color: #e2e5d8;
+
+    box-shadow: var(--inset);
+    transition: .2s ease;
 }
 
 .login-box input:focus {
-    box-shadow: var(--shadow-in), 0 0 0 2px rgba(71,125,181,.25);
+    border-color: var(--accent);
+    box-shadow:
+        var(--inset),
+        0 0 0 2px rgba(128,169,157,.12);
 }
 
 .login-box button {
     width: 100%;
     height: 45px;
+
     margin-top: 7px;
-    border: 0;
-    border-radius: 11px;
-    background: linear-gradient(145deg, #6096c9, #376d9f);
-    color: #fff;
-    font-weight: 750;
+
+    border: 1px solid #718a72;
+    border-radius: 3px;
+
+    background: linear-gradient(180deg, #617d67, #3c5949);
+    color: #f0efdc;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+
     cursor: pointer;
-    box-shadow: 5px 5px 10px rgba(53,91,130,.23), inset 1px 1px 2px rgba(255,255,255,.3);
-    transition: transform .2s, filter .2s;
+
+    box-shadow:
+        0 4px 10px rgba(0,0,0,.3),
+        inset 0 1px 0 rgba(255,255,255,.1);
+
+    transition: .2s ease;
 }
 
 .login-box button:hover {
-    filter: brightness(1.07);
-    transform: translateY(-2px);
+    filter: brightness(1.15);
+    border-color: #a0b58d;
+    transform: translateY(-1px);
 }
 
 .login-box button:active {
     transform: translateY(1px);
-    box-shadow: var(--shadow-in);
 }
 
 .error {
     padding: 11px 13px;
-    border: 1px solid #edcaca;
-    border-radius: 9px;
-    background: #fbe9e9;
-    color: #ae4c4c;
+
+    border: 1px solid #86564b;
+    border-left: 3px solid var(--danger);
+    border-radius: 3px;
+
+    background: #392725;
+    color: #e0a294;
+
     font-size: 13px;
 }
 
 /* =====================================================
-   АНИМАЦИЯ
+   ANIMATION
 ===================================================== */
 
 @media (prefers-reduced-motion: no-preference) {
     .history-content,
     .history-matches {
-        animation: elastic-in .35s ease-out;
+        animation: logbook-open .28s ease-out;
     }
 
     .history-main-btn,
@@ -1952,34 +2304,43 @@ table td.url small {
         will-change: transform;
     }
 
-    @keyframes elastic-in {
+    @keyframes logbook-open {
         0% {
             opacity: 0;
-            transform: translateY(-8px) scale(.97);
+            transform: translateY(-5px);
         }
-        65% {
-            opacity: 1;
-            transform: translateY(2px) scale(1.005);
-        }
+
         100% {
             opacity: 1;
-            transform: translateY(0) scale(1);
+            transform: translateY(0);
         }
     }
 }
 
 /* =====================================================
-   АДАПТИВНОСТЬ
+   RESPONSIVE
 ===================================================== */
 
 @media (max-width: 700px) {
+
     .topbar {
         min-height: 57px;
         padding: 0 15px;
     }
 
     .topbar strong {
-        font-size: 15px;
+        font-size: 13px;
+        letter-spacing: 1px;
+    }
+
+    .topbar strong::before {
+        font-size: 18px;
+    }
+
+    .topbar nav a {
+        min-height: 34px;
+        padding: 0 10px;
+        font-size: 10px;
     }
 
     .wrap {
@@ -1995,6 +2356,7 @@ table td.url small {
 
     .search input {
         flex-basis: 100%;
+        min-width: 0;
     }
 
     .search button,
@@ -2006,22 +2368,291 @@ table td.url small {
     .meta {
         padding: 12px;
         gap: 7px;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .meta a {
+        max-width: 100%;
     }
 
     .table-wrap {
-        padding: 4px;
+        overflow: visible;
+        padding: 8px;
+        border-radius: 4px;
     }
 
-    .history-row > td {
-        padding: 10px !important;
+    table:not(.inner) {
+        min-width: 0;
+        width: 100%;
+    }
+
+    table:not(.inner) thead {
+        display: none;
+    }
+
+    table:not(.inner) tbody {
+        display: block;
+        width: 100%;
+    }
+
+    /* Visitor cards */
+
+    table:not(.inner) tbody > tr:not(.history-row) {
+        display: flex;
+        flex-direction: column;
+
+        width: 100%;
+
+        margin-bottom: 12px;
+        padding: 10px;
+
+        border: 1px solid #405452;
+        border-top: 2px solid #63786b;
+        border-radius: 4px;
+
+        background:
+            linear-gradient(145deg, #263638, #1b292b);
+
+        box-shadow: 0 5px 13px rgba(0,0,0,.25);
+    }
+
+    table:not(.inner) tbody > tr:not(.history-row) > td {
+        display: block;
+
+        width: 100%;
+        min-width: 0;
+
+        padding: 9px 5px;
+
+        border-bottom: 1px solid rgba(86,111,101,.35);
+
+        overflow-wrap: anywhere;
+    }
+
+    table:not(.inner) tbody > tr:not(.history-row) > td:last-child {
+        width: 100%;
+        min-width: 0;
+
+        padding-top: 12px;
+        border-bottom: 0;
+    }
+
+    /* Visitor */
+
+    .identity-edit {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    /* Last page */
+
+    table:not(.inner) td.url {
+        max-width: none;
+    }
+
+    /* History buttons */
+
+    .history-actions {
+        min-width: 0;
+        width: 100%;
+
+        padding-right: 0;
+        justify-content: stretch;
+    }
+
+    .history-actions > .history-main-btn {
+        flex: 1 1 50%;
+        width: auto;
+    }
+
+    .history-actions > .history-found {
+        flex: 1 1 50%;
+    }
+
+    /* Expanded history */
+
+    table:not(.inner) tr.history-row {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    table:not(.inner) tr.history-row[hidden] {
+        display: none !important;
+    }
+
+    table:not(.inner) tr.history-row > td {
+        display: block;
+
+        width: 100%;
+        max-width: 100%;
+
+        box-sizing: border-box;
+        padding: 8px !important;
     }
 
     .history-content {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+
         padding: 10px;
+        overflow: hidden;
+
+        box-sizing: border-box;
+    }
+
+    .history-content > table.inner {
+        display: block;
+
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+
+        table-layout: fixed;
+
+        background: transparent;
+        border: 0;
+    }
+
+    .history-content > table.inner thead {
+        display: none;
+    }
+
+    .history-content > table.inner tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .history-content > table.inner tbody > tr {
+        display: flex;
+        flex-direction: column;
+
+        width: 100%;
+        max-width: 100%;
+
+        box-sizing: border-box;
+
+        margin-bottom: 10px;
+        padding: 8px;
+
+        border: 1px solid #405452;
+        border-top: 2px solid #657b6d;
+        border-radius: 4px;
+
+        background: #202f31;
+    }
+
+    .history-content > table.inner tbody > tr > td {
+        display: block;
+
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+
+        box-sizing: border-box;
+
+        padding: 7px 4px;
+
+        overflow-wrap: anywhere;
+
+        border-bottom: 1px solid rgba(86,111,101,.35);
+    }
+
+    .history-content > table.inner tbody > tr > td:last-child {
+        border-bottom: 0;
+    }
+
+    /* Field labels */
+
+    .history-content > table.inner tbody > tr > td:nth-child(1)::before {
+        content: "Заход";
+    }
+
+    .history-content > table.inner tbody > tr > td:nth-child(2)::before {
+        content: "Источник";
+    }
+
+    .history-content > table.inner tbody > tr > td:nth-child(3)::before {
+        content: "Страница";
+    }
+
+    .history-content > table.inner tbody > tr > td:nth-child(4)::before {
+        content: "Активность";
+    }
+
+    .history-content > table.inner tbody > tr > td:nth-child(5)::before {
+        content: "Присутствие";
+    }
+    .history-content > table.inner tbody > tr > td:nth-child(6)::before {
+        content: "Ошибок";
+    }
+
+    .history-content > table.inner tbody > tr > td::before {
+        display: block;
+
+        margin-bottom: 4px;
+
+        color: var(--gold);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .8px;
+        text-transform: uppercase;
+    }
+
+    .history-content > table.inner td.url,
+    .history-content > table.inner td a {
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 
     .history-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
         gap: 8px;
+
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Visitor card labels */
+
+    table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(1)::before {
+        content: "<?= !$showBots ? 'Браузер' : 'Бот' ?>";
+    }
+
+    table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(2)::before {
+        content: "<?= !$showBots ? 'Последняя страница' : 'Запрос' ?>";
+    }
+
+    table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(3)::before {
+        content: "<?= !$showBots ? 'Последнее присутствие' : 'Время запроса' ?>";
+    }
+
+    table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(4)::before {
+        content: "Заходов";
+    }
+
+    table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(5)::before {
+        content: "Активности";
+    }
+
+    table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(6)::before {
+        content: "Ошибок";
+    }
+
+    table:not(.inner) tbody > tr:not(.history-row) > td::before {
+        display: block;
+
+        margin-bottom: 4px;
+
+        color: var(--gold);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .7px;
+        text-transform: uppercase;
     }
 
     .main-pagination {
@@ -2040,212 +2671,147 @@ table td.url small {
     }
 }
 
+/* =====================================================
+   FOUND PAGES — FLOATING PANEL
+===================================================== */
+
 .history-found-pages {
     position: fixed;
     z-index: 9999;
+
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
     gap: 6px;
+
     width: 220px;
     max-width: 80vw;
+
     padding: 10px;
-    border: 1px solid #d3e8dc;
-    border-radius: 11px;
-    background: #edf8f1;
-    box-shadow: 5px 7px 17px rgba(60,90,70,.17);
+
+    border: 1px solid #617968;
+    border-top: 2px solid #a2a77a;
+    border-radius: 4px;
+
+    background:
+        linear-gradient(145deg, #263b35, #182a29);
+
+    box-shadow:
+        0 12px 30px rgba(0,0,0,.55),
+        inset 0 1px 0 rgba(255,255,255,.05);
 }
 
 .history-found-pages[hidden] {
     display: none;
 }
 
-
 /* =====================================================
-   МОБИЛЬНЫЙ ВИД — КАРТОЧКИ ПОСЕТИТЕЛЕЙ
+   ACTIVE NAVIGATION
 ===================================================== */
 
-@media (max-width: 700px) {
-
-    .table-wrap {
-        overflow: visible;
-        padding: 8px;
-        border-radius: 14px;
-    }
-
-    table:not(.inner) {
-        min-width: 0;
-        width: 100%;
-    }
-
-    table:not(.inner) thead {
-        display: none;
-    }
-
-    table:not(.inner) tbody {
-        display: block;
-        width: 100%;
-    }
-
-    table:not(.inner) tbody > tr:not(.history-row) {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        margin-bottom: 12px;
-        padding: 10px;
-        border: 1px solid #dce5ee;
-        border-radius: 12px;
-        background: var(--surface-light);
-        box-shadow: 3px 3px 8px rgba(139,153,171,.13),
-                    -3px -3px 8px rgba(255,255,255,.8);
-    }
-
-    table:not(.inner) tbody > tr:not(.history-row) > td {
-        display: block;
-        width: 100%;
-        min-width: 0;
-        padding: 9px 5px;
-        border-bottom: 1px solid #e0e7ef;
-        overflow-wrap: anywhere;
-    }
-
-    table:not(.inner) tbody > tr:not(.history-row) > td:last-child {
-        width: 100%;
-        min-width: 0;
-        padding-top: 12px;
-        border-bottom: 0;
-    }
-
-    /* Посетитель */
-    .identity-edit {
-        max-width: 100%;
-        width: 100%;
-    }
-
-    /* Последняя страница */
-    table:not(.inner) td.url {
-        max-width: none;
-    }
-
-    /* Кнопки истории */
-    .history-actions {
-        min-width: 0;
-        width: 100%;
-        padding-right: 0;
-        justify-content: stretch;
-    }
-
-    .history-actions > .history-main-btn {
-        flex: 1 1 50%;
-        width: auto;
-    }
-
-    .history-actions > .history-found {
-        flex: 1 1 50%;
-    }
-
-    /* Раскрытая история */
-    table:not(.inner) tr.history-row {
-        width: 100%;
-    }
-
-    table:not(.inner) tr.history-row > td {
-        width: 100%;
-        padding: 8px !important;
-    }
-
-    .history-content {
-        width: 100%;
-        overflow-x: auto;
-    }
-
-    .history-content > table {
-        min-width: 750px;
-    }
-
-    /* Информация над списком */
-    .meta {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .meta a {
-        max-width: 100%;
-    }
-
-
-/* Раскрытая история */
-table:not(.inner) tr.history-row {
-    display: block;
-    width: 100%;
-    max-width: 100%;
+a.active {
+    border-color: #718b73 !important;
+    background: #344d3d !important;
+    color: #d6e5c4 !important;
+    font-weight: 800;
 }
 
-table:not(.inner) tr.history-row > td {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    padding: 8px !important;
+/* =====================================================
+   IDENTITY COLORS
+===================================================== */
+
+.identity-name {
+    align-items: flex-start;
+    gap: 2px;
+
+    color: #a8c99e;
+    font-weight: 750;
 }
 
-.history-content {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    overflow: hidden;
-    box-sizing: border-box;
+.no-identity-name {
+    align-items: flex-start;
+    gap: 2px;
+
+    color: #8b9992;
+    font-weight: 750;
 }
 
-.history-content > table.inner {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    table-layout: fixed;
-    background: #e8eef5;
-    border: 0px;
+.identity-status {
+    border-radius: 3px;
+    border: 1px solid #526d66;
+
+    background: #263e3a;
+    color: #a8cbbd;
+
+    white-space: nowrap;
+    line-height: inherit;
 }
 
-.history-content > table.inner thead {
-    display: none;
+.no-identity-status {
+    border-radius: 3px;
+    border: 1px solid #465452;
+
+    background: #293536;
+    color: #9aa6a0;
+
+    white-space: nowrap;
+    line-height: inherit;
 }
 
-.history-content > table.inner tbody {
-    display: block;
-    width: 100%;
+/* =====================================================
+   SCROLLBARS
+===================================================== */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #536a64 #172426;
 }
 
-.history-content > table.inner tbody > tr {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    margin-bottom: 10px;
-    padding: 8px;
-    border: 1px solid #dce5ee;
-    border-radius: 10px;
-    background: var(--surface-light);
+*::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
 }
 
-.history-content > table.inner tbody > tr > td {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
-    padding: 7px 4px;
-    overflow-wrap: anywhere;
-    border-bottom: 1px solid #e0e7ef;
+*::-webkit-scrollbar-track {
+    background: #142023;
 }
 
-.history-content > table.inner tbody > tr > td:last-child {
-    border-bottom: 0;
+*::-webkit-scrollbar-thumb {
+    border: 2px solid #142023;
+    border-radius: 2px;
+    background: #536a64;
 }
+
+*::-webkit-scrollbar-thumb:hover {
+    background: #829987;
+}
+
+/* =====================================================
+   SELECTION
+===================================================== */
+
+::selection {
+    background: #536f60;
+    color: #f0f0df;
+}
+
+
+/* =====================================================
+   RUNDOM
+===================================================== */
+
+body {
+    background:
+        linear-gradient(rgba(7, 12, 17, .72), rgba(7, 12, 17, .88)),
+        url('./bg.png') center top / cover fixed;
+    background-color: #080e14;
+}
+
 
 /* Подписи полей */
+
+@media (max-width: 700px) {
 .history-content > table.inner tbody > tr > td:nth-child(1)::before {
-    content: "Источник захода";
+    content: "Заход";
 }
 
 .history-content > table.inner tbody > tr > td:nth-child(2)::before {
@@ -2253,123 +2819,22 @@ table:not(.inner) tr.history-row > td {
 }
 
 .history-content > table.inner tbody > tr > td:nth-child(3)::before {
-    content: "Начало";
+    content: "Источник";
 }
 
 .history-content > table.inner tbody > tr > td:nth-child(4)::before {
-    content: "Присутствие";
+    content: "Активность";
 }
 
 .history-content > table.inner tbody > tr > td:nth-child(5)::before {
-    content: "Последний сигнал";
+    content: "Присутствие";
 }
-
-.history-content > table.inner tbody > tr > td::before {
-    display: block;
-    margin-bottom: 4px;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.history-content > table.inner td.url,
-.history-content > table.inner td a {
-    overflow-wrap: anywhere;
-    word-break: break-word;
-}
-
-.history-pagination {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-table:not(.inner) thead {
-    display: none;
-}
-
-table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(1)::before {
-    content: "<?= !$showBots ? 'Браузер' : 'Бот' ?>";
-}
-
-table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(2)::before {
-    content: "<?= !$showBots ? 'Последняя страница' : 'Запрос' ?>";
-}
-
-table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(3)::before {
-    content: "<?= !$showBots ? 'Последняя активность' : 'Время запроса' ?>";
-}
-
-table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(4)::before {
-    content: "Подключений";
-}
-
-table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(5)::before {
-    content: "Присутствия";
-}
-
-
-table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(6):has(button)::before {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    color: #718096;
-    margin-bottom: 4px;
-}
-table:not(.inner) tbody > tr:not(.history-row) > td::before {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    color: #718096;
-    margin-bottom: 4px;
-}
-
-
-}
-
-@media (max-width: 700px) {
-    tr.history-row[hidden] {
-        display: none !important;
+.history-content > table.inner tbody > tr > td:nth-child(6)::before {
+        content: "Ошибок";
     }
 }
-a.active {
-    background: #dceafe;
-    color: #1d4ed8;
-    font-weight: 700;
-}
-.identity-name {
-    align-items: flex-start;
-    gap: 2px;
-    font-weight: 700;
-    color: #15803d;
-}
-.no-identity-name {
-    align-items: flex-start;
-    gap: 2px;
-    font-weight: 700;
-    color: #64748b;
-}
-
-.identity-status {
-    border-radius: 4px;
-    background: #e0f2fe;
-    color: #0369a1;
-    white-space: nowrap;
-    line-height: inherit;
-}
-
-.no-identity-status {
-    border-radius: 4px;
-    background: #e2e8f0;
-    color: #64748b;
-    white-space: nowrap;
-    line-height: inherit;
-}
-
 </style>
+
 
 </body>
 </html>

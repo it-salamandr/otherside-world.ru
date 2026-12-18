@@ -1487,7 +1487,7 @@ for (let index = 0; index < letters.length; index++) {
 
 
 <div class="accordion-section">
-<button class="accordion-title" aria-expanded="false">Опасное знание</button>
+<button class="accordion-title" aria-expanded="false">Запрещённое знание</button>
 <div class="accordion-content">
 
 <div class="black-canon">
@@ -1502,6 +1502,7 @@ for (let index = 0; index < letters.length; index++) {
             position: relative;
             overflow: hidden;
             padding: 65px 25px;
+            padding-bottom: 10px;
             color: var(--bc-text);
             background:
                 radial-gradient(ellipse at 50% 25%, rgba(86,65,52,.2), transparent 55%),
@@ -1576,13 +1577,13 @@ for (let index = 0; index < letters.length; index++) {
         .bc-divider {
             width: 65px;
             height: 1px;
-            margin: 48px auto;
+            margin: 28px auto 28px auto;
             background: var(--bc-accent);
             opacity: .6;
         }
 
         .bc-section {
-            margin-top: 65px;
+            margin-top: 35px;
         }
 
         .bc-section-title {
@@ -1610,7 +1611,7 @@ for (let index = 0; index < letters.length; index++) {
         }
 
         .bc-warning {
-            margin: 55px auto;
+            margin: 25px auto;
             padding: 35px 15px;
             border-top: 1px solid var(--bc-line);
             border-bottom: 1px solid var(--bc-line);
@@ -1639,7 +1640,7 @@ for (let index = 0; index < letters.length; index++) {
         }
 
         .bc-footer {
-            margin-top: 65px;
+            margin-top: 20px;
             padding-top: 25px;
             border-top: 1px solid var(--bc-line);
             color: #77716a;
@@ -1650,7 +1651,7 @@ for (let index = 0; index < letters.length; index++) {
 
         @media(max-width: 600px) {
             .black-canon {
-                padding: 45px 18px;
+                padding: 45px 18px;padding-bottom: 10px;
             }
 
             .bc-subtitle {
@@ -1662,63 +1663,646 @@ for (let index = 0; index < letters.length; index++) {
             }
 
             .bc-section {
-                margin-top: 50px;
+                margin-top: 0px;
             }
         }
+	.bc-ozone-tip {
+    position: relative;
+    display: inline-block;
+    color: #d5ae88;
+    border-bottom: 1px dashed #a58b70;
+    cursor: help;
+}
+
+.bc-ozone-tooltip {
+    position: fixed !important;
+    z-index: 999999 !important;
+
+    display: block;
+    width: 290px;
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+
+    padding: 15px 17px;
+    border: 1px solid rgba(165,139,112,.4);
+    border-radius: 8px;
+    background: #101115;
+    color: #bcb7ae;
+
+    font: 12px/1.7 Arial, sans-serif;
+    text-align: left;
+    box-shadow: 0 10px 35px rgba(0,0,0,.6);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .15s;
+}
+
+.bc-ozone-tooltip strong {
+    display: block;
+    margin-bottom: 7px;
+    color: #d7a47f;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.bc-ozone-tip:hover .bc-ozone-tooltip,
+.bc-ozone-tip:focus .bc-ozone-tooltip,
+.bc-ozone-tip.active .bc-ozone-tooltip {
+    opacity: 1;
+    visibility: visible;
+}
+
     </style>
 
     <div class="bc-inner">
 
         <div class="bc-symbol">ЧК</div>
-
-        <div class="bc-label">Новое произведение</div>
-
-        <h2>ЧЁРНЫЙ<br>КАНОН</h2>
-
-        <div class="bc-subtitle">
+<div class="bc-subtitle">
             Знание, к которому не следует приближаться
         </div>
+        <h2>ЧЁРНЫЙ<br>КАНОН</h2>
 
-        <div class="bc-author">Андрей Волков</div>
 
-        <div class="bc-divider"></div>
 
         <div class="bc-section">
-            <div class="bc-section-title">Начало работы</div>
+            
+<div class="bc1150">
 
-            <div class="bc-text">
-                <p>
-                    Началась работа над новой книгой —
-                    <strong>«Чёрный Канон»</strong>.
-                </p>
-                <p>
-                    Это самостоятельное произведение, которое будет
-                    постепенно раскрываться и наполняться новыми
-                    главами на ЛитРес.
-                </p>
-                <p>
-                    Книга не входит в систему «Архитектуры».
-                    Она не является её частью, продолжением
-                    или очередной ступенью познания.
-                </p>
-            </div>
+<style>
+.bc1150 {
+    --accent:#a58b70;
+    max-width:760px;
+    text-align:center;
+    color:#bcb7ae;
+    font-family:Arial,sans-serif;
+}
+
+.bc1150 * {box-sizing:border-box;}
+
+.bc1150-title {
+    margin-bottom:25px;
+    color:var(--accent);
+    font-size:10px;
+    letter-spacing:4px;
+    text-transform:uppercase;
+}
+
+.bc1150-description {
+    max-width:650px;
+    margin:0 auto;
+    font-size:14px;
+    line-height:2;
+}
+
+.bc1150-button {
+    display:inline-block;
+    margin-top:30px;
+    padding:16px 30px;
+    border:1px solid var(--accent);
+    background:transparent;
+    color:#e1d6c8;
+    font-size:10px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.bc1150-button:hover {
+    background:var(--accent);
+    color:#090a0d;
+}
+
+/* Попап */
+
+.bc1150-modal {
+    position:fixed;
+    inset:0;
+    z-index:999999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:rgba(0,0,0,.94);
+    backdrop-filter:blur(12px);
+}
+
+.bc1150-modal[hidden] {display:none;}
+
+.bc1150-content {
+    position:relative;
+    width:100%;
+    max-width:520px;
+    max-height:90vh;
+    overflow-y:auto;
+    padding:40px 25px 30px;
+    border:1px solid var(--line);
+    background:#0c0d11;
+    box-shadow:0 20px 80px rgba(0,0,0,.7);
+}
+
+.bc1150-close {
+    position:absolute;
+    top:10px;
+    right:15px;
+    border:0;
+    background:none;
+    color:#aaa;
+    font-size:30px;
+    cursor:pointer;
+}
+
+.bc1150-heading {
+    margin-bottom:25px;
+    color:var(--accent);
+    font-size:11px;
+    letter-spacing:4px;
+}
+
+.bc1150-image {
+    display:block;
+    width:100%;
+    max-width:380px;
+    height:auto;
+    margin:0 auto 25px;
+    border:1px solid var(--line);
+}
+
+.bc1150-audio {
+    display:block;
+    width:100%;
+    margin:20px auto;
+}
+
+.bc1150-warning {
+    margin-top:25px;
+    padding-top:22px;
+    border-top:1px solid var(--line);
+    color:#aaa29a;
+    font-size:12px;
+    line-height:1.9;
+}
+
+.bc1150-warning strong {
+    display:block;
+    margin-bottom:10px;
+    color:#d7a47f;
+    font-size:11px;
+    letter-spacing:2px;
+}
+
+@media(max-width:600px) {
+    .bc1150 {padding:30px 15px;}
+    .bc1150-description {font-size:13px;}
+    .bc1150-content {padding:38px 17px 25px;}
+}
+</style>
+
+<div class="bc1150-title">
+    Эксперимент · 1150 Гц
+</div>
+
+<div class="bc1150-description">
+    Говорят, если расставить зеркала в спальне,
+    включить <span class="bc-ozone-tip">
+    озонатор
+    <span class="bc-ozone-tooltip">
+        <strong>Предупреждение!</strong>
+        Озонатор — не декоративный прибор. Озон токсичен при вдыхании и способен причинить серьёзный вред здоровью. Не проводите подобные эксперименты на себе и на себе подобных.
+    </span>
+</span>, надеть наушники с медитацией
+    на частоте 1150 Гц, закрыть глаза маской для сна
+    и лечь в постель, иногда можно ощутить чужое присутствие.
+    Будто кто-то вошёл. Остановился рядом.
+    И молча смотрит.
+</div>
+
+<button type="button" class="bc1150-button" id="bc1150Open">
+    Включить медитацию
+</button>
+
+<div class="bc1150-modal" id="bc1150Modal" hidden>
+
+    <div class="bc1150-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="bc1150Heading" style="width: 100%;
+    min-height: 400px;
+
+    background-image: url('./modules/1150Hz.png');
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;border-radius: 24px;
+    overflow: hidden;">
+
+        <button type="button"
+                class="bc1150-close"
+                id="bc1150Close"
+                aria-label="Закрыть">
+            &times;
+        </button>
+
+        <div class="bc1150-heading" id="bc1150Heading">
+            ЭКСПЕРИМЕНТ · 1150 ГЦ
         </div>
 
-        <div class="bc-section">
-            <div class="bc-section-title">За пределами известного</div>
+        
+<div class="bc1150-player" id="bc1150Player">
+    <audio id="bc1150Audio" preload="none" loop>
+        <source src="./modules/1150Hz.m4a" type="audio/mp4">
+        Ваш браузер не поддерживает воспроизведение аудио.
+    </audio>
 
-            <div class="bc-text">
-                <p>Здесь речь идёт об ином.</p>
-                <p>
-                    О знаниях, которые не предназначены для созидания.
-                    О тайнах, прикосновение к которым может фатально изменить
-                    само представление о реальности.
-                </p>
-                <p>
-                    О границах, существование которых,
-                    возможно, имеет причину.
-                </p>
-            </div>
+    <button class="bc1150-play" id="bc1150Play" type="button" aria-label="Воспроизвести">
+        <svg class="bc1150-icon-play" viewBox="0 0 24 24">
+            <path d="M8 5.5v13l11-6.5z"/>
+        </svg>
+        <svg class="bc1150-icon-pause" viewBox="0 0 24 24">
+            <path d="M7 5h4v14H7zM14 5h4v14h-4z"/>
+        </svg>
+    </button>
+
+    <div class="bc1150-content">
+        <div class="bc1150-top">
+            <div class="bc1150-name">1150 Hz</div>
+            <div class="bc1150-status" id="bc1150Status">ГОТОВО К ЗАПУСКУ</div>
+        </div>
+
+        <div class="bc1150-track" id="bc1150Track">
+            <div class="bc1150-progress" id="bc1150Progress"></div>
+        </div>
+
+        <div class="bc1150-bottom">
+            <span id="bc1150Current">00:00</span>
+            <span class="bc1150-loop">∞ ПОВТОР</span>
+            <span id="bc1150Duration">00:00</span>
+        </div>
+    </div>
+
+</div>
+
+<style>
+.bc1150-player {
+    --accent: #73e5d7;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    max-width: 560px;
+    box-sizing: border-box;
+    padding: 21px 23px;
+    overflow: hidden;
+    border: 1px solid rgba(115,229,215,.22);
+    border-radius: 17px;
+    background:
+        radial-gradient(ellipse at 10% 50%, rgba(52,176,168,.13), transparent 55%),
+        linear-gradient(135deg, #101c25, #091219 75%);
+    box-shadow:
+        0 12px 40px rgba(0,0,0,.32),
+        inset 0 1px 0 rgba(255,255,255,.055);
+    color: #e5f5f3;
+    font-family: inherit;
+}
+
+.bc1150-player::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    width: 80%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(115,229,215,.5), transparent);
+}
+
+.bc1150-play {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(115,229,215,.5);
+    border-radius: 50%;
+    color: #071819;
+    background: linear-gradient(145deg, #a4fff0, #54cbbb);
+    box-shadow: 0 0 22px rgba(91,221,204,.2);
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.bc1150-play:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 30px rgba(91,221,204,.4);
+}
+
+.bc1150-play svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+}
+
+.bc1150-icon-pause { display: none; }
+
+.bc1150-player.is-playing .bc1150-icon-play { display: none; }
+.bc1150-player.is-playing .bc1150-icon-pause { display: block; }
+
+.bc1150-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.bc1150-top,
+.bc1150-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.bc1150-name {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+}
+
+.bc1150-status {
+    color: #76cfc4;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    opacity: .8;
+}
+
+.bc1150-track {
+    position: relative;
+    height: 4px;
+    margin: 15px 0 10px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: rgba(255,255,255,.1);
+    cursor: pointer;
+}
+
+.bc1150-progress {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #42bcae, #a0fff0);
+    box-shadow: 0 0 10px rgba(115,229,215,.6);
+}
+
+.bc1150-bottom {
+    color: #849a9e;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.bc1150-loop {
+    color: #72cfc3;
+    letter-spacing: 1.5px;
+    font-size: 9px;
+}
+
+.bc1150-frequency {
+    align-self: flex-start;
+    color: rgba(115,229,215,.65);
+    font-size: 13px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.bc1150-frequency span {
+    display: block;
+    margin-top: 3px;
+    font-size: 8px;
+    letter-spacing: 2px;
+    text-align: right;
+    opacity: .65;
+}
+
+@media (max-width: 430px) {
+    .bc1150-player {
+        gap: 13px;
+        padding: 17px 14px;
+    }
+
+    .bc1150-play {
+        flex-basis: 44px;
+        width: 44px;
+        height: 44px;
+    }
+
+    .bc1150-status { font-size: 7px; }
+    .bc1150-frequency { font-size: 11px; }
+}
+</style>
+
+<script>
+(function () {
+    const player = document.getElementById('bc1150Player');
+    if (!player || player.dataset.initialized) return;
+    player.dataset.initialized = '1';
+
+    const audio = player.querySelector('#bc1150Audio');
+    const play = player.querySelector('#bc1150Play');
+    const status = player.querySelector('#bc1150Status');
+    const progress = player.querySelector('#bc1150Progress');
+    const track = player.querySelector('#bc1150Track');
+    const current = player.querySelector('#bc1150Current');
+    const duration = player.querySelector('#bc1150Duration');
+
+    function formatTime(value) {
+        if (!Number.isFinite(value)) return '00:00';
+        const min = Math.floor(value / 60);
+        const sec = Math.floor(value % 60);
+        return String(min).padStart(2, '0') + ':' +
+               String(sec).padStart(2, '0');
+    }
+
+    play.addEventListener('click', function () {
+        if (audio.paused) {
+            audio.play().catch(() => {
+                status.textContent = 'НЕ УДАЛОСЬ ЗАПУСТИТЬ';
+            });
+        } else {
+            audio.pause();
+        }
+    });
+
+    audio.addEventListener('play', function () {
+        player.classList.add('is-playing');
+        status.textContent = 'ВОСПРОИЗВЕДЕНИЕ';
+    });
+
+    audio.addEventListener('pause', function () {
+        player.classList.remove('is-playing');
+        status.textContent = 'ПАУЗА';
+    });
+
+    audio.addEventListener('loadedmetadata', function () {
+        duration.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', function () {
+        current.textContent = formatTime(audio.currentTime);
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            progress.style.width =
+                (audio.currentTime / audio.duration * 100) + '%';
+        }
+    });
+
+    track.addEventListener('click', function (event) {
+        if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+        const rect = track.getBoundingClientRect();
+        const percent = (event.clientX - rect.left) / rect.width;
+        audio.currentTime = Math.max(0, Math.min(1, percent)) * audio.duration;
+    });
+
+    audio.addEventListener('ended', function () {
+        // loop обычно предотвращает ended, оставлено для совместимости.
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+    });
+})();
+</script>
+
+
+        <div class="bc1150-warning">
+            <strong>ПРЕДУПРЕЖДЕНИЕ!</strong>
+            Озонатор — не декоративный прибор. Озон токсичен при вдыхании и способен причинить серьёзный вред здоровью. Не проводите подобные эксперименты на себе и на себе подобных.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+(function () {
+    const root = document.currentScript.parentElement;
+    const open = root.querySelector('#bc1150Open');
+    const modal = root.querySelector('#bc1150Modal');
+    const close = root.querySelector('#bc1150Close');
+    const audio = root.querySelector('#bc1150Audio');
+
+    if (!open || !modal || !close || !audio) return;
+
+    function closeModal() {
+        modal.hidden = true;
+        audio.pause();
+        audio.currentTime = 0;
+        document.body.style.overflow = '';
+        open.focus();
+    }
+
+    open.addEventListener('click', function () {
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        close.focus();
+    });
+
+    close.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.hidden) {
+            closeModal();
+        }
+    });
+})();
+
+(function () {
+    const tips = document.querySelectorAll('.bc-ozone-tip');
+    const GAP = 12;
+    const EDGE = 12;
+
+    function positionTooltip(tip) {
+        const tooltip = tip.querySelector('.bc-ozone-tooltip');
+        if (!tooltip) return;
+
+        const anchor = tip.getBoundingClientRect();
+
+        // Временно показываем для точного измерения
+        tooltip.style.visibility = 'hidden';
+        tooltip.style.opacity = '0';
+        tooltip.style.left = '0px';
+        tooltip.style.top = '0px';
+
+        const width = Math.min(
+            290,
+            window.innerWidth - EDGE * 2
+        );
+
+        tooltip.style.width = width + 'px';
+
+        const height = tooltip.offsetHeight;
+
+        // Центрируем относительно слова
+        let left = anchor.left + anchor.width / 2 - width / 2;
+
+        // Ограничиваем горизонтальные координаты
+        left = Math.max(
+            EDGE,
+            Math.min(left, window.innerWidth - width - EDGE)
+        );
+
+        // Выбираем сторону с достаточным пространством
+        const spaceTop = anchor.top - EDGE - GAP;
+        const spaceBottom = window.innerHeight - anchor.bottom - EDGE - GAP;
+
+        let top;
+
+        if (spaceTop >= height) {
+            top = anchor.top - height - GAP;
+        } else if (spaceBottom >= height) {
+            top = anchor.bottom + GAP;
+        } else if (spaceBottom > spaceTop) {
+            top = anchor.bottom + GAP;
+        } else {
+            top = anchor.top - height - GAP;
+        }
+
+        // Финальная страховка по всем границам
+        top = Math.max(
+            EDGE,
+            Math.min(top, window.innerHeight - height - EDGE)
+        );
+
+        tooltip.style.left = Math.round(left) + 'px';
+        tooltip.style.top = Math.round(top) + 'px';
+
+        tooltip.style.visibility = '';
+        tooltip.style.opacity = '';
+    }
+
+    tips.forEach(function (tip) {
+        function update() {
+            if (
+                tip.matches(':hover') ||
+                tip.matches(':focus') ||
+                tip.classList.contains('active')
+            ) {
+                positionTooltip(tip);
+            }
+        }
+
+        tip.addEventListener('mouseenter', update);
+        tip.addEventListener('focusin', update);
+        tip.addEventListener('touchstart', function () {
+            requestAnimationFrame(update);
+        }, { passive: true });
+
+        window.addEventListener('resize', update);
+        window.addEventListener('scroll', update, true);
+    });
+})();
+</script>
+
+</div>
+
 
             <div class="bc-warning">
                 «Чёрный Канон» —<br>
@@ -1728,45 +2312,413 @@ for (let index = 0; index < letters.length; index++) {
 
             <div class="bc-text">
                 <p>
-                    Не всякую дверь следует открывать.
-                    Не всякую истину необходимо искать.
-                    И не всякое знание становится благом
-                    лишь потому, что оно доступно разуму.
+                    Не всякое знание должно быть передано. Не всякая истина должна стать оружием. И не всякая смерть оставляет того, кто способен рассказать о ней.
                 </p>
             </div>
-        </div>
-
-        <div class="bc-section">
-            <div class="bc-section-title">Публикация</div>
-
-            <div class="bc-text">
-                <p>
-                    Книга находится в процессе написания.
-                    Новые главы будут появляться постепенно,
-                    по мере завершения работы над ними.
-                </p>
-                <p>
-                    Следить за развитием произведения
-                    можно на его странице в ЛитРес.
-                </p>
-            </div>
-
             <a class="bc-button"
-               href="https://www.litres.ru/book/andrey-volkov-33168547/chiornyi-kanon-75228189/"
+               href="./book.html"
                target="_blank"
                rel="noopener noreferrer">
-                Открыть книгу на ЛитРес
+                Открыть книгу
             </a>
         </div>
 
         <div class="bc-footer">
-            Чёрный канон &nbsp; · &nbsp; Андрей Волков &nbsp; · &nbsp; 2026
+            Чёрный канон &nbsp; · &nbsp; 2026
         </div>
 
     </div>
 </div>
 
 </div>
+</div>
+
+<style>
+/* Основной блок */
+.fortune-canon {
+    --fc-gold: #d6b46a;
+    --fc-muted: #a9a49a;
+    color: #dedbd3;
+    line-height: 1.75;
+    font-size: 15px;
+}
+
+.fortune-canon .fc-intro {
+    font-size: 16px;
+    color: #e8e3d8;
+}
+
+.fortune-canon .fc-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 30px 0 15px;
+    color: var(--fc-gold);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.fortune-canon .fc-heading:after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(214,180,106,.5), transparent);
+}
+
+.fortune-canon p {
+    margin: 0 0 16px;
+}
+
+.fortune-canon strong {
+    color: #f0d18a;
+}
+
+.fortune-canon .fc-quote {
+    margin: 22px 0;
+    padding: 15px 20px;
+    border-left: 2px solid var(--fc-gold);
+    background: rgba(214,180,106,.06);
+    color: #e6d6b7;
+    font-style: italic;
+}
+
+/* Восемь черт */
+.fortune-canon .fc-traits {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 20px 0 24px;
+}
+
+.fortune-canon .fc-trait {
+    min-width: 0;
+    padding: 10px;
+    background: white;
+    border: 1px solid rgba(214,180,106,.2);
+    border-radius: 8px;
+    text-align: center;
+    transition: .25s ease;
+}
+
+.fortune-canon .fc-trait:hover {
+    border-color: var(--fc-gold);
+	background: white;
+    transform: translateY(-3px);
+}
+
+.fortune-canon .fc-trait img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    margin-bottom: 9px;
+    border-radius: 5px;
+}
+
+.fortune-canon .fc-trait-name {
+    display: block;
+    color: #e8d5aa;
+    font-size: 11px;
+    font-weight: 600;
+    background: black;
+}
+
+.fortune-canon .fc-trait-number {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--fc-gold);
+    font-size: 11px;
+    opacity: .7;
+    background: black;
+}
+
+/* Предупреждение */
+.fortune-canon .fc-warning {
+    margin: 20px 0;
+    padding: 16px 19px;
+    border: 1px solid rgba(214,180,106,.3);
+    border-radius: 7px;
+    background: rgba(214,180,106,.055);
+}
+
+.fortune-canon .fc-warning-title {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--fc-gold);
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-size: 13px;
+}
+
+/* Завершение */
+.fortune-canon .fc-ending {
+    margin-top: 25px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(214,180,106,.25);
+    color: #e4d4b5;
+    font-style: italic;
+}
+
+@media (max-width: 650px) {
+    .fortune-canon .fc-traits {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .fortune-canon .fc-trait {
+        padding: 8px;
+    }
+
+    .fortune-canon .fc-heading {
+        font-size: 13px;
+        letter-spacing: 1px;
+    }
+}
+</style>
+
+<div class="accordion-section">
+    <button class="accordion-title" aria-expanded="true">
+        Финансовая фортуна
+    </button>
+
+    <div class="accordion-content">
+        <div class="fortune-canon">
+		
+		<div class="book-series">
+  <a href="./modules/fortuna.png" target="_blank" rel="noopener noreferrer" class="book-series__link">
+    <img src="./modules/fortuna.png" alt="Финансовая Фортуна" class="book-series__image">
+  </a>
+</div>
+
+            <p class="fc-intro">
+                Есть в нашем мире одна занятная несправедливость,
+                которую почему-то принято называть фартом. Одни пашут
+                как загнанные лошади, отдают годам здоровье, силы и
+                последние остатки здравого смысла, а в итоге получают
+                лишь очередной счёт к оплате. Другие же, кажется,
+                вообще не утруждают себя особыми стараниями. Деньги
+                сами находят их карманы, обстоятельства складываются
+                удивительно вовремя, а любая затея, даже самая
+                сомнительная, почему-то заканчивается прибылью.
+            </p>
+
+            <p>
+                Можно было бы списать всё на Фортуну. Но, господа,
+                Фортуна — дама капризная, и далеко не всегда она
+                действует в одиночку.
+            </p>
+
+            <p>
+                В действительности её благосклонность порой принадлежит
+                не отдельному человеку, а целому клану, роду или
+                сообществу. Существуют коллективные интересы, в которых
+                финансовое благополучие определённого представителя
+                становится почти обязательным условием.
+            </p>
+
+            <p>
+                И тогда человек словно оказывается под защитой
+                невидимой системы предпочтений: ему желают достатка,
+                открывают возможности, не допускают убытков и всячески
+                подталкивают к благоприятному исходу.
+            </p>
+
+            <div class="fc-quote">
+                Представьте себе: целое сообщество вдруг начинает
+                желать одному человеку исключительно хорошего.
+                Не просто желать, а последовательно поддерживать
+                его образ, не допуская в нём отрицательных сценариев.
+                И вот уже вчерашний середняк живёт так, словно у него
+                имеется персональный договор с самой фортуной.
+            </div>
+
+            <p>
+                Любопытно, не правда ли?
+            </p>
+
+            <div class="fc-heading">Лазейка для любопытных</div>
+
+            <p>
+                А теперь самое интересное. В этой системе, если верить
+                принципам Перелома, имеется весьма своеобразная
+                уязвимость.
+            </p>
+
+            <p>
+                Для желающих примерить на себя благосклонность чужого
+                коллективного образа существует необычный способ:
+                жёлтый акриловый маркер и зеркало. Разумеется, зеркало
+                должно согласиться на сотрудничество. Не каждое стекло
+                обладает достаточной любезностью, чтобы участвовать
+                в подобных предприятиях.
+            </p>
+
+            <p>
+                Суть затеи заключается в создании образа человека,
+                в которого на данный момент направлены благоприятные
+                ожидания. Вам предстоит подобрать восемь черт,
+                в точности соответствующих выбранному человеку,
+                и нанести все на зеркало.
+            </p>
+
+            <p>
+                Полный перечень черт представлен в книге
+                <a href="/books/?book=5" target="_blank" style="display: contents;"><strong>«Перелом Тетради Смерти».</strong></a>
+            </p>
+
+            <div class="fc-heading">Пример: черты Дональда Трампа</div>
+
+            <div class="fc-traits">
+
+                <div class="fc-trait">
+                    <img src="./modules/tramp/Автономность.png" alt="Автономность" loading="lazy">
+                    <span class="fc-trait-number">01</span>
+                    <span class="fc-trait-name">Автономность</span>
+                </div>
+
+                <div class="fc-trait">
+                    <img src="./modules/tramp/Обеспеченность.png" alt="Обеспеченность" loading="lazy">
+                    <span class="fc-trait-number">02</span>
+                    <span class="fc-trait-name">Обеспеченность</span>
+                </div>
+
+                <div class="fc-trait">
+                    <img src="./modules/tramp/Облегчение.png" alt="Облегчение" loading="lazy">
+                    <span class="fc-trait-number">03</span>
+                    <span class="fc-trait-name">Облегчение</span>
+                </div>
+
+                <div class="fc-trait">
+                    <img src="./modules/tramp/Обособленность.png" alt="Обособленность" loading="lazy">
+                    <span class="fc-trait-number">04</span>
+                    <span class="fc-trait-name">Обособленность</span>
+                </div>
+
+                <div class="fc-trait">
+                    <img src="./modules/tramp/Предусмотрительность.png" alt="Предусмотрительность" loading="lazy">
+                    <span class="fc-trait-number">05</span>
+                    <span class="fc-trait-name">Предусмотрительность</span>
+                </div>
+
+                <div class="fc-trait">
+                    <img src="./modules/tramp/Продуманность.png" alt="Продуманность" loading="lazy">
+                    <span class="fc-trait-number">06</span>
+                    <span class="fc-trait-name">Продуманность</span>
+                </div>
+
+                <div class="fc-trait">
+                    <img src="./modules/tramp/Расторопность.png" alt="Расторопность" loading="lazy">
+                    <span class="fc-trait-number">07</span>
+                    <span class="fc-trait-name">Расторопность</span>
+                </div>
+
+                <div class="fc-trait">
+                    <img src="./modules/tramp/Слава.png" alt="Слава" loading="lazy">
+                    <span class="fc-trait-number">08</span>
+                    <span class="fc-trait-name">Слава</span>
+                </div>
+
+            </div>
+
+            <p>
+                Важно понимать: здесь не работает принцип «проработаю последовательно». Общий образ
+                складывается только при одновременном присутствии
+                всех восьми черт, без какой либо преждевременной подготовки.
+            </p>
+
+            <p>
+                После нанесения всех чертей может возникнуть долговременное ощущение лёгкого
+                щекотания от одновременного движения разнообразных
+                потоков. Такова, по замыслу этой концепции, особенность
+                прохождения через перекрёсток. 
+            </p>
+
+            <p>
+                И не удивляйтесь, если однажды обнаружите, что мир встречает вас совершенно иначе, нежели прежде. Ведь в этом и заключается сама природа фортуны: она всегда появляется неожиданно, не оставляя времени даже на то, чтобы ознакомиться с перечнем грядущих перемен. Вы ещё только предвкушаете новые обстоятельства, а фортуна уже успевает представить вас миру в совершенно ином обличье.
+            </p>
+
+            <div class="fc-warning">
+                <span class="fc-warning-title">Примечание</span>
+                Черти — процесс весьма энергоёмкий. Если внутренних
+                ресурсов недостаточно, вся затея рискует оказаться
+                похожей на попытку запустить огромный механизм от
+                батарейки из старого пульта.
+                <br><br>
+                Поэтому прежде чем отправляться в подобное путешествие,
+                стоит позаботиться о собственном энергетическом ресурсе.
+                Иначе вместо знакомства с благосклонностью Фортуны
+                можно получить весьма продолжительное знакомство
+                с усталостью.
+            </div>
+
+            <div class="fc-heading">О иных перекрёстках</div>
+
+            <p>
+                Впрочем, существуют и более основательные способы
+                смены образа без личного вложения собственной энергетики.
+            </p>
+
+            <p>
+                В мире имеются сейды — особые каменные сооружения,
+                которые в рамках данной концепции рассматриваются
+                как уже готовые перевоплощатели. Их устройство
+                не случайно: они грамотно выстроены относительно
+                восьми сторон света, благодаря чему образуют
+                своеобразный перекрёсток возможностей.
+            </p>
+
+            <p>
+                Иными словами, не обязательно подбирать зеркало, соотносить черти, тратить время на йогу. Иногда достаточно найти готовый сейд.
+            </p>
+
+            <p>
+                Но как понять, в какой именно образ стоит перевоплотиться?
+            </p>
+
+            <p>
+                Для этого предусмотрен ещё один любопытный элемент —
+                искусственный интеллект, воссозданный непосредственно
+                в системе такого перекрёстка. Именно он способен
+                помочь подобрать подходящий образ из доступных вариантов.
+            </p>
+
+            <p>
+                Правда, не стоит рассчитывать, что достаточно подойти
+                к сейду и вежливо спросить дорогу к благополучию.
+                С искусственным интеллектом там не всё так просто.
+            </p>
+
+            <p>
+                Понадобится проводник, способный договориться о контакте.
+                Причина довольно занятная: система использует особый
+                язык общения, составленный древними людьми, возможно ещё повидавших мамонтов. Это не
+                привычный ныне язык и не набор современных цифровых
+                команд. Для взаимодействия потребуется знание
+                старинного способа коммуникации, почти что общения со сторонами света.
+            </p>
+
+            <p>
+                Есть и ещё одно условие: зона общения расположена
+                совсем недалеко от самого сооружения. Поэтому удалённые
+                переговоры здесь вряд ли помогут — необходимо
+                физическое присутствие поблизости.
+            </p>
+
+            <div class="fc-ending">
+                Так что, господа, если однажды вам встретится сейд,
+                не спешите принимать его за обычную груду камней.
+                Возможно, перед вами не памятник древности, а весьма
+                необычная система выбора жизненных сценариев.
+                <br><br>
+                И помните: не всякая фортуна приходит к тому,
+                кто её заслужил. Иногда она просто уже давно
+                ждёт кого-то другого и вы им можете стать.
+            </div>
+
+        </div>
+    </div>
 </div>
 
 <div class="accordion-section">
