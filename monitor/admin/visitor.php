@@ -85,6 +85,44 @@ $stmt->execute();
 
 $visits = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+/* Подсчёт ошибок конкретного визита. */
+function monitor_get_visit_errors(int $visitorId, int $visitId): array
+{
+    $dir = dirname(__DIR__) . '/errors/' . $visitorId . '/' . $visitId;
+
+    if (!is_dir($dir)) {
+        return [];
+    }
+
+    $errors = [];
+
+    foreach (glob($dir . '/*.json') ?: [] as $file) {
+        $data = json_decode(file_get_contents($file), true);
+
+        if (!is_array($data)) {
+            continue;
+        }
+
+        $errors[] = [
+            'date' => $data['incident_date'] ?? '',
+            'type' => $data['type'] ?? '',
+            'text' => $data['error_text'] ?? 'Текст ошибки отсутствует',
+            'file' => $data['file'] ?? '',
+            'line' => $data['line'] ?? '',
+        ];
+    }
+
+    return $errors;
+}
+
+foreach ($visits as &$visit) {
+    $visit['errors'] = monitor_get_visit_errors(
+        $id,
+        (int)($visit['id'] ?? 0)
+    );
+}
+unset($visit);
+
 foreach ($visits as &$visit) {
 
     $startedAt = strtotime($visit['started_at']);

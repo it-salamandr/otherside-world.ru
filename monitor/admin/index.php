@@ -299,6 +299,51 @@ $stmt = $db->prepare($sql);
 $stmt->execute($params);
 $visitors = $stmt->fetchAll();
 
+/* Подсчёт JSON-файлов ошибок посетителя во всех его визитах. */
+function monitor_count_visitor_errors(int $visitorId): int
+{
+    if ($visitorId <= 0) {
+        return 0;
+    }
+
+    $dir = dirname(__DIR__) . '/errors/' . $visitorId;
+
+    if (!is_dir($dir)) {
+        return 0;
+    }
+
+    $count = 0;
+
+    try {
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator(
+                $dir,
+                FilesystemIterator::SKIP_DOTS
+            )
+        );
+
+        foreach ($iterator as $file) {
+            if (
+                $file->isFile()
+                && strtolower($file->getExtension()) === 'json'
+            ) {
+                $count++;
+            }
+        }
+    } catch (Throwable $e) {
+        return 0;
+    }
+
+    return $count;
+}
+
+foreach ($visitors as &$visitor) {
+    $visitor['error_count'] = monitor_count_visitor_errors(
+        (int)$visitor['id']
+    );
+}
+unset($visitor);
+
 $matchedPages = [];
 
 if ($q !== '' && !ctype_digit($q) && $visitors) {
@@ -565,8 +610,10 @@ $prevId = (!isset($_GET['bots']) and !isset($_GET['bot_month']))?  $previousVisi
 </td>
 
 <td class="url">
-<a href="<?=h($v['last_url'])?>" target="_blank" rel="noopener"><?=h($v['last_title'] ?: $v['last_url'])?></a>
-<small><?=h($v['last_url'])?></small>
+    <a href="<?=h($v['last_url'])?>" target="_blank" rel="noopener"><?=h($v['last_title'] ?: $v['last_url'])?></a>
+    <?php if(!empty($v['last_title']) && $v['last_title'] !== $v['last_url']) { ?>
+        <small><?=h($v['last_url'])?></small>
+    <?php } ?>
 </td>
 
 <?php
@@ -581,7 +628,7 @@ $diff = abs(time() - $lastActivityTime);
 </td>
 <td><?= (int)$v['visits_count']>0?(int)$v['visits_count']:1 ?></td>
 <td><?=h(duration((int)$v['total_seconds']))?></td>
-<td>0</td>
+<td><?= (int)$v['error_count'] > 0 ? (int)$v['error_count'] : 'Нет' ?></td>
 <td>
     <?php if($v['visits_count']>0){ ?> <div class="history-actions">
     <button class="expand history-main-btn"
@@ -857,7 +904,7 @@ function loadHistory(id, page) {
             '<th>Источник</th>' +
             '<th>Активность</th>' +
             '<th>Присутствие</th>' +
-            '<th>Ошибок</th>' +
+            '<th>Ошибки</th>' +
             '</tr></thead><tbody>';
 
         html += data.visits.map(function(v) {
@@ -875,11 +922,29 @@ function loadHistory(id, page) {
 
             return '<tr class="' + (matched ? 'search-match' : '') + '">' +
                 '<td>' + esc(shiftDisplayTime(v.started_at)) + '</td>' +
-                '<td><a target="_blank" rel="noopener" href="' + esc(v.url) + '">' + esc(v.page_title || v.url) + '</a><small>' + esc(v.url) + '</small></td>' +
+                '<td><a target="_blank" rel="noopener" href="' + esc(v.url) + '">' +
+    esc(v.page_title && v.page_title !== v.url ? v.page_title : v.url) +
+    '</a>' +
+    (v.page_title && v.page_title !== v.url
+        ? '<small>' + esc(v.url) + '</small>'
+        : '') +
+'</td>' +
                 '<td class="url">' + source + '</td>' +
                 '<td>' + fmt(v.active_seconds) + '</td>' +
                 '<td' + (v.last_ping_diff <= 10 ? ' style="color:#00c853;font-weight:600;" title="Недавний сеанс - ' + esc(shiftDisplayTime(v.last_ping)) + '"': ' title="' + esc(shiftDisplayTime(v.last_ping)) + '"') +'>' + esc(shiftDisplayTime2(v.last_ping_time, v.started_at_time)) + '</td>' +
-                '<td>Нет</td>' +
+                '<td>' + (
+    Array.isArray(v.errors) && v.errors.length
+        ? v.errors.map(function (e) {
+            return '<div class="visitor-error">' +
+                '<strong>' + escapeErrorHtml(e.type) + '</strong><br>' +
+                escapeErrorHtml(e.text) +
+                (e.file ? '<br><small>' + escapeErrorHtml(e.file) +
+                    (e.line ? ':' + escapeErrorHtml(e.line) : '') +
+                    '</small>' : '') +
+                '</div>';
+        }).join('<hr>')
+        : 'Отсутствуют'
+    ) + '</td>' +
                 '</tr>';
         }).join('');
 
@@ -923,6 +988,18 @@ scrollToVisitor(row);
 
 
 
+}
+
+function escapeErrorHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function (char) {
+        return {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        }[char];
+    });
 }
 
 function shiftDisplayTime2(lastPing, startedAt) {
@@ -2586,7 +2663,7 @@ table td.url small {
         content: "Присутствие";
     }
     .history-content > table.inner tbody > tr > td:nth-child(6)::before {
-        content: "Ошибок";
+        content: "Ошибки";
     }
 
     .history-content > table.inner tbody > tr > td::before {
@@ -2830,7 +2907,7 @@ body {
     content: "Присутствие";
 }
 .history-content > table.inner tbody > tr > td:nth-child(6)::before {
-        content: "Ошибок";
+        content: "Ошибки";
     }
 }
 </style>

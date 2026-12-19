@@ -1,0 +1,20 @@
+{
+    "incident_date": "2026-12-19 08:55:30",
+    "incident_timestamp": 1797659730,
+    "visitor_id": 1,
+    "visit_id": 1301,
+    "source": "javascript",
+    "type": "ResourceError",
+    "error_text": "Не удалось загрузить ресурс: https://otherside-world.ru/monitor/js/monitor.png",
+    "request_url": "https://otherside-world.ru/monitor/js/monitor.png",
+    "http_method": "",
+    "http_status": 0,
+    "file": "",
+    "line": 0,
+    "column": 0,
+    "stack": "",
+    "details": {
+        "tag": "IMG",
+        "request_url": "https://otherside-world.ru/monitor/js/monitor.png"
+    }
+}

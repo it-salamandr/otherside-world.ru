@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
-
-require __DIR__ . '/config.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/monitor/init.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
