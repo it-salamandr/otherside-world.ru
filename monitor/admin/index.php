@@ -500,7 +500,7 @@ function duration(int $seconds): string {
 <main class="wrap">
 
 <form class="search" method="get">
-<input name="q" value="<?=h($q)?>" placeholder="ID профиля, email профиля, источник захода или адрес страницы">
+<input name="q" value="<?=h($q)?>" placeholder="ID профиля, email профиля, адрес страницы или источник запроса">
 <?php if ($showBots): ?><input type="hidden" name="bots" value="1"><?php endif; ?>
 <?php if ($botMonthOnly): ?><input type="hidden" name="bot_month" value="1"><?php endif; ?>
 <button>Найти</button>
@@ -540,7 +540,7 @@ function duration(int $seconds): string {
 <th><?= !$showBots ? 'Браузер' : 'Бот' ?></th>
 <th><?= !$showBots ? 'Последняя страница' : 'Запрос' ?></th>
 <th><?= !$showBots ? 'Последнее присутствие' : 'Время запроса' ?></th>
-<th>Заходов</th>
+<th>Запросов</th>
 <th>Активности</th>
 <th>Ошибок</th>
 <th style="text-align: right;    padding-right: 25px;">Подробности</th>
@@ -899,7 +899,7 @@ function loadHistory(id, page) {
         var query = historySearchQueries[id] || '';
 
         var html = '<table class="inner"><thead><tr>' +
-            '<th>Заход</th>' +
+            '<th>Запрос</th>' +
             '<th>Страница</th>' +
             '<th>Источник</th>' +
             '<th>Активность</th>' +
@@ -958,7 +958,7 @@ function loadHistory(id, page) {
         }
 
         html += '<span>Страница ' + data.page + ' из ' + data.total_pages +
-            ' · Заходов: ' + data.total + '</span>';
+            ' · Запросов: ' + data.total + '</span>';
 
         if (data.total_pages > 1) {
             html += '<button type="button" data-page="' + (data.page + 1) + '"' +
@@ -2644,7 +2644,7 @@ table td.url small {
     /* Field labels */
 
     .history-content > table.inner tbody > tr > td:nth-child(1)::before {
-        content: "Заход";
+        content: "Запрос";
     }
 
     .history-content > table.inner tbody > tr > td:nth-child(2)::before {
@@ -2709,7 +2709,7 @@ table td.url small {
     }
 
     table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(4)::before {
-        content: "Заходов";
+        content: "Запросов";
     }
 
     table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(5)::before {
@@ -2888,7 +2888,7 @@ body {
 
 @media (max-width: 700px) {
 .history-content > table.inner tbody > tr > td:nth-child(1)::before {
-    content: "Заход";
+    content: "Запрос";
 }
 
 .history-content > table.inner tbody > tr > td:nth-child(2)::before {
