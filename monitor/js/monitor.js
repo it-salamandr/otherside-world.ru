@@ -27,17 +27,44 @@
     var ended = false;
     var previousUrl = document.referrer || '';
 
-    function getToken() {
-    var value = getCookie('om_visitor');
+    function getCookie(name) {
+        var match = document.cookie.match(
+            new RegExp('(?:^|;\\s*)' + name + '=([^;]*)')
+        );
 
-    if (!/^[a-f0-9]{64}$/i.test(value)) {
-        try {
-            value = localStorage.getItem(TOKEN_KEY) || '';
-        } catch (e) {}
+        return match ? decodeURIComponent(match[1]) : '';
     }
 
-    return /^[a-f0-9]{64}$/i.test(value) ? value : '';
-}
+    function getToken() {
+        var value = getCookie('om_visitor');
+
+        if (!/^[a-f0-9]{64}$/i.test(value)) {
+            try {
+                value = localStorage.getItem(TOKEN_KEY) || '';
+            } catch (e) {
+                value = '';
+            }
+        }
+
+        if (!/^[a-f0-9]{64}$/i.test(value)) {
+            var bytes = new Uint8Array(32);
+
+            if (window.crypto && window.crypto.getRandomValues) {
+                window.crypto.getRandomValues(bytes);
+                value = Array.from(bytes).map(function (b) {
+                    return b.toString(16).padStart(2, '0');
+                }).join('');
+            } else {
+                value = '';
+
+                for (var i = 0; i < 64; i++) {
+                    value += Math.floor(Math.random() * 16).toString(16);
+                }
+            }
+        }
+
+        return value.toLowerCase();
+    }
 
     function setCookie(name, value, maxAge) {
         try {
@@ -160,7 +187,7 @@
 
     function pageData() {
         return {
-            url: String(location.href).slice(0, 4000),
+            url: String(location.href.split('#')[0]).slice(0, 4000),
             title: String(document.title || '').slice(0, 500)
         };
     }
@@ -282,10 +309,7 @@
                 errorQueue.splice(0, batch.length);
             }
         }).catch(function () {
-            /*
-             * Сам detection_error.php никогда не записываем
-             * как ошибку, чтобы не создавать бесконечный цикл.
-             */
+            // Ошибку самого сборщика не записываем.
         }).then(function () {
             flushingErrors = false;
 
@@ -463,44 +487,23 @@
         }).then(function (result) {
             if (!result || !result.visit_id) return;
 
+            visitorId = Number(result.visitor_id || visitorId);
             visitId = Number(result.visit_id);
 
+            ended = false;
             saveIdentifiers();
         }).catch(function () {
-            // Ошибку самого API мониторинга не записываем.
+            // Ошибки собственного API не отправляем в сборщик.
         }).then(function () {
             startingVisit = false;
         });
     }
 
     /*
-     * ИДЕНТИФИКАЦИЯ
-     *
-     * Вызывается даже при существующем token:
-     * API возвращает актуальный visitor_id.
+     * ИДЕНТИФИКАЦИЯ И ПРОВЕРКА PHP-ВИЗИТА
      */
 
-    function initialize() {
-        if (initializing || !navigator.onLine) return;
-
-        initializing = true;
-		
-		var phpVisitorId = Number(getCookie('om_visitor_id') || 0);
-var phpVisitId = Number(getCookie('om_visit_id') || 0);
-
-if (token && phpVisitorId > 0 && phpVisitId > 0) {
-    visitorId = phpVisitorId;
-    visitId = phpVisitId;
-
-    try {
-        localStorage.setItem(TOKEN_KEY, token);
-    } catch (e) {}
-
-    saveIdentifiers();
-    initializing = false;
-    return;
-}
-
+    function identifyAndStart() {
         var info = parseBrowser(navigator.userAgent || '');
         var p = pageData();
 
@@ -520,14 +523,64 @@ if (token && phpVisitorId > 0 && phpVisitId > 0) {
             saveToken(result.token);
 
             visitorId = Number(result.visitor_id);
-            saveIdentifiers();
+            visitId = 0;
 
+            saveIdentifiers();
             sendStart();
         }).catch(function () {
             // Ошибки собственного API не отправляем в сборщик.
         }).then(function () {
             initializing = false;
         });
+    }
+
+    function initialize() {
+        if (initializing || !navigator.onLine) return;
+
+        initializing = true;
+
+        var phpVisitorId = Number(getCookie('om_visitor_id') || 0);
+        var phpVisitId = Number(getCookie('om_visit_id') || 0);
+
+        /*
+         * Если PHP init создал визит, проверяем его на сервере.
+         * Не доверяем старым cookies без проверки URL.
+         */
+        if (token && phpVisitorId > 0 && phpVisitId > 0) {
+            var p = pageData();
+
+            request({
+                action: 'resume',
+                visit_id: phpVisitId,
+                url: p.url,
+                title: p.title
+            }).then(function (response) {
+                if (!response || !response.ok) return null;
+                return response.json();
+            }).then(function (result) {
+                if (
+                    result &&
+                    result.ok &&
+                    Number(result.visitor_id) === phpVisitorId &&
+                    Number(result.visit_id) === phpVisitId
+                ) {
+                    visitorId = phpVisitorId;
+                    visitId = phpVisitId;
+                    ended = false;
+
+                    saveIdentifiers();
+                    return;
+                }
+
+                identifyAndStart();
+            }).catch(function () {
+                identifyAndStart();
+            });
+
+            return;
+        }
+
+        identifyAndStart();
     }
 
     /*
@@ -548,7 +601,7 @@ if (token && phpVisitorId > 0 && phpVisitId > 0) {
             pendingActive += elapsed;
         }
 
-        if (!visitId) return;
+        if (!visitId || ended) return;
 
         flushErrors();
 
@@ -565,14 +618,6 @@ if (token && phpVisitorId > 0 && phpVisitId > 0) {
             title: p.title
         });
     }
-	
-	function getCookie(name) {
-    var match = document.cookie.match(
-        new RegExp('(?:^|;\\s*)' + name + '=([^;]*)')
-    );
-
-    return match ? decodeURIComponent(match[1]) : '';
-}
 
     /*
      * ЗАВЕРШЕНИЕ ВИЗИТА
@@ -607,6 +652,8 @@ if (token && phpVisitorId > 0 && phpVisitId > 0) {
             url: p.url,
             title: p.title
         }, true);
+
+        pendingActive = 0;
     }
 
     /*

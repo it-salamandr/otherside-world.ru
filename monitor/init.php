@@ -2,13 +2,8 @@
 declare(strict_types=1);
 
 /*
- * Единая PHP-инициализация мониторинга.
- * Создаёт посетителя и новый визит до выполнения основного кода страницы.
- * 
- * В php коды в начало вставить: 
+ * Подключать в начале PHP-страниц:
  * require_once $_SERVER['DOCUMENT_ROOT'] . '/monitor/init.php';
- * 
- * 
  */
 
 if (defined('MONITOR_PHP_INIT')) {
@@ -17,20 +12,16 @@ if (defined('MONITOR_PHP_INIT')) {
 
 define('MONITOR_PHP_INIT', true);
 
-/*
- * Сначала устанавливаем обработчики ошибок.
- */
 require_once __DIR__ . '/detection_error.php';
 require_once __DIR__ . '/config.php';
 
 try {
     $db = monitor_db();
 
-    /*
-     * Получаем или создаём токен посетителя.
-     */
     $token = (string)($_COOKIE[MONITOR_COOKIE_NAME] ?? '');
-    $token = preg_match('/^[a-f0-9]{64}$/i', $token) ? strtolower($token) : '';
+    $token = preg_match('/^[a-f0-9]{64}$/i', $token)
+        ? strtolower($token)
+        : '';
 
     if ($token === '') {
         $token = bin2hex(random_bytes(32));
@@ -38,36 +29,53 @@ try {
 
     $tokenHash = hash('sha256', $token);
 
-    /*
-     * Информация о браузере и устройстве.
-     */
-    $ua = mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 1000, 'UTF-8');
+    $ua = mb_substr(
+        (string)($_SERVER['HTTP_USER_AGENT'] ?? ''),
+        0,
+        1000,
+        'UTF-8'
+    );
 
     $browser = 'Unknown';
-    if (stripos($ua, 'YaBrowser') !== false) $browser = 'Yandex Browser';
-    elseif (stripos($ua, 'Edg/') !== false) $browser = 'Microsoft Edge';
-    elseif (stripos($ua, 'OPR/') !== false) $browser = 'Opera';
-    elseif (stripos($ua, 'Firefox/') !== false) $browser = 'Firefox';
-    elseif (stripos($ua, 'Chrome/') !== false) $browser = 'Chrome';
-    elseif (stripos($ua, 'Safari/') !== false) $browser = 'Safari';
+
+    if (stripos($ua, 'YaBrowser') !== false) {
+        $browser = 'Yandex Browser';
+    } elseif (stripos($ua, 'Edg/') !== false) {
+        $browser = 'Microsoft Edge';
+    } elseif (stripos($ua, 'OPR/') !== false) {
+        $browser = 'Opera';
+    } elseif (stripos($ua, 'SamsungBrowser') !== false) {
+        $browser = 'Samsung Internet';
+    } elseif (stripos($ua, 'Firefox/') !== false) {
+        $browser = 'Firefox';
+    } elseif (stripos($ua, 'Chrome/') !== false) {
+        $browser = 'Chrome';
+    } elseif (stripos($ua, 'Safari/') !== false) {
+        $browser = 'Safari';
+    }
 
     $os = 'Unknown';
-    if (stripos($ua, 'Android') !== false) $os = 'Android';
-    elseif (stripos($ua, 'iPhone') !== false || stripos($ua, 'iPad') !== false) $os = 'iOS';
-    elseif (stripos($ua, 'Windows') !== false) $os = 'Windows';
-    elseif (stripos($ua, 'Mac OS') !== false || stripos($ua, 'Macintosh') !== false) $os = 'macOS';
-    elseif (stripos($ua, 'Linux') !== false) $os = 'Linux';
+
+    if (stripos($ua, 'Android') !== false) {
+        $os = 'Android';
+    } elseif (stripos($ua, 'iPhone') !== false || stripos($ua, 'iPad') !== false) {
+        $os = 'iOS';
+    } elseif (stripos($ua, 'Windows') !== false) {
+        $os = 'Windows';
+    } elseif (stripos($ua, 'Mac OS') !== false || stripos($ua, 'Macintosh') !== false) {
+        $os = 'macOS';
+    } elseif (stripos($ua, 'Linux') !== false) {
+        $os = 'Linux';
+    }
 
     $device = 'Desktop';
+
     if (preg_match('/Mobi|iPhone|iPod|Android/i', $ua)) {
         $device = 'Mobile';
     } elseif (preg_match('/iPad|Tablet/i', $ua)) {
         $device = 'Tablet';
     }
 
-    /*
-     * URL текущей страницы.
-     */
     $https = (
         !empty($_SERVER['HTTPS']) &&
         strtolower((string)$_SERVER['HTTPS']) !== 'off'
@@ -77,8 +85,12 @@ try {
     $host = (string)($_SERVER['HTTP_HOST'] ?? '');
     $uri = (string)($_SERVER['REQUEST_URI'] ?? '/');
 
-    $url = $scheme . '://' . $host . $uri;
-    $url = mb_substr($url, 0, 4000, 'UTF-8');
+    $url = mb_substr(
+        $scheme . '://' . $host . $uri,
+        0,
+        4000,
+        'UTF-8'
+    );
 
     $referer = mb_substr(
         (string)($_SERVER['HTTP_REFERER'] ?? ''),
@@ -94,15 +106,16 @@ try {
         (string)($_SERVER['REMOTE_ADDR'] ?? '') . MONITOR_API_KEY
     );
 
-    /*
-     * Находим существующего посетителя.
-     */
+    $db->beginTransaction();
+
     $stmt = $db->prepare('
         SELECT id
         FROM monitor_visitors
         WHERE token_hash = ?
         LIMIT 1
+        FOR UPDATE
     ');
+
     $stmt->execute([$tokenHash]);
 
     $visitorId = (int)($stmt->fetchColumn() ?: 0);
@@ -167,7 +180,7 @@ try {
     }
 
     /*
-     * Создаём новый визит именно для текущей PHP-страницы.
+     * Создаём ровно один визит на текущую PHP-страницу.
      */
     $stmt = $db->prepare('
         INSERT INTO monitor_visits
@@ -193,9 +206,8 @@ try {
 
     $visitId = (int)$db->lastInsertId();
 
-    /*
-     * Устанавливаем cookies.
-     */
+    $db->commit();
+
     $cookieOptions = [
         'expires' => time() + MONITOR_COOKIE_DAYS * 86400,
         'path' => '/',
@@ -210,10 +222,6 @@ try {
         setcookie('om_visit_id', (string)$visitId, $cookieOptions);
     }
 
-    /*
-     * Обновляем суперглобальный массив для текущего PHP-запроса.
-     * detection_error.php сможет использовать эти ID сразу.
-     */
     $_COOKIE[MONITOR_COOKIE_NAME] = $token;
     $_COOKIE['om_visitor_id'] = (string)$visitorId;
     $_COOKIE['om_visit_id'] = (string)$visitId;
@@ -226,6 +234,10 @@ try {
     $GLOBALS['MONITOR_TOKEN'] = $token;
 
 } catch (Throwable $e) {
+    if (isset($db) && $db instanceof PDO && $db->inTransaction()) {
+        $db->rollBack();
+    }
+
     if (function_exists('detection_error')) {
         detection_error(
             'Monitor PHP initialization failed: ' . $e->getMessage(),
