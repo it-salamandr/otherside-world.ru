@@ -299,11 +299,34 @@ function detection_error_install_handlers(): void
         }
     );
 
+   
+
     /*
-     * Фатальные ошибки при завершении PHP.
+     * Фиксация HTTP-ошибок и фатальных ошибок PHP.
      */
     register_shutdown_function(
         static function (): void {
+
+            // 1. HTTP-ошибки 400–599.
+            $status = http_response_code();
+
+            if (
+                is_int($status) &&
+                $status >= 400 &&
+                $status <= 599
+            ) {
+                detection_error_write([
+                    'source' => 'php',
+                    'type' => 'HTTP ' . $status,
+                    'error_text' => 'HTTP ' . $status,
+                    'request_url' => $_SERVER['REQUEST_URI'] ?? '',
+                    'http_method' => $_SERVER['REQUEST_METHOD'] ?? '',
+                    'http_status' => $status,
+                    'file' => $_SERVER['SCRIPT_FILENAME'] ?? '',
+                ]);
+            }
+
+            // 2. Фатальные ошибки PHP.
             $last = error_get_last();
 
             if (!$last) {
@@ -329,6 +352,7 @@ function detection_error_install_handlers(): void
                 'error_text' => $last['message'] ?? '',
                 'file' => $last['file'] ?? '',
                 'line' => $last['line'] ?? 0,
+                'stack' => '',
             ]);
         }
     );

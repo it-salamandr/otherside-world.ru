@@ -278,27 +278,152 @@ if ($q !== '') {
 
 $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
 
-$countStmt = $db->prepare("SELECT COUNT(*) " . $baseFrom . $whereSql);
-$countStmt->execute($params);
-$totalVisitors = (int)$countStmt->fetchColumn();
+if ($showBots) {
 
-$totalPages = max(1, (int)ceil($totalVisitors / $perPage));
-$page = min($page, $totalPages);
-$offset = ($page - 1) * $perPage;
+    // Основной источник — monitor_visits.
+    // Резервный — monitor_visitors.last_url, если у бота нет записей в monitor_visits.
+    $botRequestWhere = "
+        WHERE (
+            COALESCE(bs.visits_count, 0) = 0
+            OR COALESCE(bs.total_seconds, 0) = 0
+        )
+        AND req.url <> ''
+    ";
 
-$sql = "
-    SELECT
-        v.*,
-        COALESCE(s.visits_count, 0) AS visits_count,
-        COALESCE(s.total_seconds, 0) AS total_seconds
-    " . $baseFrom . $whereSql . "
-    ORDER BY v.last_activity DESC
-    LIMIT " . (int)$perPage . " OFFSET " . (int)$offset;
+    $botRequestParams = [];
 
-$stmt = $db->prepare($sql);
-$stmt->execute($params);
-$visitors = $stmt->fetchAll();
+    // Только текущий месяц
+    if ($botMonthOnly) {
+        $botRequestWhere .= " AND req.request_at >= ? AND req.request_at < ?";
+        $botRequestParams[] = $monthStart;
+        $botRequestParams[] = $nextMonthStart;
+    }
 
+    // Поиск
+    if ($q !== '') {
+        $botRequestWhere .= " AND (
+            req.url LIKE ?
+            OR req.page_title LIKE ?
+            OR req.http_referer LIKE ?
+            OR v.browser LIKE ?
+            OR v.os LIKE ?
+            OR v.device LIKE ?
+        )";
+
+        $like = '%' . $q . '%';
+        array_push(
+            $botRequestParams,
+            $like, $like, $like, $like, $like, $like
+        );
+    }
+
+    $botFrom = "
+        FROM (
+            /* Все обращения из истории */
+            SELECT
+                mv.visitor_id,
+                mv.url,
+                mv.page_title,
+                mv.http_referer,
+                mv.started_at AS request_at
+            FROM monitor_visits mv
+            WHERE mv.url <> ''
+
+            UNION ALL
+
+            /* Последний URL посетителей без истории обращений */
+            SELECT
+                v0.id AS visitor_id,
+                v0.last_url AS url,
+                v0.last_title AS page_title,
+                NULL AS http_referer,
+                v0.last_activity AS request_at
+            FROM monitor_visitors v0
+            WHERE v0.last_url <> ''
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM monitor_visits mv0
+                  WHERE mv0.visitor_id = v0.id
+              )
+        ) req
+
+        INNER JOIN monitor_visitors v
+            ON v.id = req.visitor_id
+
+        LEFT JOIN (
+            SELECT
+                visitor_id,
+                COUNT(*) AS visits_count,
+                COALESCE(SUM(active_seconds), 0) AS total_seconds
+            FROM monitor_visits
+            GROUP BY visitor_id
+        ) bs ON bs.visitor_id = v.id
+
+        $botRequestWhere
+    ";
+
+    // Количество уникальных страниц
+    $countStmt = $db->prepare("
+        SELECT COUNT(*)
+        FROM (
+            SELECT req.url
+            $botFrom
+            GROUP BY req.url
+        ) bot_pages
+    ");
+
+    $countStmt->execute($botRequestParams);
+    $totalVisitors = (int)$countStmt->fetchColumn();
+
+    $totalPages = max(1, (int)ceil($totalVisitors / $perPage));
+    $page = min($page, $totalPages);
+    $offset = ($page - 1) * $perPage;
+
+    // Список страниц
+    $sql = "
+        SELECT
+            req.url AS page_url,
+            MAX(req.request_at) AS last_request,
+            COUNT(*) AS requests_count,
+            MAX(NULLIF(req.page_title, '')) AS page_title,
+            MAX(CONCAT_WS(' · ',
+                NULLIF(v.device, ''),
+                NULLIF(v.os, ''),
+                NULLIF(v.browser, '')
+            )) AS browser_info
+
+        $botFrom
+
+        GROUP BY req.url
+        ORDER BY MAX(req.request_at) DESC
+        LIMIT " . (int)$perPage . " OFFSET " . (int)$offset;
+
+    $stmt = $db->prepare($sql);
+    $stmt->execute($botRequestParams);
+    $visitors = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+} else {
+    $countStmt = $db->prepare("SELECT COUNT(*) " . $baseFrom . $whereSql);
+    $countStmt->execute($params);
+    $totalVisitors = (int)$countStmt->fetchColumn();
+
+    $totalPages = max(1, (int)ceil($totalVisitors / $perPage));
+    $page = min($page, $totalPages);
+    $offset = ($page - 1) * $perPage;
+
+    $sql = "
+        SELECT
+            v.*,
+            COALESCE(s.visits_count, 0) AS visits_count,
+            COALESCE(s.total_seconds, 0) AS total_seconds
+        " . $baseFrom . $whereSql . "
+        ORDER BY v.last_activity DESC
+        LIMIT " . (int)$perPage . " OFFSET " . (int)$offset;
+
+    $stmt = $db->prepare($sql);
+    $stmt->execute($params);
+    $visitors = $stmt->fetchAll();
+}
 /* Подсчёт JSON-файлов ошибок посетителя во всех его визитах. */
 function monitor_count_visitor_errors(int $visitorId): int
 {
@@ -337,16 +462,16 @@ function monitor_count_visitor_errors(int $visitorId): int
     return $count;
 }
 
-foreach ($visitors as &$visitor) {
-    $visitor['error_count'] = monitor_count_visitor_errors(
-        (int)$visitor['id']
-    );
+if (!$showBots) {
+    foreach ($visitors as &$visitor) {
+        $visitor['error_count'] = monitor_count_visitor_errors((int)$visitor['id']);
+    }
+    unset($visitor);
 }
-unset($visitor);
 
 $matchedPages = [];
 
-if ($q !== '' && !ctype_digit($q) && $visitors) {
+if (!$showBots && $q !== '' && !ctype_digit($q) && $visitors) {
     $visitorIds = array_map('intval', array_column($visitors, 'id'));
     $placeholders = implode(',', array_fill(0, count($visitorIds), '?'));
     $like = '%' . $q . '%';
@@ -508,7 +633,7 @@ function duration(int $seconds): string {
 </form>
 
 <div class="meta">
-    <?= !$showBots ? 'Посетителей' : 'Ботов' ?> в выборке:
+    <?= !$showBots ? 'Посетителей' : 'Страниц ботов' ?> в выборке:
     <?=number_format($totalVisitors, 0, ',', ' ')?>
     · Страница <?= $page ?> из <?= $totalPages ?>
 
@@ -537,142 +662,114 @@ function duration(int $seconds): string {
 <table>
 <thead>
 <tr>
-<th><?= !$showBots ? 'Браузер' : 'Бот' ?></th>
-<th><?= !$showBots ? 'Последняя страница' : 'Запрос' ?></th>
-<th><?= !$showBots ? 'Последнее присутствие' : 'Время запроса' ?></th>
-<th>Запросов</th>
-<th>Активности</th>
-<th>Ошибок</th>
-<th style="text-align: right;    padding-right: 25px;">Подробности</th>
+<?php if ($showBots): ?>
+    <th>Последний запрос</th>
+    <th>Страница</th>
+    <th>Запросов</th>
+    <th style="text-align:right;padding-right:25px;">Подробности</th>
+<?php else: ?>
+    <th>Последнее присутствие</th>
+    <th>Посетитель</th>
+    <th>Последняя страница</th>
+    <th>Всего запросов</th>
+    <th>Активности</th>
+    <th>Ошибок</th>
+    <th style="text-align: right; padding-right: 25px;">Подробности</th>
+<?php endif; ?>
 </tr>
 </thead>
 <tbody>
 
-<?php foreach ($visitors as $v): ?>
-<?php
-$hasIdentity = trim((string)$v['user_email']) !== '';
-?>
-
-
-<tr<?php 
-
-$prevId = (!isset($_GET['bots']) and !isset($_GET['bot_month']))?  $previousVisitorId : ((isset($_GET['bots']) and isset($_GET['bot_month']))?$previousBotId:false);
-
-	if($prevId and $v['id']>$prevId){
-		
-		echo ' style="background: #d1fae5;"';
-		
-	}
-
-?>>
-
-
-<td>
-<button
-    type="button"
-    class="identity-edit"
-    data-visitor-id="<?= (int)$v['id'] ?>"
-    data-user-id="<?= (int)$v['user_id'] ?>"
-    data-user-email="<?= h($v['user_email']) ?>"
-    data-user-status="<?= h($v['user_status']) ?>"
-    title="Нажмите, чтобы изменить данные посетителя"
->
-    <?php if ($hasIdentity): ?>
-
-        <?php if (trim((string)$v['user_email']) !== ''): ?>
-            <span class="identity-name">
-                <?= h($v['user_email']) ?>
-
-                <?php if (trim((string)$v['user_status']) !== ''): ?>
-                    <span class="identity-status">
-                        (ID: <?= (int)$v['user_id'] ?> / <?= h($v['user_status']) ?>)
-                    </span>
-                <?php endif; ?>
-            </span>
-
-            <small>
-                <?= h($v['device']) ?> · <?= h($v['os']) ?> · <?= h($v['browser']) ?>
-            </small>
-        <?php endif; ?>
-
-    <?php else: ?>
-
-        <span class="no-identity-name">
-            Без авторизации №<?= sprintf('%03d', (int)$v['id']) ?>
-        </span>
-
-        <small>
-            <?= h($v['device']) ?> · <?= h($v['os']) ?> · <?= h($v['browser']) ?>
-        </small>
-
-    <?php endif; ?>
-</button>
-</td>
-
-<td class="url">
-    <a href="<?=h($v['last_url'])?>" target="_blank" rel="noopener"><?=h($v['last_title'] ?: $v['last_url'])?></a>
-    <?php if(!empty($v['last_title']) && $v['last_title'] !== $v['last_url']) { ?>
-        <small><?=h($v['last_url'])?></small>
-    <?php } ?>
-</td>
-
-<?php
-$lastActivityTime = strtotime($v['last_activity']);
-$diff = abs(time() - $lastActivityTime);
-?>
-
-<td
-    <?= $diff <= 10 ? 'style="color:#00c853;font-weight:600;" title="Недавний сеанс"' : '' ?>
->
-    <?= h(display_time($v['last_activity'])) ?>
-</td>
-<td><?= (int)$v['visits_count']>0?(int)$v['visits_count']:1 ?></td>
-<td><?=h(duration((int)$v['total_seconds']))?></td>
-<td><?= (int)$v['error_count'] > 0 ? (int)$v['error_count'] : 'Нет' ?></td>
-<td>
-    <?php if($v['visits_count']>0){ ?> <div class="history-actions">
-    <button class="expand history-main-btn"
-        type="button"
-        data-id="<?= (int)$v['id'] ?>"
-        aria-expanded="false">
-        История
-    </button>
-
-    <?php if (!empty($matchedPages[(int)$v['id']])): ?>
-    <div class="history-found">
-        <button type="button" class="history-main-btn history-found-toggle"
-            aria-expanded="false">
-            <span>Найдено</span>
-            <strong><?= (int)$matchedPages[(int)$v['id']]['count'] ?></strong>
-        </button>
-
-        <div class="history-found-pages" hidden>
-            <?php foreach (array_keys($matchedPages[(int)$v['id']]['pages']) as $historyPage): ?>
-                <button
+<?php if ($showBots): ?>
+    <?php foreach ($visitors as $v): ?>
+    <tr>
+        <td><?= h(display_time($v['last_request'])) ?></td>
+        <td class="url">
+            <a href="<?= h($v['page_url']) ?>" target="_blank" rel="noopener"><?= h($v['page_title'] ?: $v['page_url']) ?></a>
+            <?php if (!empty($v['page_title']) && $v['page_title'] !== $v['page_url']): ?>
+                <small><?= h($v['page_url']) ?></small>
+            <?php endif; ?>
+        </td>
+        <td><?= (int)$v['requests_count'] ?></td>
+        <td>
+            <div class="history-actions">
+                <button class="expand history-main-btn"
                     type="button"
-                    class="matched-history-page"
-                    data-id="<?= (int)$v['id'] ?>"
-                    data-page="<?= (int)$historyPage ?>"
-                    data-query="<?= h($q) ?>"
-                >Стр. <?= (int)$historyPage ?></button>
-            <?php endforeach; ?>
+                    data-id="<?= h(hash('sha256', $v['page_url'])) ?>"
+                    data-url="<?= h($v['page_url']) ?>"
+                    aria-expanded="false">История</button>
+            </div>
+        </td>
+    </tr>
+    <tr class="history-row" id="history-<?= h(hash('sha256', $v['page_url'])) ?>" hidden>
+        <td colspan="5"><div class="history-content">Загрузка…</div></td>
+    </tr>
+    <?php endforeach; ?>
+<?php else: ?>
+    <?php foreach ($visitors as $v): ?>
+    <?php $hasIdentity = trim((string)$v['user_email']) !== ''; ?>
+    <tr<?php
+        $prevId = (!isset($_GET['bots']) && !isset($_GET['bot_month'])) ? $previousVisitorId : false;
+        if ($prevId && $v['id'] > $prevId) echo ' style="background: #d1fae5;"';
+    ?>>
+    <?php $lastActivityTime = strtotime($v['last_activity']); $diff = abs(time() - $lastActivityTime); ?>
+    <td <?= $diff <= 10 ? 'style="color:#00c853;font-weight:600;" title="Недавний сеанс"' : '' ?>><?= h(display_time($v['last_activity'])) ?></td>
+    <td>
+        <button type="button" class="identity-edit"
+            data-visitor-id="<?= (int)$v['id'] ?>"
+            data-user-id="<?= (int)$v['user_id'] ?>"
+            data-user-email="<?= h($v['user_email']) ?>"
+            data-user-status="<?= h($v['user_status']) ?>"
+            title="Нажмите, чтобы изменить данные посетителя">
+            <?php if ($hasIdentity): ?>
+                <span class="identity-name">
+                    <?= h($v['user_email']) ?>
+                    <?php if (trim((string)$v['user_status']) !== ''): ?>
+                        <span class="identity-status">(ID: <?= (int)$v['user_id'] ?> / <?= h($v['user_status']) ?>)</span>
+                    <?php endif; ?>
+                </span>
+                <small><?= h($v['device']) ?> · <?= h($v['os']) ?> · <?= h($v['browser']) ?></small>
+            <?php else: ?>
+                <span class="no-identity-name">Без авторизации №<?= sprintf('%03d', (int)$v['id']) ?></span>
+                <small><?= h($v['device']) ?> · <?= h($v['os']) ?> · <?= h($v['browser']) ?></small>
+            <?php endif; ?>
+        </button>
+    </td>
+    <td class="url">
+        <a href="<?= h($v['last_url']) ?>" target="_blank" rel="noopener"><?= h($v['last_title'] ?: $v['last_url']) ?></a>
+        <?php if (!empty($v['last_title']) && $v['last_title'] !== $v['last_url']): ?><small><?= h($v['last_url']) ?></small><?php endif; ?>
+    </td>
+    <td><?= (int)$v['visits_count'] > 0 ? (int)$v['visits_count'] : 1 ?></td>
+    <td><?= h(duration((int)$v['total_seconds'])) ?></td>
+    <td><?= (int)$v['error_count'] > 0 ? (int)$v['error_count'] : 'Нет' ?></td>
+    <td>
+        <?php if ($v['visits_count'] > 0): ?>
+        <div class="history-actions">
+            <button class="expand history-main-btn" type="button" data-id="<?= (int)$v['id'] ?>" aria-expanded="false">История</button>
+            <?php if (!empty($matchedPages[(int)$v['id']])): ?>
+            <div class="history-found">
+                <button type="button" class="history-main-btn history-found-toggle" aria-expanded="false">
+                    <span>Найдено</span><strong><?= (int)$matchedPages[(int)$v['id']]['count'] ?></strong>
+                </button>
+                <div class="history-found-pages" hidden>
+                    <?php foreach (array_keys($matchedPages[(int)$v['id']]['pages']) as $historyPage): ?>
+                    <button type="button" class="matched-history-page"
+                        data-id="<?= (int)$v['id'] ?>" data-page="<?= (int)$historyPage ?>"
+                        data-query="<?= h($q) ?>">Стр. <?= (int)$historyPage ?></button>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php endif; ?>
         </div>
-    </div>
+        <?php endif; ?>
+    </td>
+    </tr>
+    <tr class="history-row" id="history-<?= (int)$v['id'] ?>" hidden><td colspan="7"><div class="history-content">Загрузка…</div></td></tr>
+    <?php endforeach; ?>
 <?php endif; ?>
-</div>
-<? }else{ ?>
-
-<? } ?>
-</td>
-</tr>
-
-<tr class="history-row" id="history-<?= (int)$v['id'] ?>" hidden>
-<td colspan="7"><div class="history-content">Загрузка…</div></td>
-</tr>
-<?php endforeach; ?>
 
 <?php if (!$visitors): ?>
-<tr><td colspan="7" class="empty">Ничего не найдено.</td></tr>
+<tr><td colspan="<?= $showBots ? 5 : 7 ?>" class="empty">Ничего не найдено.</td></tr>
 <?php endif; ?>
 
 </tbody>
@@ -878,7 +975,12 @@ function loadHistory(id, page) {
     
     box.textContent = 'Загрузка…';
 
-    fetch('visitor.php?id=' + encodeURIComponent(id) + '&page=' + page, {
+    var botUrl = document.querySelector('.expand[data-id="' + id + '"]')?.dataset.url;
+    var historyUrl = botUrl
+        ? 'visitor.php?bot=1&url=' + encodeURIComponent(botUrl) + '&page=' + page + '<?= $botMonthOnly ? '&bot_month=1' : '' ?>'
+        : 'visitor.php?id=' + encodeURIComponent(id) + '&page=' + page;
+
+    fetch(historyUrl, {
         credentials: 'same-origin'
     })
     .then(function(r) {
@@ -897,6 +999,40 @@ function loadHistory(id, page) {
         }
 
         var query = historySearchQueries[id] || '';
+
+        if (data.bot_history) {
+            var botHtml = '<table class="inner"><thead><tr>' +
+                '<th>Запрос</th><th>Источник</th><th>Бот</th><th>Браузер</th>' +
+                '</tr></thead><tbody>';
+
+            botHtml += data.visits.map(function(v) {
+                var source = v.http_referer
+                    ? '<a target="_blank" rel="noopener" href="' + esc(v.http_referer) + '">' + esc(v.http_referer) + '</a>'
+                    : '<span>Прямой вход</span>';
+
+                return '<tr>' +
+                    '<td>' + esc(shiftDisplayTime(v.started_at)) + '</td>' +
+                    '<td class="url">' + source + '</td>' +
+                    '<td>№' + v.visitor_id + '</td>' +
+                    '<td>' + esc(v.browser_info || 'Unknown') + '</td>' +
+                    '</tr>';
+            }).join('');
+
+            botHtml += '</tbody></table><div class="history-pagination">';
+            if (data.total_pages > 1) {
+                botHtml += '<button type="button" data-page="' + (data.page - 1) + '"' +
+                    (data.page <= 1 ? ' disabled' : '') + '>← Назад</button>';
+            }
+            botHtml += '<span>Страница ' + data.page + ' из ' + data.total_pages +
+                ' · Запросов: ' + data.total + '</span>';
+            if (data.total_pages > 1) {
+                botHtml += '<button type="button" data-page="' + (data.page + 1) + '"' +
+                    (data.page >= data.total_pages ? ' disabled' : '') + '>Вперёд →</button>';
+            }
+            botHtml += '</div>';
+            box.innerHTML = botHtml;
+            return;
+        }
 
         var html = '<table class="inner"><thead><tr>' +
             '<th>Запрос</th>' +
@@ -2641,30 +2777,6 @@ table td.url small {
         border-bottom: 0;
     }
 
-    /* Field labels */
-
-    .history-content > table.inner tbody > tr > td:nth-child(1)::before {
-        content: "Запрос";
-    }
-
-    .history-content > table.inner tbody > tr > td:nth-child(2)::before {
-        content: "Источник";
-    }
-
-    .history-content > table.inner tbody > tr > td:nth-child(3)::before {
-        content: "Страница";
-    }
-
-    .history-content > table.inner tbody > tr > td:nth-child(4)::before {
-        content: "Активность";
-    }
-
-    .history-content > table.inner tbody > tr > td:nth-child(5)::before {
-        content: "Присутствие";
-    }
-    .history-content > table.inner tbody > tr > td:nth-child(6)::before {
-        content: "Ошибки";
-    }
 
     .history-content > table.inner tbody > tr > td::before {
         display: block;
@@ -2697,21 +2809,22 @@ table td.url small {
     /* Visitor card labels */
 
     table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(1)::before {
-        content: "<?= !$showBots ? 'Браузер' : 'Бот' ?>";
+        content: "<?= !$showBots ? 'Последний запрос' : 'Последнее присутствие' ?>";
     }
 
     table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(2)::before {
-        content: "<?= !$showBots ? 'Последняя страница' : 'Запрос' ?>";
+        content: "<?= !$showBots ? 'Посетитель' : 'Страница' ?>";
     }
 
     table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(3)::before {
-        content: "<?= !$showBots ? 'Последнее присутствие' : 'Время запроса' ?>";
+        content: "<?= !$showBots ? 'Последняя страница' : 'Запросов' ?>";
     }
+
+    <?php if (!$showBots): ?>
 
     table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(4)::before {
-        content: "Запросов";
+        content: "Всего запросов";
     }
-
     table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(5)::before {
         content: "Активности";
     }
@@ -2719,6 +2832,7 @@ table td.url small {
     table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(6)::before {
         content: "Ошибок";
     }
+    <?php endif; ?>
 
     table:not(.inner) tbody > tr:not(.history-row) > td::before {
         display: block;
@@ -2886,29 +3000,36 @@ body {
 
 /* Подписи полей */
 
+
 @media (max-width: 700px) {
-.history-content > table.inner tbody > tr > td:nth-child(1)::before {
-    content: "Запрос";
-}
 
-.history-content > table.inner tbody > tr > td:nth-child(2)::before {
-    content: "Страница";
-}
 
-.history-content > table.inner tbody > tr > td:nth-child(3)::before {
-    content: "Источник";
-}
+    .history-content > table.inner tbody > tr > td:nth-child(1)::before {
+        content: "Запрос";
+    }
 
-.history-content > table.inner tbody > tr > td:nth-child(4)::before {
-    content: "Активность";
-}
+    .history-content > table.inner tbody > tr > td:nth-child(2)::before {
+        content: "<?= !$showBots ? 'Страница' : 'Источник' ?>";
+    }
 
-.history-content > table.inner tbody > tr > td:nth-child(5)::before {
-    content: "Присутствие";
-}
-.history-content > table.inner tbody > tr > td:nth-child(6)::before {
+    .history-content > table.inner tbody > tr > td:nth-child(3)::before {
+        content: "<?= !$showBots ? 'Источник' : 'Бот' ?>";
+    }
+
+    .history-content > table.inner tbody > tr > td:nth-child(4)::before {
+        content: "<?= !$showBots ? 'Активность' : 'Браузер' ?>";
+    }
+
+    <?php if (!$showBots): ?>
+
+    .history-content > table.inner tbody > tr > td:nth-child(5)::before {
+        content: "Присутствие";
+    }
+    .history-content > table.inner tbody > tr > td:nth-child(6)::before {
         content: "Ошибки";
     }
+
+    <?php endif; ?>
 }
 </style>
 
