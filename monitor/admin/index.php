@@ -663,7 +663,7 @@ function duration(int $seconds): string {
 <thead>
 <tr>
 <?php if ($showBots): ?>
-    <th>Последний запрос</th>
+    <th>Последнее посещение</th>
     <th>Страница</th>
     <th>Запросов</th>
     <th style="text-align:right;padding-right:25px;">Подробности</th>
@@ -2809,7 +2809,7 @@ table td.url small {
     /* Visitor card labels */
 
     table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(1)::before {
-        content: "<?= !$showBots ? 'Последний запрос' : 'Последнее присутствие' ?>";
+        content: "<?= !$showBots ? 'Последнее посещение' : 'Последнее присутствие' ?>";
     }
 
     table:not(.inner) tbody > tr:not(.history-row) > td:nth-child(2)::before {
