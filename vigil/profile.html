@@ -52,6 +52,30 @@ button:disabled{opacity:.6;cursor:wait}
 .loading{display:flex;align-items:center;gap:11px;padding:14px;margin-bottom:20px;border-radius:7px;background:#142b42;color:#7dd3fc;font-size:14px}
 .loading-spinner{width:17px;height:17px;flex:0 0 17px;border:2px solid #334155;border-top-color:#38bdf8;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.profile-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.back-home,
+.back-chat {
+    display: inline-block;
+    color: #7dd3fc;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.back-home:hover,
+.back-chat:hover {
+    color: #fff;
+}
+
+.back-home,
+.back-chat {
+    margin: 0;
+}
 </style>
 </head>
 
@@ -61,7 +85,10 @@ button:disabled{opacity:.6;cursor:wait}
 
     <h1>Ваш профиль</h1>
 
+    <div class="profile-navigation">
     <a href="./index.html" class="back-home">← На главную</a>
+    <a href="./chat.html" class="back-chat" style="color:green"><b>В чат →</b></a>
+</div>
 
     <div class="subtitle">
         Изнаночка Мира · Выбор предназначения и вектора развития
@@ -244,7 +271,7 @@ button:disabled{opacity:.6;cursor:wait}
     }
 
     if (!token || !/^[a-f0-9]{64}$/.test(token)) {
-        showMessage('Токен посетителя не найден. Откройте главную страницу сайта.', 'error');
+        showMessage('Токен посетителя не найден. Обновите страницу.', 'error');
         return;
     }
 

@@ -40,8 +40,66 @@ try {
                 ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ");
-    echo "Установка завершена. Удалите install.php с сервера.";
+    echo "Установка 1 завершена.";
 } catch (Throwable $e) {
     http_response_code(500);
     echo "Ошибка установки: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+}
+
+try {
+    $db = monitor_db();
+
+    $db->exec("
+        ALTER TABLE monitor_visitors
+        ADD COLUMN user_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+        ADD COLUMN user_name VARCHAR(255) NULL DEFAULT NULL
+    ");
+
+    echo "monitor_visitors: OK<br>";
+
+    $db->exec("
+        ALTER TABLE monitor_visits
+        ADD COLUMN http_referer TEXT NULL
+    ");
+
+    echo "monitor_visits: OK<br>";
+
+    echo "<b>Установка 2 завершена.</b>";
+
+} catch (Throwable $e) {
+    echo "Ошибка: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+}
+
+try {
+    $db = monitor_db();
+
+    $db->exec("
+        ALTER TABLE monitor_visitors
+        ADD COLUMN user_status VARCHAR(255) NULL DEFAULT NULL
+    ");
+
+    echo "monitor_visitors: OK<br>";
+
+    echo "<b>Установка 3 завершена.</b>";
+
+} catch (Throwable $e) {
+    echo "Ошибка: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+}
+
+
+try {
+    $db = monitor_db();
+
+    $db->exec("
+        ALTER TABLE monitor_visitors
+        ADD COLUMN user_email VARCHAR(255) NULL DEFAULT NULL,
+        ADD COLUMN user_email_code CHAR(4) NULL DEFAULT NULL
+    ");
+
+    echo "monitor_visitors: OK<br>";
+
+    echo "<b>Установка 4 завершена.</b>";
+
+} catch (Throwable $e) {
+    echo "Ошибка: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
 }

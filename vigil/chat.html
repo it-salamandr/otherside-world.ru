@@ -1,0 +1,1259 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чат Изнаночки Мира</title>
+<link rel="icon" type="image/png" href="./modules/iznanochka_mira.ico">
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #101820;
+    --panel: #17232d;
+    --panel2: #1d2c37;
+    --line: #30424e;
+    --text: #e4edf2;
+    --muted: #91a5b1;
+    --accent: #73d5c4;
+    --accent2: #b0eee2;
+    --danger: #e58b8b;
+    --new: #e8c879;
+}
+* { box-sizing: border-box; }
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+body {
+    position: relative;
+    background: #101820;
+    color: var(--text);
+    font: 14px/1.4 Arial, sans-serif;
+}
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("./modules/goroda.png") center/cover no-repeat;
+    opacity: .13;
+    filter: grayscale(70%) blur(1px);
+}
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+
+.app {
+    width: min(1200px, 100%);
+    height: 100dvh;
+    min-height: 0;
+    margin: 0 auto;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 235px minmax(0, 1fr);
+    gap: 10px;
+    overflow: hidden;
+}
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    min-width: 0;
+    min-height: 0;
+}
+.sidebar {
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.heading { font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+.me { color: var(--muted); font-size: 11px; margin-bottom: 8px; }
+.user-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+    flex: 1;
+    scrollbar-gutter: stable;
+}
+.user {
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text);
+    padding: 6px 7px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    width: 100%;
+}
+.user:hover { background: var(--panel2); }
+.user.active { border-color: var(--accent); background: #203a40; }
+.user-name { min-width: 0; overflow-wrap: anywhere; }
+.user-meta { color: var(--muted); font-size: 11px; }
+.user-badges { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.counter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 20px;
+    background: #4a756e;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+}
+.new-badge { color: var(--new); font-size: 10px; font-weight: 700; }
+.skills {
+    margin: 0 0 3px 7px;
+    padding: 0 0 0 7px;
+    border-left: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+.user-entry { display: flex; align-items: center; gap: 6px; }
+.user-entry .user { flex: 0 0 auto; }
+.user-entry .skills { font-size: 9px; color: var(--muted); white-space: nowrap; }
+
+.main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+.topbar {
+    flex: 0 0 auto;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.dialog-title { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.tabs { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.tab {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 9px;
+    color: var(--muted);
+    background: transparent;
+    font-size: 12px;
+}
+.tab.active { color: var(--accent2); border-color: var(--accent); background: #203a40; }
+
+.messages {
+    flex: 1 1 0;
+    min-height: 0;
+    height: 0;
+    padding: 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+.message {
+    display: block;
+    width: fit-content;
+    max-width: min(75%, 580px);
+    min-width: 0;
+    padding: 5px 7px;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel2);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    line-height: 1.3;
+    font-size: 13px;
+}
+.message.mine { align-self: flex-end; border-color: #426a67; background: #203b3a; }
+.message:not(.mine) { align-self: flex-start; }
+.message-head {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.2;
+    margin-bottom: 2px;
+}
+.message-author { color: var(--accent); font-weight: 700; }
+.message-body { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.message.hidden { color: var(--muted); font-style: italic; }
+
+.composer {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--line);
+    padding: 7px;
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+}
+.composer textarea {
+    resize: none;
+    min-height: 38px;
+    max-height: 100px;
+    flex: 1;
+    min-width: 0;
+    color: var(--text);
+    background: #101b23;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 7px 8px;
+    line-height: 1.3;
+}
+.btn {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel2);
+    color: var(--text);
+    padding: 6px 9px;
+    font-size: 12px;
+}
+.btn.primary {
+    color: #10211f;
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 700;
+}
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.history-bar {
+    flex: 0 0 auto;
+    padding: 7px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+}
+.history-bar input {
+    width: 48px;
+    padding: 5px;
+    color: var(--text);
+    background: #101b23;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    text-align: center;
+}
+.status {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 99999;
+    width: max-content;
+    max-width: min(90vw, 520px);
+    padding: 28px 42px 28px 28px;
+    color: var(--text);
+    background: rgba(15, 20, 27, .97);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 12px;
+    box-shadow: 0 0 0 100vmax rgba(0,0,0,.65), 0 12px 45px rgba(0,0,0,.7);
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.5;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .2s ease, visibility .2s ease;
+}
+.status.visible { opacity: 1; visibility: visible; pointer-events: auto; }
+.status.error { color: #ff7777; border-color: rgba(255,100,100,.5); }
+.status-close {
+    position: absolute;
+    top: 7px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #fff;
+    font-size: 25px;
+    line-height: 26px;
+    opacity: .7;
+    cursor: pointer;
+}
+.status-close:hover { opacity: 1; background: rgba(255,255,255,.12); }
+
+.key-panel {
+    flex: 0 0 auto;
+    margin: 7px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #111e26;
+    font-size: 12px;
+}
+.key-panel p { margin: 4px 0 7px; color: var(--muted); font-size: 11px; }
+.key-input {
+    width: calc(100% - 85px);
+    min-width: 0;
+    height: 30px;
+    padding: 7px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    background: var(--bg);
+    vertical-align: top;
+}
+.key-panel button {
+    display: inline-block;
+    width: 75px;
+    height: 30px;
+    margin-left: 6px;
+    vertical-align: top;
+    line-height: normal;
+}
+.key-value {
+    word-break: break-all;
+    padding: 7px;
+    background: #0b151c;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    margin: 6px 0;
+    font-family: monospace;
+    font-size: 11px;
+}
+.notice { padding: 20px; text-align: center; }
+.notice.error { color: var(--danger); }
+.hidden-view { display: none !important; }
+
+.timezone-link {
+    border: 0;
+    padding: 5px 3px;
+    background: transparent;
+    color: var(--accent);
+    font-size: 11px;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-style: dashed;
+    text-underline-offset: 3px;
+}
+.timezone-link:hover { color: var(--accent2); }
+.timezone-select {
+    width: 100px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel2);
+    color: var(--text);
+    font-size: 11px;
+}
+.message-body a {
+    color: #83dccc;
+    text-decoration: underline;
+    text-decoration-color: rgba(131,220,204,.5);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+    transition: color .2s ease;
+}
+.message-body a:hover { color: #c0fff0; text-shadow: 0 0 8px rgba(115,213,196,.25); }
+
+/* Настройки почтовых уведомлений */
+.notification-wrap { position: relative; display: flex; align-items: center; }
+.notification-link {
+    border: 0;
+    padding: 5px 3px;
+    background: transparent;
+    color: var(--accent);
+    font-size: 11px;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-style: dashed;
+    text-underline-offset: 3px;
+}
+.notification-link:hover { color: var(--accent2); }
+.notification-popup {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 1000;
+    width: 245px;
+    padding: 11px;
+    background: #17232d;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.45);
+}
+.notification-title { font-size: 12px; font-weight: 700; margin-bottom: 9px; }
+.notification-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 2px;
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+}
+.notification-option input { accent-color: var(--accent); margin: 0; }
+.notification-save { width: 100%; margin-top: 8px; }
+
+@media (max-width: 720px) {
+    .app { display: flex; flex-direction: column; padding: 5px; gap: 5px; }
+    .sidebar { flex: 0 0 115px; height: 115px; width: 100%; padding: 6px; }
+    .sidebar .heading { font-size: 14px; margin-bottom: 3px; }
+    .me { margin-bottom: 4px; }
+    .user-list { min-height: 0; }
+    .user { padding: 4px 6px; }
+    .main { flex: 1 1 0; height: 0; width: 100%; }
+    .topbar { padding: 6px 7px; }
+    .messages { padding: 6px; gap: 4px; }
+    .message { max-width: 88%; padding: 5px 6px; font-size: 12px; }
+    .composer { padding: 5px; }
+    .composer textarea { min-height: 36px; }
+    .composer .btn { padding: 6px 8px; }
+    .history-bar { flex-wrap: wrap; }
+    .key-panel { max-height: 150px; overflow-y: auto; }
+    .status { max-width: calc(100vw - 24px); padding: 28px 42px 28px 28px; font-size: 12px; }
+    .notification-popup { right: -40px; }
+}
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+    <aside class="panel sidebar">
+        <h1 class="heading">Участники</h1>
+        <div class="me" id="meLabel">Загрузка профиля…</div>
+        <div class="user-list" id="userList">
+            <div class="user-meta">Загрузка участников…</div>
+        </div>
+    </aside>
+
+    <main class="panel main">
+        <div class="topbar">
+            <div class="dialog-title" id="dialogTitle">Общий чат</div>
+
+            <div class="tabs">
+                <button class="tab active" id="chatTab" type="button">Чат</button>
+                <button class="tab" id="historyTab" type="button">История</button>
+
+                <div class="notification-wrap" id="notificationWrap">
+                    <button title="Подписка на уведомления" class="notification-link" id="notificationButton" type="button" aria-expanded="false">
+                        Ув.: ...
+                    </button>
+
+                    <div class="notification-popup hidden-view" id="notificationPopup">
+                        <div class="notification-title">Уведомления на почту</div>
+
+                        <label class="notification-option">
+                            <input type="checkbox" id="notifyNewUsers">
+                            <span>Новые участники</span>
+                        </label>
+
+                        <label class="notification-option">
+                            <input type="checkbox" id="notifyPublicMessages">
+                            <span>Сообщения в общую группу</span>
+                        </label>
+
+                        <label class="notification-option">
+                            <input type="checkbox" id="notifyPrivateMessages">
+                            <span>Личные сообщения</span>
+                        </label>
+
+                        <button class="btn primary notification-save" id="saveNotificationSettings" type="button">
+                            Сохранить
+                        </button>
+                    </div>
+                </div>
+
+                <button title="Ваш часовой пояс" class="timezone-link" id="timezoneButton" type="button">UTC</button>
+                <select id="timezoneSelect" class="timezone-select hidden-view">
+                    <option value="-12">UTC−12</option>
+                    <option value="-11">UTC−11</option>
+                    <option value="-10">UTC−10</option>
+                    <option value="-9">UTC−9</option>
+                    <option value="-8">UTC−8</option>
+                    <option value="-7">UTC−7</option>
+                    <option value="-6">UTC−6</option>
+                    <option value="-5">UTC−5</option>
+                    <option value="-4">UTC−4</option>
+                    <option value="-3">UTC−3</option>
+                    <option value="-2">UTC−2</option>
+                    <option value="-1">UTC−1</option>
+                    <option value="0">UTC+0</option>
+                    <option value="1">UTC+1</option>
+                    <option value="2">UTC+2</option>
+                    <option value="3">UTC+3</option>
+                    <option value="4">UTC+4</option>
+                    <option value="5">UTC+5</option>
+                    <option value="5.5">UTC+5:30</option>
+                    <option value="5.75">UTC+5:45</option>
+                    <option value="6">UTC+6</option>
+                    <option value="7">UTC+7</option>
+                    <option value="8">UTC+8</option>
+                    <option value="9">UTC+9</option>
+                    <option value="9.5">UTC+9:30</option>
+                    <option value="10" selected>UTC+10</option>
+                    <option value="11">UTC+11</option>
+                    <option value="12">UTC+12</option>
+                    <option value="13">UTC+13</option>
+                    <option value="14">UTC+14</option>
+                </select>
+            </div>
+        </div>
+
+        <section id="keyPanel" class="key-panel hidden-view"></section>
+
+        <div class="messages" id="messages">
+            <div class="user-meta">Загрузка сообщений…</div>
+        </div>
+
+        <div class="history-bar hidden-view" id="historyBar">
+            <button class="btn" id="prevPage" type="button">Назад</button>
+            <span>Страница</span>
+            <input id="pageInput" type="number" min="1" value="1">
+            <span id="pageTotal">из 1</span>
+            <button class="btn" id="goPage" type="button">Перейти</button>
+            <button class="btn" id="nextPage" type="button">Вперёд</button>
+        </div>
+
+        <div class="composer" id="composer">
+            <textarea id="messageText" placeholder="Написать сообщение…"></textarea>
+            <button class="btn primary" id="sendButton" type="button">Отправить</button>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite">
+            <span id="statusMessage"></span>
+            <button class="status-close" id="statusClose" type="button" aria-label="Закрыть">&times;</button>
+        </div>
+    </main>
+</div>
+
+<script>
+(() => {
+    'use strict';
+
+    const API = 'https://otherside-world.ru/monitor/chat/api.php';
+    const TOKEN_KEY = 'otherside_monitor_token_v1';
+    const LAST_USER_KEY = 'otherside_chat_last_user_id_v1';
+    const $ = id => document.getElementById(id);
+
+    let token = localStorage.getItem(TOKEN_KEY) || '';
+    let csrf = '';
+    let myId = 0;
+    let users = [];
+    let dialogId = 0;
+    let messagesRequestId = 0;
+    let currentTab = 'chat';
+    let currentPage = 1;
+    let totalPages = 1;
+
+    let displayTimezone = Number(
+        localStorage.getItem('otherside_chat_timezone_v1') ?? 10
+    );
+
+    let initialized = false;
+    let syncing = false;
+    let syncTimer = null;
+    let knownMaxUserId = 0;
+    let lastSeenUserId = Number(localStorage.getItem(LAST_USER_KEY) || 0);
+    let unread = { all: 0, users: {} };
+
+    let notificationSettings = {
+        new_users: false,
+        public_messages: false,
+        private_messages: false
+    };
+
+    function cookie(name) {
+        const parts = document.cookie.split(';');
+        for (const part of parts) {
+            const item = part.trim();
+            if (item.startsWith(name + '=')) {
+                return decodeURIComponent(item.slice(name.length + 1));
+            }
+        }
+        return '';
+    }
+
+    if (!token) token = cookie('om_visitor');
+
+    let statusTimer = null;
+
+    function setStatus(message, error = false) {
+        const el = $('status');
+        const text = $('statusMessage');
+
+        clearTimeout(statusTimer);
+        text.textContent = message || '';
+        el.classList.toggle('error', !!error);
+        el.classList.toggle('visible', !!message);
+
+        if (message) {
+            statusTimer = setTimeout(() => {
+                el.classList.remove('visible');
+            }, 5000);
+        }
+    }
+
+    $('statusClose').addEventListener('click', () => {
+        clearTimeout(statusTimer);
+        $('status').classList.remove('visible');
+    });
+
+    async function request(action, params = {}) {
+        const response = await fetch(API, {
+            method: 'POST',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Monitor-Token': token
+            },
+            body: JSON.stringify({ action, token, csrf, ...params })
+        });
+
+        let data;
+        try {
+            data = await response.json();
+        } catch {
+            throw new Error('Сервер вернул некорректный ответ.');
+        }
+
+        if (!response.ok || !data.ok) {
+            const error = new Error(data.error || 'Ошибка запроса.');
+            error.status = response.status;
+            error.data = data;
+            throw error;
+        }
+        return data;
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        })[char]);
+    }
+
+    function formatDate(value) {
+        if (!value) return '';
+
+        const match = String(value).match(
+            /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/
+        );
+        if (!match) return String(value);
+
+        const [, year, month, day, hour, minute, second = '0'] = match;
+
+        const timestamp = Date.UTC(
+            Number(year),
+            Number(month) - 1,
+            Number(day),
+            Number(hour) - 10,
+            Number(minute),
+            Number(second)
+        );
+
+        const date = new Date(timestamp + displayTimezone * 60 * 60 * 1000);
+        const pad = number => String(number).padStart(2, '0');
+
+        return (
+            pad(date.getUTCDate()) + '.' +
+            pad(date.getUTCMonth() + 1) + '.' +
+            date.getUTCFullYear() + ' ' +
+            pad(date.getUTCHours()) + ':' +
+            pad(date.getUTCMinutes())
+        );
+    }
+
+    function showAuthError(message) {
+        $('app').innerHTML = `
+            <div class="panel notice error">
+                <h2>Доступ к чату закрыт</h2>
+                <p>${escapeHtml(message)}</p>
+                <p><a href="./profile.html">Открыть профиль</a></p>
+            </div>
+        `;
+    }
+
+    function renderKeyPanel(state) {
+        const panel = $('keyPanel');
+
+        if (state.own_key_loaded) {
+            panel.classList.add('hidden-view');
+            panel.innerHTML = '';
+            return;
+        }
+
+        panel.classList.remove('hidden-view');
+
+        if (state.own_key_exists) {
+            panel.innerHTML = `
+                <b>Доступ к переписке</b>
+                <p>Ваши сообщения были скрыты из-за длительного отсутствия. Введите свой ключ шифрования, чтобы восстановить доступ к переписке.</p>
+                <input class="key-input" id="restoreKeyInput"
+                    type="text" autocomplete="off"
+                    placeholder="Ваш ключ шифрования">
+                <button class="btn primary" id="restoreKeyButton" type="button">Войти</button>
+            `;
+            $('restoreKeyButton').addEventListener('click', restoreKey);
+        } else {
+            panel.innerHTML = `
+                <b>Ключ шифрования</b>
+                <p>Создайте личный ключ шифрования всех ваших сообщений. Он будет отправлен на email из вашего профиля и отображён здесь. Сохраните его, при вашем долгом отсутствии возможно понадобится повторное его введение для дальнейшей переписки в чате и раскодирования всех ваших сообщений.</p>
+                <button class="btn primary" id="createKeyButton" type="button" style="width:150px;">Создать ключ</button>
+            `;
+            $('createKeyButton').addEventListener('click', createKey);
+        }
+    }
+
+    async function createKey() {
+        const button = $('createKeyButton');
+        if (button) button.disabled = true;
+
+        try {
+            const result = await request('create_key');
+            const panel = $('keyPanel');
+            panel.classList.remove('hidden-view');
+
+            panel.innerHTML = `
+                <b>Ваш ключ создан</b>
+                <p>${escapeHtml(result.message || 'Ключ отправлен на email.')}</p>
+                <div class="key-value" id="createdKey">${escapeHtml(result.key)}</div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <button class="btn" id="copyKeyButton" type="button" style="width:150px;">Скопировать ключ</button>
+                    <button class="btn" id="closeKeyButton" type="button" style="width:90px;">Закрыть</button>
+                </div>
+                <p>Сохраните ключ. Сообщения будут зашифрованы, и без ключа раскодировать ваши сообщения будет невозможно.</p>
+            `;
+
+            $('copyKeyButton').addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(result.key);
+                    setStatus('Ключ скопирован.');
+                } catch (error) {
+                    setStatus('Не удалось скопировать ключ: ' + error.message, true);
+                }
+            });
+
+            $('closeKeyButton').addEventListener('click', () => {
+                panel.style.display = 'none';
+            });
+
+            setStatus('Ключ создан. Сохраните его.');
+            await sync();
+        } catch (error) {
+            setStatus(error.message, true);
+            if (button) button.disabled = false;
+        }
+    }
+
+    async function restoreKey() {
+        const input = $('restoreKeyInput');
+        const key = input ? input.value.trim() : '';
+
+        if (!key) {
+            setStatus('Введите свой ключ.', true);
+            return;
+        }
+
+        const button = $('restoreKeyButton');
+        if (button) button.disabled = true;
+
+        try {
+            await request('restore_key', { key });
+            $('keyPanel').classList.add('hidden-view');
+            $('keyPanel').innerHTML = '';
+            setStatus('Доступ к переписке восстановлен.');
+            await sync();
+        } catch (error) {
+            setStatus(error.message, true);
+            if (button) button.disabled = false;
+        }
+    }
+
+    function renderUsers() {
+        const list = $('userList');
+
+        if (!users.length) {
+            list.innerHTML = '<div class="user-meta">Пока нет участников.</div>';
+            return;
+        }
+
+        list.innerHTML = '';
+        const allUnread = Number(unread.all || 0);
+
+        const allButton = document.createElement('button');
+        allButton.type = 'button';
+        allButton.className = 'user' + (dialogId === 0 ? ' active' : '');
+        allButton.innerHTML = `
+            <span class="user-name">Для всех</span>
+            <span class="user-badges">
+                ${allUnread ? `<span class="counter">${allUnread}</span>` : ''}
+            </span>
+        `;
+        allButton.addEventListener('click', () => selectDialog(0));
+        list.appendChild(allButton);
+
+        for (const user of users) {
+            const id = Number(user.id);
+            if (!id || id === myId) continue;
+
+            const entry = document.createElement('div');
+            entry.className = 'user-entry';
+
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'user' + (dialogId === id ? ' active' : '');
+
+            const count = Number(unread.users?.[String(id)] || 0);
+            const isNew = id > lastSeenUserId;
+            const userStatus = user.status
+                ? ' <span class="skills">' + escapeHtml(user.status) + '</span>'
+                : '';
+
+            button.innerHTML = `
+                <span class="user-name">${escapeHtml(user.label || ('№' + id))}${userStatus}</span>
+                <span class="user-badges">
+                    ${isNew ? '<span class="new-badge">НОВЫЙ</span>' : ''}
+                    ${count ? `<span class="counter">${count}</span>` : ''}
+                </span>
+            `;
+
+            button.addEventListener('click', () => selectDialog(id));
+            entry.appendChild(button);
+            list.appendChild(entry);
+        }
+    }
+
+    function renderMessageText(container, text) {
+        const regex = /https?:\/\/[^\s<>"']+|www\.[^\s<>"']+/gi;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = regex.exec(text)) !== null) {
+            const url = match[0];
+            const cleanUrl = url.replace(/[.,!?;:)\]}]+$/, '');
+            const trailing = url.slice(cleanUrl.length);
+            if (!cleanUrl) continue;
+
+            container.appendChild(
+                document.createTextNode(text.slice(lastIndex, match.index))
+            );
+
+            const link = document.createElement('a');
+            link.href = cleanUrl.startsWith('www.') ? 'https://' + cleanUrl : cleanUrl;
+            link.textContent = cleanUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            container.appendChild(link);
+
+            if (trailing) {
+                container.appendChild(document.createTextNode(trailing));
+            }
+
+            lastIndex = match.index + url.length;
+        }
+
+        container.appendChild(document.createTextNode(text.slice(lastIndex)));
+    }
+
+    function renderMessages(data, keepScroll = false) {
+        const box = $('messages');
+        const oldScrollTop = box.scrollTop;
+        const wasNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 100;
+        const items = data.items || [];
+
+        box.innerHTML = '';
+
+        if (!items.length) {
+            box.innerHTML = '<div class="user-meta">Сообщений пока нет.</div>';
+        } else {
+            for (const message of items) {
+                const mine = Number(message.sender_id) === myId;
+                const item = document.createElement('article');
+                item.className = 'message' +
+                    (mine ? ' mine' : '') +
+                    (message.hidden ? ' hidden' : '');
+
+                const head = document.createElement('div');
+                head.className = 'message-head';
+
+                const author = document.createElement('span');
+                author.className = 'message-author';
+                author.textContent = mine ? 'Вы' : '№' + Number(message.sender_id);
+
+                const date = document.createElement('span');
+                date.textContent = formatDate(message.created_at);
+                head.append(author, date);
+
+                const body = document.createElement('div');
+                body.className = 'message-body';
+                renderMessageText(body, message.text || '');
+
+                item.append(head, body);
+                box.appendChild(item);
+            }
+        }
+
+        totalPages = Number(data.pages || 1);
+        currentPage = Number(data.page || 1);
+        $('pageInput').value = currentPage;
+        $('pageTotal').textContent = 'из ' + totalPages;
+        $('prevPage').disabled = currentPage <= 1;
+        $('nextPage').disabled = currentPage >= totalPages;
+
+        requestAnimationFrame(() => {
+            if (!keepScroll || wasNearBottom) {
+                box.scrollTop = box.scrollHeight;
+            } else {
+                box.scrollTop = oldScrollTop;
+            }
+        });
+    }
+
+    function selectDialog(id) {
+        dialogId = Math.max(0, Number(id) || 0);
+        currentPage = 1;
+        $('dialogTitle').textContent =
+            dialogId === 0 ? 'Общий чат' : 'Личный диалог · №' + dialogId;
+
+        renderUsers();
+        $('messages').innerHTML = '<div class="user-meta">Загрузка сообщений…</div>';
+        loadMessages(false);
+        markRead();
+    }
+
+    async function loadMessages(keepScroll = false) {
+        const requestId = ++messagesRequestId;
+        const requestedDialogId = dialogId;
+        const requestedPage = currentPage;
+
+        try {
+            const data = await request('messages', {
+                dialog_id: requestedDialogId,
+                page: requestedPage
+            });
+
+            if (
+                requestId !== messagesRequestId ||
+                requestedDialogId !== dialogId ||
+                requestedPage !== currentPage
+            ) return;
+
+            renderMessages(data.messages, keepScroll);
+        } catch (error) {
+            if (requestId !== messagesRequestId) return;
+            $('messages').innerHTML =
+                '<div class="user-meta">Не удалось загрузить сообщения.</div>';
+            setStatus(error.message, true);
+        }
+    }
+
+    async function markRead() {
+        try {
+            const data = await request('mark_read', { dialog_id: dialogId });
+            unread = data.unread || unread;
+            renderUsers();
+        } catch (error) {
+            setStatus(error.message, true);
+        }
+    }
+
+    async function sendMessage() {
+        const input = $('messageText');
+        const text = input.value.trim();
+        if (!text) return;
+
+        $('sendButton').disabled = true;
+
+        try {
+            await request('send', { recipient_id: dialogId, text });
+            input.value = '';
+            currentPage = 1;
+            await sync();
+        } catch (error) {
+            setStatus(error.message, true);
+            if (error.data?.need_key) await sync();
+        } finally {
+            $('sendButton').disabled = false;
+        }
+    }
+
+    function updateNewUserMarker() {
+        if (!users.length) return;
+        const maxId = Math.max(...users.map(user => Number(user.id) || 0));
+
+        if (!lastSeenUserId) {
+            lastSeenUserId = maxId;
+            localStorage.setItem(LAST_USER_KEY, String(maxId));
+        }
+        knownMaxUserId = Math.max(knownMaxUserId, maxId);
+    }
+
+    async function sync() {
+        if (syncing || !initialized) return;
+        syncing = true;
+
+        try {
+            const data = await request('sync', {
+                dialog_id: dialogId,
+                page: currentPage
+            });
+
+            users = data.users || [];
+            unread = data.unread || { all: 0, users: {} };
+
+            const newMax = users.reduce(
+                (max, user) => Math.max(max, Number(user.id) || 0),
+                0
+            );
+
+            if (newMax > knownMaxUserId && knownMaxUserId > 0) {
+                setStatus('Появились новые участники.');
+            }
+
+            knownMaxUserId = Math.max(knownMaxUserId, newMax);
+            renderUsers();
+
+            if (data.messages) renderMessages(data.messages, true);
+
+            if (currentTab === 'chat' && document.visibilityState === 'visible') {
+                await markRead();
+            }
+        } catch (error) {
+            if (error.status === 401 || error.status === 403) {
+                stopPolling();
+                showAuthError(error.message);
+            } else {
+                setStatus(error.message, true);
+            }
+        } finally {
+            syncing = false;
+        }
+    }
+
+    function stopPolling() {
+        if (syncTimer) {
+            clearInterval(syncTimer);
+            syncTimer = null;
+        }
+    }
+
+    function startPolling() {
+        stopPolling();
+        syncTimer = setInterval(() => {
+            if (document.visibilityState === 'visible') sync();
+        }, 2500);
+    }
+
+    function setTab(tab) {
+        currentTab = tab;
+        $('chatTab').classList.toggle('active', tab === 'chat');
+        $('historyTab').classList.toggle('active', tab === 'history');
+        $('historyBar').classList.toggle('hidden-view', tab !== 'history');
+        $('composer').classList.toggle('hidden-view', tab !== 'chat');
+        currentPage = 1;
+        loadMessages(false);
+    }
+
+    async function changePage(page) {
+        page = Math.max(1, Math.min(totalPages, Number(page) || 1));
+        currentPage = page;
+        await loadMessages(false);
+    }
+
+    /* Настройки уведомлений */
+
+    function renderNotificationSettings(settings = {}) {
+        notificationSettings = {
+            new_users: Number(settings.new_users) === 1 || settings.new_users === true,
+            public_messages: Number(settings.public_messages) === 1 || settings.public_messages === true,
+            private_messages: Number(settings.private_messages) === 1 || settings.private_messages === true
+        };
+
+        $('notifyNewUsers').checked = notificationSettings.new_users;
+        $('notifyPublicMessages').checked = notificationSettings.public_messages;
+        $('notifyPrivateMessages').checked = notificationSettings.private_messages;
+
+        updateNotificationLabel();
+    }
+
+    function updateNotificationLabel() {
+        const enabled = Object.values(notificationSettings).some(Boolean);
+        $('notificationButton').textContent = enabled ? 'Ув.: да⌄' : 'Ув.: нет⌄';
+    }
+
+    function closeNotificationPopup() {
+        $('notificationPopup').classList.add('hidden-view');
+        $('notificationButton').setAttribute('aria-expanded', 'false');
+    }
+
+    $('notificationButton').addEventListener('click', () => {
+        const popup = $('notificationPopup');
+        const isHidden = popup.classList.contains('hidden-view');
+
+        popup.classList.toggle('hidden-view', !isHidden);
+        $('notificationButton').setAttribute('aria-expanded', String(isHidden));
+    });
+
+    document.addEventListener('click', event => {
+        if (!$('notificationWrap').contains(event.target)) {
+            closeNotificationPopup();
+        }
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeNotificationPopup();
+    });
+
+    $('saveNotificationSettings').addEventListener('click', async () => {
+        const button = $('saveNotificationSettings');
+
+        const settings = {
+            new_users: $('notifyNewUsers').checked ? 1 : 0,
+            public_messages: $('notifyPublicMessages').checked ? 1 : 0,
+            private_messages: $('notifyPrivateMessages').checked ? 1 : 0
+        };
+
+        button.disabled = true;
+
+        try {
+            const result = await request('save_notification_settings', settings);
+
+            renderNotificationSettings(
+                result.notification_settings || settings
+            );
+
+            closeNotificationPopup();
+            setStatus('Настройки уведомлений сохранены.');
+        } catch (error) {
+            setStatus(error.message, true);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    async function init() {
+        if (!token) {
+            showAuthError('Не найден токен профиля. Войдите в профиль сайта.');
+            return;
+        }
+
+        try {
+            const data = await request('init');
+
+            csrf = data.csrf || '';
+            myId = Number(data.me?.id || 0);
+            users = data.users || [];
+            unread = data.unread || { all: 0, users: {} };
+
+            renderNotificationSettings(data.notification_settings || {});
+
+            if (!myId || !csrf) {
+                showAuthError('Не удалось определить авторизованный профиль.');
+                return;
+            }
+
+            $('meLabel').textContent = 'Вы вошли как №' + myId;
+
+            updateNewUserMarker();
+            renderUsers();
+            renderKeyPanel(data);
+
+            initialized = true;
+            selectDialog(0);
+            startPolling();
+        } catch (error) {
+            showAuthError(error.message);
+        }
+    }
+
+    $('sendButton').addEventListener('click', sendMessage);
+
+    $('messageText').addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            sendMessage();
+        }
+    });
+
+    $('chatTab').addEventListener('click', () => setTab('chat'));
+    $('historyTab').addEventListener('click', () => setTab('history'));
+
+    const timezoneButton = $('timezoneButton');
+    const timezoneSelect = $('timezoneSelect');
+
+    function updateTimezoneLabel() {
+        const sign = displayTimezone >= 0 ? '+' : '';
+        const value = Number.isInteger(displayTimezone)
+            ? sign + displayTimezone
+            : sign + displayTimezone.toString()
+                .replace('.', ':')
+                .replace(':5', ':30')
+                .replace(':7', ':45');
+
+        timezoneButton.textContent = 'UTC' + value;
+    }
+
+    updateTimezoneLabel();
+
+    timezoneButton.addEventListener('click', () => {
+        timezoneButton.classList.add('hidden-view');
+        timezoneSelect.classList.remove('hidden-view');
+        timezoneSelect.value = String(displayTimezone);
+    });
+
+    timezoneSelect.addEventListener('change', async () => {
+        displayTimezone = Number(timezoneSelect.value);
+        localStorage.setItem('otherside_chat_timezone_v1', String(displayTimezone));
+        updateTimezoneLabel();
+        timezoneSelect.classList.add('hidden-view');
+        timezoneButton.classList.remove('hidden-view');
+        await loadMessages(true);
+    });
+
+    $('prevPage').addEventListener('click', () => changePage(currentPage - 1));
+    $('nextPage').addEventListener('click', () => changePage(currentPage + 1));
+
+    $('goPage').addEventListener('click', () => {
+        changePage($('pageInput').value);
+    });
+
+    $('pageInput').addEventListener('keydown', event => {
+        if (event.key === 'Enter') changePage($('pageInput').value);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && initialized) sync();
+    });
+
+    window.addEventListener('beforeunload', stopPolling);
+
+    init();
+})();
+</script>
+
+<!-- monitor -->
+<script src="https://otherside-world.ru/monitor/js/monitor.js"></script>
+<!-- /monitor -->
+
+</body>
+</html>

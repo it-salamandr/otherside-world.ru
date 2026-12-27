@@ -1,0 +1,104 @@
+/* game-kit 1.1.0: game page frame; light, dark only under data-theme */
+.kit-game {
+  --kit-bg: var(--color-surface, #fcfcfd);
+  --kit-box: var(--color-surface-container, #f0f0f3);
+  --kit-ink: var(--color-on-surface, #1c2024);
+  --kit-line: var(--color-outline-strong, #8b8d98);
+  --kit-btn: 56px;
+  --kit-stick: 120px;
+  position: fixed; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px;
+  padding: max(8px, env(safe-area-inset-top), var(--kit-inset-top, 0px)) max(8px, env(safe-area-inset-right), var(--kit-inset-right, 0px)) max(8px, env(safe-area-inset-bottom), var(--kit-inset-bottom, 0px)) max(8px, env(safe-area-inset-left), var(--kit-inset-left, 0px));
+  background: var(--kit-bg); color: var(--kit-ink); font: 600 15px/1.3 var(--font-body, system-ui, sans-serif);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+:root[data-theme="dark"] .kit-game {
+  --kit-bg: var(--color-surface, #111113);
+  --kit-box: var(--color-surface-container, #212225);
+  --kit-ink: var(--color-on-surface, #edeef0);
+  --kit-line: var(--color-outline-strong, #696e77);
+}
+@media (max-width: 359px) { .kit-game { --kit-btn: 48px; --kit-stick: 104px; } }
+.kit-game [hidden] { display: none !important; }
+.kit-hud { width: min(100%, 560px); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+.kit-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; }
+.kit-over { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 16px; text-align: center; isolation: isolate; }
+.kit-pad { display: none; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.kit-touch .kit-pad, .kit-pad.kit-show { display: flex; }
+.kit-side { display: grid; grid-template-columns: repeat(var(--kit-cols, 2), min-content); gap: 8px; }
+.kit-side.kit-has-stick { grid-template-columns: var(--kit-stick); }
+.kit-stick, .kit-btn { position: relative; box-sizing: border-box; border: 2px solid var(--kit-line); background: var(--kit-box); }
+.kit-stick { width: var(--kit-stick); height: var(--kit-stick); border-radius: 50%; }
+.kit-knob { position: absolute; inset: calc(50% - 28px); border-radius: 50%; background: var(--kit-ink); }
+.kit-btn { isolation: isolate; min-width: var(--kit-btn); height: var(--kit-btn); padding: 0; overflow: hidden; border-radius: 14px; color: inherit; font: inherit; font-size: 20px; }
+/* a word never breaks: the button grows as wide as its longest word; kit-own = the game's css names a width */
+.kit-btn.kit-own { min-width: min-content; }
+.kit-long { padding: 0 1px; font-size: 11px; line-height: 1.1; }
+.kit-btn::before, .kit-over::before { content: ""; position: absolute; inset: 3px; z-index: -1; border-radius: 9px; background: var(--kit-bg); }
+.kit-over::before { inset: 0; border-radius: 0; opacity: .9; }
+.kit-lab { position: relative; z-index: 1; }
+.is-down { border-color: var(--kit-ink); }
+/* stick 'lr': one ← → bar (two chevron halves), the held half filled, its sign in the colour of the page */
+.kit-side.kit-has-arrows { grid-template-columns: calc(var(--kit-btn) * 2 + 8px); }
+.kit-arrows { position: relative; box-sizing: border-box; display: flex; width: calc(var(--kit-btn) * 2 + 8px); height: var(--kit-btn); overflow: hidden; border: 2px solid var(--kit-line); border-radius: 14px; background: var(--kit-box); }
+.kit-arr { position: relative; flex: 1; }
+.kit-arr + .kit-arr { border-left: 2px solid var(--kit-line); }
+.kit-arr::before { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; border: solid var(--kit-ink); border-width: 0 0 4px 4px; transform: translate(-30%, -50%) rotate(45deg); }
+.kit-arr-r::before { transform: translate(-70%, -50%) rotate(-135deg); }
+.is-l .kit-arr-l, .is-r .kit-arr-r { background: var(--kit-line); }
+.is-l .kit-arr-l::before, .is-r .kit-arr-r::before { border-color: var(--kit-bg); }
+/* button tone + icon (the text label stays) */
+.kit-btn.kit-tone-accent { border-color: var(--color-primary, #3e63dd); }
+.kit-btn.kit-tone-danger { border-color: var(--color-error, #dc3e42); }
+.kit-ico { position: relative; z-index: 1; display: block; font-size: 18px; line-height: 1; }
+.is-down::before { background: none; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .kit-game { display: grid; grid-template: "h h h" auto "l s r" minmax(0, 1fr) / auto minmax(0, 1fr) auto; }
+  .kit-hud { grid-area: h; }
+  .kit-stage { grid-area: s; }
+  .kit-touch .kit-pad, .kit-pad.kit-show { display: contents; }
+  .kit-side { align-self: end; grid-area: l; }
+  .kit-side + .kit-side { grid-area: r; }
+}
+.kit-suppress, .kit-suppress body { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+/* overlay pad: over the stage's bottom corners, only the controls take touches */
+.kit-touch .kit-pad.kit-overlay, .kit-pad.kit-overlay.kit-show { display: flex; }
+.kit-pad.kit-overlay { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 12px; pointer-events: none; }
+.kit-overlay .kit-side { grid-area: auto; }
+.kit-overlay .kit-stick, .kit-overlay .kit-arrows, .kit-overlay .kit-btn { pointer-events: auto; }
+/* floating stick (twinStick): placed by kit.js under the thumb, faint ghost while idle */
+.kit-float { display: none; position: absolute; left: 0; top: 0; z-index: 2; box-sizing: border-box; border: 2px solid var(--kit-line); border-radius: 50%; background: var(--kit-box); pointer-events: none; }
+.kit-touch .kit-float, .kit-float.kit-show { display: block; }
+.kit-float.kit-idle { opacity: .45; }
+.kit-float.kit-off, .kit-wheel.kit-off { visibility: hidden; }
+/* steer: a thin line + dot, no arrows; soft = small faint buttons beside a field scheme */
+.kit-wheel { display: none; position: absolute; left: 0; bottom: 20px; z-index: 2; height: 4px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); opacity: .35; pointer-events: none; }
+.kit-touch .kit-wheel, .kit-wheel.kit-show { display: block; }
+.kit-wheel.is-down { opacity: .7; }
+.kit-wheel i { position: absolute; left: calc(50% - 7px); top: -5px; width: 14px; height: 14px; border-radius: 50%; background: inherit; box-shadow: inherit; }
+/* size: drawn px; 's' is touched as 48 px (an invisible rim, 12 px gaps: no overlap), its ← → bar stays 48 px high */
+.kit-size-s { --kit-btn: 36px; --kit-stick: 90px; }
+.kit-size-m { --kit-btn: 48px; --kit-stick: 120px; }
+.kit-size-l { --kit-btn: 60px; --kit-stick: 150px; }
+.kit-size-s .kit-has-arrows { --kit-btn: 48px; }
+/* 5+ buttons on an upright phone stand in two columns: three with long words beside a stick would leave the screen ('s' fits) */
+@media (max-width: 379px) { .kit-side:has(> :nth-child(5)) { --kit-cols: 2 !important; } }
+@media (max-width: 479px) { .kit-pad:not(.kit-size-s) .kit-side:has(> :nth-child(5)) { --kit-cols: 2 !important; } }
+.kit-size-s .kit-side { gap: 12px; }
+.kit-size-s .kit-btn { overflow: visible; font-size: 16px; }
+.kit-size-s .kit-btn::after { content: ""; position: absolute; inset: -8px; }
+.kit-size-s .kit-long { font-size: 9px; letter-spacing: -.02em; }
+.kit-size-s .kit-ico { font-size: 13px; }
+.kit-overlay.kit-soft .kit-btn { opacity: .7; }
+.kit-overlay.kit-soft .kit-btn.is-down { opacity: 1; }
+/* guard (kit.js Kit.guard): no overscroll navigation; fullscreen button in the top-right corner, the HUD row leaves it free */
+.kit-guard, .kit-guard body { overscroll-behavior: none; }
+.kit-fs { position: fixed; z-index: 2; top: max(8px, env(safe-area-inset-top), var(--kit-inset-top, 0px)); right: max(8px, env(safe-area-inset-right), var(--kit-inset-right, 0px));
+  box-sizing: border-box; width: 44px; height: 44px; margin: 0; padding: 8px; border: 0; background: none; color: #fff; opacity: .72;
+  touch-action: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.kit-fs svg { display: block; width: 28px; height: 28px; box-sizing: border-box; padding: 3px; border-radius: 8px; background: rgba(0, 0, 0, .34); }
+.kit-fs.kit-fs-x { opacity: .45; }
+.kit-fs-on :is(.kit-hud, .kit-game > header) { box-sizing: border-box; min-height: 44px; width: min(100% - 52px, 560px); margin: 0 max(52px, (100% - 560px) / 2) 0 auto; }
+.kit-toast { position: fixed; z-index: 5; left: 50%; top: calc(max(8px, env(safe-area-inset-top), var(--kit-inset-top, 0px)) + 56px); transform: translateX(-50%);
+  max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 999px; background: rgba(0, 0, 0, .78); color: #fff; font: 600 15px/1.3 system-ui, sans-serif;
+  pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s; }
+.kit-toast.kit-on { opacity: 1; visibility: visible; }
