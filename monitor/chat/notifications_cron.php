@@ -113,6 +113,25 @@ try {
                 $skipped++;
                 continue;
             }
+			
+			/*
+ * Если пользователь был активен именно в чате
+ * за последние 15 минут — пропускаем уведомление.
+ */
+$stmt = $db->prepare("
+    SELECT 1
+    FROM monitor_chat_sessions
+    WHERE user_id = ?
+      AND updated_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+    LIMIT 1
+");
+
+$stmt->execute([$userId]);
+
+if ($stmt->fetchColumn()) {
+    $skipped++;
+    continue;
+}
 
             $lines = [];
 
