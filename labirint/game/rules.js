@@ -5,13 +5,20 @@ export const SIDE = {
   1: { name: 'Алые', adj: 'Алых', acc: 'Алым' },
   2: { name: 'Синие', adj: 'Синих', acc: 'Синим' },
 };
-export const RULE = { moves: 2, birthAt: 3, maxAge: 30, pairGap: 7, ownToCross: 3 };
+export const RULE = {
+  moves: 2,
+  birthAt: 3,
+  startAge: 18,
+  maxAge: 36,
+  pairGap: 7,
+  ownToCross: 3
+};
 
 export const START = [
   { owner: 1, sex: 'm', age: 18, zone: 1, cell: 0, name: 'Яр' },
-  { owner: 1, sex: 'f', age: 17, zone: 1, cell: 1, name: 'Яна' },
+  { owner: 1, sex: 'f', age: 18, zone: 1, cell: 1, name: 'Яна' },
   { owner: 2, sex: 'm', age: 18, zone: 1, cell: 8, name: 'Лад' },
-  { owner: 2, sex: 'f', age: 17, zone: 1, cell: 9, name: 'Лада' },
+  { owner: 2, sex: 'f', age: 18, zone: 1, cell: 9, name: 'Лада' },
 ];
 
 export function createGame(rng = Math.random) {
@@ -35,7 +42,7 @@ export const byId = (g, id) => g.participants.find((p) => p.id === id) || null;
 export const at = (g, zone, cell) => g.participants.filter((p) => p.zone === zone && p.cell === cell);
 export const ownInZone = (g, owner, zone) => g.participants.filter((p) => p.owner === owner && p.zone === zone).length;
 export const hasForeign = (g, owner, zone) => g.participants.some((p) => p.owner !== owner && p.zone === zone);
-export const sexSym = (sex) => (sex === 'm' ? '♂' : '♀');
+export const sexSym = (sex) => `<span class="sex-symbol">${sex === 'm' ? '♂' : '♀'}</span>`;
 export const label = (p) => (p.name ? p.name : sexSym(p.sex) + p.age);
 
 export function summary(g) {
@@ -222,7 +229,7 @@ function birthPhase(g, ev, owner) {
   const sex = g.rng() < 0.5 ? 'm' : 'f';
   let childOwner = owner;
   if (info.mixed) childOwner = g.rng() < 0.5 ? m.owner : f.owner;
-  const kid = { id: g.nextId++, owner: childOwner, sex, age: 0, zone, cell, name: '', fresh: true };
+  const kid = { id: g.nextId++, owner: childOwner, sex, age: RULE.startAge, zone, cell, name: '', fresh: true };
   g.participants.push(kid);
   g.stats.born += 1;
   g.counter[owner] = 0;

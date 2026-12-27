@@ -191,8 +191,8 @@
       const tone = o.tone === 'accent' || o.tone === 'danger' ? ' kit-tone-' + o.tone : '';
       const node = el('button', 'kit-btn' + (label.length > 2 ? ' kit-long' : '') + tone, sides[o.side === 'left' && !stick ? 0 : 1]);
       node.type = 'button'; node.dataset.a = o.a; node.dataset.kitBtn = label;
-      if (o.icon) { const ic = el('span', 'kit-ico', node); ic.textContent = String(o.icon); ic.setAttribute('aria-hidden', 'true'); }
-      el('span', 'kit-lab', node).textContent = label;
+      if (o.icon) { const ic = el('span', 'kit-ico', node); ic.innerHTML = String(o.icon); ic.setAttribute('aria-hidden', 'true'); }
+      el('span', 'kit-lab', node).innerHTML = label;
       grab(node, (e) => { input.set(o.a, true, `pad${i}-${e.pointerId}`); if (haptic) Kit.haptic('light'); }, (id) => input.set(o.a, false, `pad${i}-${id}`));
       btns.push(node);
     });
@@ -421,7 +421,7 @@
   // ---- zones: thumb zones of the viewport + the kit's control rects (screen CSS px), recomputed on resize/rotate
   const Z = { thumbL: null, thumbR: null, landscape: false, aim: null, pad: null, hud: [], btn: [], fs: null }, zoneFns = new Map();
   let zoneRaf = 0, zoneOn = false;
-  const label = (n) => (n.dataset.kitBtn || n.getAttribute('aria-label') || n.textContent || '').trim().replace(/\s+/g, ' ');
+  const label = (n) => (n.dataset.kitBtn || n.getAttribute('aria-label') || n.innerHTML || '').trim().replace(/\s+/g, ' ');
   const compute = () => {
     const W = innerWidth, H = innerHeight, land = W > H;
     Z.landscape = land;
@@ -478,8 +478,8 @@
   let toastEl = null, toastT = 0;
   Kit.toast = (text, ms = 2000) => {
     if (!toastEl) { toastEl = el('div', 'kit-toast', doc.querySelector('.kit-game') || doc.body); toastEl.setAttribute('role', 'status'); }
-    toastEl.textContent = text; toastEl.classList.add('kit-on');
-    clearTimeout(toastT); toastT = setTimeout(() => { toastEl.classList.remove('kit-on'); toastEl.textContent = ''; }, ms);
+    toastEl.innerHTML = text; toastEl.classList.add('kit-on');
+    clearTimeout(toastT); toastT = setTimeout(() => { toastEl.classList.remove('kit-on'); toastEl.innerHTML = ''; }, ms);
     return toastEl;
   };
 
@@ -729,7 +729,7 @@
     return A.muted;
   };
   A.bind = (node, on = 'Звук', off = 'Без звука') => {
-    const paint = () => { node.textContent = A.muted ? off : on; node.setAttribute('aria-pressed', String(!A.muted)); };
+    const paint = () => { node.innerHTML = A.muted ? off : on; node.setAttribute('aria-pressed', String(!A.muted)); };
     node.addEventListener('click', () => A.mute());
     binds.push(paint); paint();
   };

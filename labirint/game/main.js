@@ -126,12 +126,12 @@ function tokenHtml(p) {
 }
 
 function render() {
-  $('hudTurn').textContent = `Ход ${g.turn}`;
-  $('hudActiveName').textContent = SIDE[g.active].name;
+  $('hudTurn').innerHTML = `Ход ${g.turn}`;
+  $('hudActiveName').innerHTML = SIDE[g.active].name;
   $('hudActive').querySelector('.dot').className = 'dot s' + g.active;
-  $('hudPop').textContent = g.participants.length;
-  $('hudBorn').textContent = g.stats.born;
-  $('hudRecr').textContent = g.stats.recruits;
+  $('hudPop').innerHTML = g.participants.length;
+  $('hudBorn').innerHTML = g.stats.born;
+  $('hudRecr').innerHTML = g.stats.recruits;
   document.querySelector('.kit-hud').classList.toggle('hud-off', scene !== 'play');
 
   const pr = g.pairs[g.active];
@@ -358,7 +358,7 @@ function assignPairFromUi() {
 function logEvents(ev, turnNo, by) {
   for (const e of ev) {
     if (e.t === 'birth') {
-      const action = sexText(e.kid, 'родился', 'родилась');
+      const action = sexText(e.kid, 'вырос', 'выросла');
 
       pushLog(`Ход ${turnNo} · ${SIDE[by].name}: ${action} ${sexSym(e.kid.sex)} (${ZONE[e.kid.zone].name}) — ${SIDE[e.kid.owner].name}${e.mixed ? ', жребий' : ''}`);
 
@@ -379,7 +379,7 @@ function logEvents(ev, turnNo, by) {
     } else if (e.t === 'depart') {
       const action = sexText(e.p, 'ушёл', 'ушла');
 
-      pushLog(`Ход ${turnNo}: ${label(e.p)} ${action} с поля в 30 лет`);
+      pushLog(`Ход ${turnNo}: ${label(e.p)} ${action} с поля`);
     }
   }
 }
@@ -399,7 +399,7 @@ function playEvents(ev) {
   const r = ev.find((e) => e.t === 'recruit');
 
   if (b) {
-    const action = sexText(b.kid, 'родился', 'родилась');
+    const action = sexText(b.kid, 'вырос', 'выросла');
     Kit.toast(`${SIDE[b.owner].name}: ${action} ${sexSym(b.kid.sex)}`, 2200);
 
   } else if (r) {
@@ -444,9 +444,8 @@ function win() {
   cycle = null;
   ghost.hidden = true;
 
-  $('winTitle').textContent = `${SIDE[g.winner].name}: пара в центре!`;
-  $('winText').textContent =
-    `Рождений: ${g.stats.born} · вербовок: ${g.stats.recruits} · гибелей на нитях: ${g.stats.deaths} · покинули поле в 30 лет: ${g.stats.departed}.`;
+  $('winTitle').innerHTML = `${SIDE[g.winner].name}: пара в центре!`;
+  $('winText').innerHTML = `Выросли: ${g.stats.born} · вербовок: ${g.stats.recruits} · гибелей на нитях: ${g.stats.deaths} · покинули поле: ${g.stats.departed}.`;
 
   render();
   Kit.sfx('win');
