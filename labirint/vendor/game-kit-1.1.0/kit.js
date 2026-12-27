@@ -461,7 +461,6 @@
     if (quiet) return;
     quiet = true; root.classList.add('kit-suppress'); Kit.guard();   // swipe-to-close off: Kit.guard host setup
     const field = (e) => !!e.target.closest?.('input,textarea,select,[contenteditable]');
-    for (const ev of ['contextmenu', 'selectstart', 'dragstart']) addEventListener(ev, (e) => { if (!field(e)) e.preventDefault(); });
     addEventListener('touchmove', (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
     // A window (.kit-over) that opens under a finger never gets the click of that press; keys, code and presses in the window pass.
     let outside = false;

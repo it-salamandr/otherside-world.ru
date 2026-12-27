@@ -59,7 +59,7 @@
       color: var(--ink);
       background:
         linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.35)),
-        url("./mandala.png") center / cover no-repeat;
+        url("./decentralizaciya.png") center / cover no-repeat;
       font-family: var(--font-body);
     }
 
@@ -1129,7 +1129,7 @@
 .kit-game.turn-red {
   background-image:
     linear-gradient(rgba(194, 37, 92, .19), rgba(194, 37, 92, .19)),
-    url("./mandala.png");
+    url("./decentralizaciya.png");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -1138,10 +1138,92 @@
 .kit-game.turn-blue {
   background-image:
     linear-gradient(rgba(28, 100, 242, .19), rgba(28, 100, 242, .19)),
-    url("./mandala.png");
+    url("./decentralizaciya.png");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
+}
+
+/* Облачные уведомления */
+.kit-toast {
+    position: fixed;
+    z-index: 9999;
+    left: 50%;
+    top: calc(max(12px, env(safe-area-inset-top)) + 56px);
+    transform: translateX(-50%) translateY(8px) scale(.92);
+
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(360px, calc(100vw - 36px));
+    padding: 18px 26px;
+
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 48% 52% 46% 54% / 54% 44% 56% 46%;
+
+    background:
+        radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.98), transparent 65%),
+        linear-gradient(135deg, rgba(224, 242, 255, .96), rgba(239, 230, 255, .96));
+
+    color: #53617e;
+    font: 600 15px/1.5 system-ui, sans-serif;
+    text-align: center;
+    text-wrap: pretty;
+
+    box-shadow:
+        0 8px 30px rgba(145, 165, 220, .2),
+        inset 0 2px 8px rgba(255,255,255,.9);
+
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    filter: blur(5px);
+
+    transition:
+        opacity .65s ease,
+        transform .65s ease,
+        filter .65s ease,
+        visibility .65s;
+}
+
+/* Появление облака */
+.kit-toast.kit-on {
+    opacity: 1;
+    visibility: visible;
+    filter: blur(0);
+    transform: translateX(-50%) translateY(0) scale(1);
+    animation: dream-cloud 3.8s ease-in-out;
+}
+
+/* Мягкое дыхание облака */
+@keyframes dream-cloud {
+    0% {
+        opacity: 0;
+        filter: blur(8px);
+        transform: translateX(-50%) translateY(12px) scale(.88);
+    }
+    15% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateX(-50%) translateY(0) scale(1);
+    }
+    75% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateX(-50%) translateY(-2px) scale(1.02);
+    }
+    100% {
+        opacity: 0;
+        filter: blur(12px);
+        transform: translateX(-50%) translateY(-12px) scale(1.12);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kit-toast,
+    .kit-toast.kit-on {
+        animation: none;
+        transition: opacity .2s ease;
+    }
 }
   </style>
 </head>
