@@ -10,7 +10,6 @@ require_once $root . '/send_email/function.php';
 
 /*
  * Защита от параллельного запуска.
- * При завершении процесса блокировка освобождается автоматически.
  */
 $lockHandle = fopen(__DIR__ . '/.notifications_cron.lock', 'c');
 
@@ -46,7 +45,57 @@ try {
         $userId = (int)$settings['user_id'];
 
         try {
-            // Получаем актуальный email пользователя.
+            $now = time();
+
+            $stage = (int)$settings['throttle_stage'];
+
+            $lockedUntil = !empty($settings['locked_until'])
+                ? strtotime((string)$settings['locked_until'])
+                : 0;
+
+            /*
+             * Этап 1: часовая блокировка.
+             *
+             * Пока час не закончился — ничего не отправляем.
+             * После окончания часа разрешаем отправку.
+             */
+            $sendAfterHour = false;
+
+            if ($stage === 1) {
+                if ($lockedUntil > 0 && $now < $lockedUntil) {
+                    $skipped++;
+                    continue;
+                }
+
+                $sendAfterHour = true;
+            }
+
+            /*
+             * Этап 2: суточная блокировка.
+             */
+            if ($stage === 2) {
+                if ($lockedUntil > 0 && $now < $lockedUntil) {
+                    $skipped++;
+                    continue;
+                }
+
+                // Сутки закончились — разрешаем новый цикл.
+                $stmt = $db->prepare("
+                    UPDATE monitor_chat_notification_settings
+                    SET throttle_stage = 0,
+                        first_hour_mark = 0,
+                        locked_until = NULL
+                    WHERE user_id = ?
+                ");
+
+                $stmt->execute([$userId]);
+
+                $stage = 0;
+            }
+
+            /*
+             * Актуальный email пользователя.
+             */
             $stmt = $db->prepare("
                 SELECT user_email
                 FROM monitor_visitors
@@ -67,10 +116,6 @@ try {
 
             $lines = [];
 
-            $newUserCount = 0;
-            $publicCount = 0;
-            $privateCount = 0;
-
             /*
              * Новые участники.
              */
@@ -89,17 +134,15 @@ try {
                     $userId
                 ]);
 
-                $newUserCount = (int)$stmt->fetchColumn();
+                $count = (int)$stmt->fetchColumn();
 
-                if ($newUserCount > 0) {
-                    $lines[] = 'Новые участники: +' . $newUserCount;
+                if ($count > 0) {
+                    $lines[] = 'Новые участники: +' . $count;
                 }
             }
 
             /*
-             * Сообщения в общей группе.
-             * Только непрочитанные сообщения, появившиеся
-             * после последнего уведомления.
+             * Сообщения общей группы.
              */
             if ((int)$settings['public_messages'] === 1) {
                 $stmt = $db->prepare("
@@ -127,18 +170,15 @@ try {
                 ");
                 $stmt->execute([$userId, $publicCursor]);
 
-                $publicCount = (int)$stmt->fetchColumn();
+                $count = (int)$stmt->fetchColumn();
 
-                if ($publicCount > 0) {
-                    $lines[] = 'Сообщения в общую группу: +' . $publicCount;
+                if ($count > 0) {
+                    $lines[] = 'Сообщения в общую группу: +' . $count;
                 }
             }
 
             /*
              * Личные сообщения.
-             * Считаем все входящие сообщения от остальных пользователей,
-             * независимо от того, прочитаны они или нет.
-             * Повторно уже учтённые сообщения не считаем.
              */
             if ((int)$settings['private_messages'] === 1) {
                 $stmt = $db->prepare("
@@ -154,97 +194,44 @@ try {
                     (int)$settings['last_private_message_id']
                 ]);
 
-                $privateCount = (int)$stmt->fetchColumn();
+                $count = (int)$stmt->fetchColumn();
 
-                if ($privateCount > 0) {
-                    $lines[] = 'Личные сообщения: +' . $privateCount;
+                if ($count > 0) {
+                    $lines[] = 'Личные сообщения: +' . $count;
                 }
             }
 
-            // Нечего отправлять.
+            /*
+             * Нет новых событий.
+             */
             if (!$lines) {
+
+                // Час закончился, но событий нет.
+                // Начинаем суточную блокировку от окончания часа.
+                if ($sendAfterHour) {
+                    $nextUnlock = ($lockedUntil > 0 ? $lockedUntil : $now) + 86400;
+
+                    $stmt = $db->prepare("
+                        UPDATE monitor_chat_notification_settings
+                        SET throttle_stage = 2,
+                            first_hour_mark = 1,
+                            locked_until = ?
+                        WHERE user_id = ?
+                    ");
+
+                    $stmt->execute([
+                        date('Y-m-d H:i:s', $nextUnlock),
+                        $userId
+                    ]);
+                }
+
                 $skipped++;
                 continue;
             }
 
             /*
-             * Анти-DDoS / ограничение частоты писем.
-             *
-             * stage 0 — обычное состояние.
-             * stage 1 — ожидание окончания первого часа.
-             * stage 2 — ожидание окончания суток.
+             * Отправка письма.
              */
-            $now = time();
-
-            $lastSent = !empty($settings['last_sent_at'])
-                ? strtotime((string)$settings['last_sent_at'])
-                : 0;
-
-            $stage = (int)$settings['throttle_stage'];
-            $firstHourMark = (int)$settings['first_hour_mark'];
-
-            $lockedUntil = !empty($settings['locked_until'])
-                ? strtotime((string)$settings['locked_until'])
-                : 0;
-
-            $releasedStage = 0;
-
-            if ($lastSent > 0 && $now - $lastSent >= 86400) {
-                // Прошли сутки — отправляем и сбрасываем ограничение.
-                $releasedStage = 3;
-
-            } elseif ($stage > 0 && $lockedUntil > 0) {
-                if ($now < $lockedUntil) {
-                    $skipped++;
-                    continue;
-                }
-
-                // Срок блокировки истёк.
-                $releasedStage = $stage;
-
-            } elseif ($lastSent > 0 && $now - $lastSent < 3600) {
-                // Повторная отправка в течение часа:
-                // откладываем до окончания часа.
-                $unlock = $lastSent + 3600;
-
-                $stmt = $db->prepare("
-                    UPDATE monitor_chat_notification_settings
-                    SET throttle_stage = 1,
-                        locked_until = ?
-                    WHERE user_id = ?
-                ");
-                $stmt->execute([
-                    date('Y-m-d H:i:s', $unlock),
-                    $userId
-                ]);
-
-                $skipped++;
-                continue;
-
-            } elseif (
-                $lastSent > 0 &&
-                $firstHourMark === 1 &&
-                $now - $lastSent < 86400
-            ) {
-                // Уже было отложенное уведомление в течение часа:
-                // следующее разрешаем только через сутки.
-                $unlock = $lastSent + 86400;
-
-                $stmt = $db->prepare("
-                    UPDATE monitor_chat_notification_settings
-                    SET throttle_stage = 2,
-                        locked_until = ?
-                    WHERE user_id = ?
-                ");
-                $stmt->execute([
-                    date('Y-m-d H:i:s', $unlock),
-                    $userId
-                ]);
-
-                $skipped++;
-                continue;
-            }
-
             $subject = 'Уведомление Изнаночки Мира';
 
             $body = "В чате Изнаночки Мира изменения:\n\n"
@@ -266,7 +253,7 @@ try {
 
             /*
              * Письмо отправлено.
-             * Сохраняем позиции, чтобы не повторять старые события.
+             * Фиксируем обработанные события.
              */
             $lastNewUserId = (int)$settings['last_new_user_id'];
             $lastPublicId = (int)$settings['last_public_message_id'];
@@ -302,10 +289,21 @@ try {
                 $lastPrivateId = (int)$stmt->fetchColumn();
             }
 
-            if ($releasedStage === 1) {
-                $firstHourMark = 1;
-            } elseif ($releasedStage === 2 || $releasedStage === 3) {
-                $firstHourMark = 0;
+            /*
+             * После обычной отправки:
+             * блокировка на 1 час.
+             *
+             * После отправки по окончании часа:
+             * блокировка на 24 часа.
+             */
+            if ($sendAfterHour) {
+                $nextStage = 2;
+                $nextMark = 1;
+                $nextUnlock = $now + 86400;
+            } else {
+                $nextStage = 1;
+                $nextMark = 0;
+                $nextUnlock = $now + 3600;
             }
 
             $stmt = $db->prepare("
@@ -316,8 +314,8 @@ try {
                     last_private_message_id = ?,
                     last_sent_at = NOW(),
                     first_hour_mark = ?,
-                    throttle_stage = 0,
-                    locked_until = NULL
+                    throttle_stage = ?,
+                    locked_until = ?
                 WHERE user_id = ?
             ");
 
@@ -325,7 +323,9 @@ try {
                 $lastNewUserId,
                 $lastPublicId,
                 $lastPrivateId,
-                $firstHourMark,
+                $nextMark,
+                $nextStage,
+                date('Y-m-d H:i:s', $nextUnlock),
                 $userId
             ]);
 
