@@ -143,8 +143,11 @@ function render() {
     const m = byId(g, pr.male), f = byId(g, pr.female);
     const note = info.ok ? (info.mixed ? ' · смешанная' : '') : ` · ${info.why}`;
 
-    $('pairLine').innerHTML = `Пара ${SIDE[g.active].adj}: ${m ? `♂${m.age}` : '♂—'} + ${f ? `♀${f.age}` : '♀—'} · домики ${g.counter[g.active]}/3`
-      + (note ? `<span class="dim">${note}</span>` : '');
+   const steps = 3 - g.counter[g.active];
+const stepsText = steps === 1 ? 'ход' : steps === 2 || steps === 3 ? 'хода' : 'ходов';
+
+$('pairLine').innerHTML = `Пара ${SIDE[g.active].adj}: ${m ? `♂${m.age}` : '♂—'} + ${f ? `♀${f.age}` : '♀—'} · до нового участника ${steps} ${stepsText}`
+  + (note ? `<span class="dim">${note}</span>` : '');
   }
 
   const tm = new Map();
@@ -359,8 +362,19 @@ function logEvents(ev, turnNo, by) {
   for (const e of ev) {
     if (e.t === 'birth') {
       const action = sexText(e.kid, 'вырос', 'выросла');
+	  
+	  if(SIDE[e.kid.owner].name=='Алые'){
+		  var prinadleznost1 = 'алый';
+		  var prinadleznost2 = 'алая';
+	  }
+	  else{
+		  var prinadleznost1 = 'синий';
+		  var prinadleznost2 = 'синяя';
+		  
+	  }
+		  var prinadleznost = sexText(e.kid, prinadleznost1, prinadleznost2);
 
-      pushLog(`Ход ${turnNo} · ${SIDE[by].name}: ${action} ${sexSym(e.kid.sex)} (${ZONE[e.kid.zone].name}) — ${SIDE[e.kid.owner].name}${e.mixed ? ', жребий' : ''}`);
+      pushLog(`Ход ${turnNo} · ${SIDE[by].name}: ${action} ${prinadleznost} ${sexSym(e.kid.sex)} (${ZONE[e.kid.zone].name})${e.mixed ? ', жребий' : ''}`);
 
     } else if (e.t === 'pairBreak') {
       pushLog(`Ход ${turnNo}: рядом с парой ${SIDE[e.owner].adj} кто-то есть — домики сброшены`);
