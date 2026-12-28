@@ -184,11 +184,26 @@ export function assignPair(g, id) {
 // Победа: свои ♂ и ♀ в Центре с |Δвозраст| ≤ 7 (после хода и конца хода).
 export function checkWin(g) {
   if (g.outcome) return g.outcome;
-  const ms = g.participants.filter((p) => p.owner === g.active && p.zone === 4 && p.sex === 'm');
-  const fs = g.participants.filter((p) => p.owner === g.active && p.zone === 4 && p.sex === 'f');
-  for (const m of ms) for (const f of fs) {
-    if (Math.abs(m.age - f.age) <= RULE.pairGap) { g.outcome = 'win'; g.winner = g.active; return g.outcome; }
+
+  for (const owner of [1, 2]) {
+    const ms = g.participants.filter(
+      (p) => p.owner === owner && p.zone === 4 && p.sex === 'm'
+    );
+    const fs = g.participants.filter(
+      (p) => p.owner === owner && p.zone === 4 && p.sex === 'f'
+    );
+
+    for (const m of ms) {
+      for (const f of fs) {
+        if (Math.abs(m.age - f.age) <= RULE.pairGap) {
+          g.outcome = 'win';
+          g.winner = owner;
+          return g.outcome;
+        }
+      }
+    }
   }
+
   return g.outcome;
 }
 

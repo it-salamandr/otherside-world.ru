@@ -177,14 +177,14 @@ $('pairLine').innerHTML = `Пара ${SIDE[g.active].adj}: ${m ? `♂${m.age}` :
     }
   }
 
-  $('log').innerHTML = logs.slice(0, 3).map((s) => `<li>${s}</li>`).join('');
+  $('log').innerHTML = logs.map((s) => `<li>${s}</li>`).join('');
   $('title').hidden = scene !== 'title';
   $('win').hidden = scene !== 'over';
 }
 
 function pushLog(text) {
   logs.unshift(text);
-  if (logs.length > 12) logs.length = 12;
+  if (logs.length > 200) logs.length = 200;
 }
 
 // ---------- выбор и ход ----------

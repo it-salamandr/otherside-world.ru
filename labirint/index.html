@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ru">
 <head>
@@ -115,17 +114,21 @@
       pointer-events: none;
     }
 
+    /* Единое вертикальное выравнивание всех показателей */
+
     .hud-i {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+
       min-height: 32px;
       padding: 5px 10px;
 
       color: #64748b;
       font-size: 12px;
       font-weight: 500;
+      line-height: 1;
 
       background: rgba(255,255,255,.82);
       border: 1px solid rgba(148,163,184,.25);
@@ -133,10 +136,20 @@
       box-shadow: 0 2px 6px rgba(30,60,90,.05);
     }
 
+    .hud-i > span {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 !important;
+      line-height: 1;
+    }
+
     .hud-i b {
+      display: inline-flex;
+      align-items: center;
       color: #243b53;
       font-size: 14px;
       font-weight: 700;
+      line-height: 1;
       font-variant-numeric: tabular-nums;
     }
 
@@ -182,7 +195,6 @@
 
     .layout {
       position: relative;
-
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -199,7 +211,6 @@
 
     .side {
       order: 1;
-
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -209,7 +220,6 @@
       min-height: 0;
 
       padding: 10px;
-
       overflow: hidden;
 
       background: rgba(255,255,255,.84);
@@ -223,7 +233,6 @@
 
     .legend {
       order: 0;
-
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
@@ -261,17 +270,9 @@
       border-radius: 50%;
     }
 
-    .lg .sw.z1 {
-      background: var(--z1-tint);
-    }
-
-    .lg .sw.z2 {
-      background: var(--z2-tint);
-    }
-
-    .lg .sw.z3 {
-      background: var(--z3-tint);
-    }
+    .lg .sw.z1 { background: var(--z1-tint); }
+    .lg .sw.z2 { background: var(--z2-tint); }
+    .lg .sw.z3 { background: var(--z3-tint); }
 
     .lg .sw.z4 {
       background: var(--z4-tint);
@@ -294,7 +295,6 @@
 
     .board-wrap {
       order: 0;
-
       flex: 1 1 auto;
       min-height: 0;
       min-width: 0;
@@ -305,13 +305,10 @@
 
     .board {
       position: relative;
-
-      width: min(100%,  min(78vw, 58vh));
+      width: min(100%, min(78vw, 58vh));
       height: auto;
       aspect-ratio: 1 / 1;
-
       --s: min(100vw, 100vh);
-
       flex: none;
     }
 
@@ -336,17 +333,9 @@
       opacity: .55;
     }
 
-    .board svg .band.z1 {
-      stroke: var(--z1-tint);
-    }
-
-    .board svg .band.z2 {
-      stroke: var(--z2-tint);
-    }
-
-    .board svg .band.z3 {
-      stroke: var(--z3-tint);
-    }
+    .board svg .band.z1 { stroke: var(--z1-tint); }
+    .board svg .band.z2 { stroke: var(--z2-tint); }
+    .board svg .band.z3 { stroke: var(--z3-tint); }
 
     .board svg .ring {
       fill: none;
@@ -382,10 +371,8 @@
 
     .cell {
       position: absolute;
-
       width: 12%;
       aspect-ratio: 1 / 1;
-
       transform: translate(-50%, -50%);
       border-radius: 50%;
 
@@ -432,16 +419,12 @@
 
     .cell.target::before {
       content: "";
-
       position: absolute;
       inset: -13%;
-
       border-radius: 50%;
       pointer-events: none;
-
       border: 3px solid var(--color-success, #218358);
       background: rgba(33,131,88,.12);
-
       animation: breathe 1.5s ease-in-out infinite;
     }
 
@@ -465,9 +448,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .cell.target::before {
-        animation: none;
-      }
+      .cell.target::before { animation: none; }
     }
 
     /* Фишки */
@@ -475,38 +456,31 @@
     .tokens {
       position: relative;
       z-index: 1;
-
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-
       gap: 1px;
       width: 100%;
       height: 100%;
       padding: 2px;
-
       box-sizing: border-box;
       overflow: visible;
     }
 
     .tk {
       position: relative;
-
       display: inline-flex;
       align-items: center;
       gap: 1px;
-
       padding: 2px 3px;
       border-radius: 5px;
-
       color: #fff;
       font-size: calc(var(--s) * .027);
       line-height: 1;
       font-weight: 800;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
-
       box-shadow: 0 1px 2px rgba(28,32,36,.25);
     }
 
@@ -515,13 +489,8 @@
       font-weight: 700;
     }
 
-    .tk.s1 {
-      background: var(--side-1);
-    }
-
-    .tk.s2 {
-      background: var(--side-2);
-    }
+    .tk.s1 { background: var(--side-1); }
+    .tk.s2 { background: var(--side-2); }
 
     .tk.fresh {
       box-shadow: 0 0 0 2px #fff, 0 0 0 3px #d9a441;
@@ -537,20 +506,15 @@
       position: absolute;
       top: -6px;
       right: -5px;
-
       width: 12px;
       height: 12px;
-
       display: grid;
       place-items: center;
-
       border-radius: 50%;
       background: #fff7df;
       color: #8a5a00;
-
       font-size: 9px;
       line-height: 1;
-
       box-shadow: 0 0 0 1px #d9a441;
     }
 
@@ -559,34 +523,24 @@
       color: #fff;
     }
 
-    .cell.many .tokens {
-      transform: scale(.82);
-    }
-
-    .cell.many .tk.sel {
-      transform: scale(1.22);
-    }
+    .cell.many .tokens { transform: scale(.82); }
+    .cell.many .tk.sel { transform: scale(1.22); }
 
     /* Информация о паре и журнал */
 
     .pair-line {
       order: 2;
-
       width: 100%;
       min-width: 0;
       min-height: 16px;
-
       margin: 0;
       padding: 8px 10px;
-
       text-align: center;
       font-size: 12px;
       font-weight: 700;
       line-height: 1.4;
-
       color: var(--color-on-surface);
       overflow-wrap: anywhere;
-
       background: rgba(235,244,250,.8);
       border-radius: 10px;
     }
@@ -598,33 +552,25 @@
 
     .log {
       order: 3;
-
       list-style: none;
       margin: 0;
       padding: 8px 10px 8px 28px;
-
       width: 100%;
       max-width: 100%;
       min-width: 0;
       min-height: 0;
-
       display: block;
       flex: 1 1 auto;
-
       overflow-x: hidden;
       overflow-y: auto;
-
       overflow-wrap: anywhere;
       word-break: break-word;
       white-space: normal;
-
       font-size: 12px;
       line-height: 1.45;
       color: var(--color-muted);
-
       background: rgba(245,248,251,.9);
       border-radius: 10px;
-
       overscroll-behavior: contain;
     }
 
@@ -645,12 +591,10 @@
 
     .actions {
       order: 4;
-
       display: flex;
       justify-content: center;
       gap: 8px;
       flex-wrap: wrap;
-
       width: 100%;
       min-width: 0;
     }
@@ -658,21 +602,16 @@
     .gbtn {
       min-height: 46px;
       padding: 0 14px;
-
       border: 2px solid var(--color-outline-strong, #8b8d98);
       border-radius: 14px;
-
       background: var(--color-surface, #fff);
       color: var(--color-on-surface);
-
       font: 700 14px/1.15 var(--font-body);
       cursor: pointer;
-
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
@@ -708,6 +647,112 @@
       margin-top: 2px;
     }
 
+    /* Ссылки */
+
+    #telegram-link,
+    #profile-link {
+      display: inline-block;
+      padding: 5px 11px;
+      margin: 0 3px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color .25s ease, background .25s ease, border-color .25s ease;
+    }
+
+    #telegram-link {
+      color: black;
+      background: #397f861c;
+      border: 1px solid #69dcdc35;
+    }
+
+    #telegram-link:hover {
+      color: #c1ffff;
+      background: #397f8640;
+      border-color: #69dcdc88;
+    }
+
+    #profile-link {
+      color: black;
+      background: #5879a51c;
+      border: 1px solid #8daee035;
+    }
+
+    #profile-link:hover {
+      color: #e0ebff;
+      background: #5879a540;
+      border-color: #8daee088;
+    }
+
+    /* Модальное окно */
+
+    #profile-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      background: #030a16d9;
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #profile-modal.active { display: flex; }
+
+    #profile-modal .box {
+      max-width: 400px;
+      width: 100%;
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
+      padding: 28px 24px;
+      border: 1px solid #69dcdc55;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #142a38, #091722);
+      box-shadow: 0 15px 60px #0008;
+      text-align: center;
+      color: #d0dce3;
+    }
+
+    #profile-modal .title {
+      font-size: 21px;
+      color: #a5eeee;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    #profile-modal .message {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    #profile-modal .buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    #profile-modal button {
+      flex: 1;
+      min-width: 0;
+      padding: 12px;
+      border-radius: 9px;
+      border: 1px solid #69dcdc55;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    #profile-yes {
+      background: #397f86;
+      color: white;
+    }
+
+    #profile-no {
+      background: #ffffff0d;
+      color: #c5d5dc;
+    }
+
     /* Заставка и экран победы */
 
     #title.kit-over,
@@ -715,32 +760,26 @@
       position: absolute;
       z-index: 10;
       inset: 0;
-
       width: 100%;
       height: 100%;
       max-width: none;
       max-height: none;
       min-width: 0;
       min-height: 0;
-
       margin: 0;
       box-sizing: border-box;
-
       display: flex !important;
       flex-direction: column !important;
       align-items: center;
       justify-content: center;
-
       gap: 10px;
       padding:
         max(14px, env(safe-area-inset-top))
         max(14px, env(safe-area-inset-right))
         max(14px, env(safe-area-inset-bottom))
         max(14px, env(safe-area-inset-left));
-
       overflow-x: hidden;
       overflow-y: auto;
-
       text-align: center;
       overscroll-behavior: contain;
     }
@@ -767,16 +806,12 @@
 
     .game-emblem {
       display: block;
-
       width: min(410px, 58vw);
       max-width: 100%;
       max-height: 54dvh;
-
       height: auto;
       object-fit: contain;
-
       margin: 0 auto;
-
       filter: drop-shadow(0 5px 12px rgba(0,0,0,.14));
     }
 
@@ -784,39 +819,27 @@
     #win .ov-h {
       width: 100%;
       max-width: 100%;
-
       margin: 0;
-
       font: 800 clamp(23px, 5vw, 32px)/1.15 var(--font-heading);
       letter-spacing: -.5px;
-
       color: var(--color-on-surface);
       text-align: center;
-
       overflow-wrap: anywhere;
     }
 
     .ov-p {
       width: 100%;
       max-width: 340px;
-
       margin: 0;
-
       font: 500 13px/1.5 var(--font-body);
       color: var(--color-on-surface);
-
       text-align: center;
       overflow-wrap: anywhere;
       white-space: normal;
     }
 
-    .ov-p b.al {
-      color: var(--side-1);
-    }
-
-    .ov-p b.si {
-      color: var(--side-2);
-    }
+    .ov-p b.al { color: var(--side-1); }
+    .ov-p b.si { color: var(--side-2); }
 
     #title .ov-keys {
       color: var(--color-muted);
@@ -839,7 +862,6 @@
       z-index: 6;
       left: 0;
       top: 0;
-
       pointer-events: none;
       transform: translate(-50%, -50%) scale(1.4);
     }
@@ -862,24 +884,17 @@
 
       .side {
         order: 0;
-
         flex: 0 1 360px;
         width: min(42%, 360px);
         max-width: 360px;
-
         min-width: 0;
         min-height: 0;
-
         padding: 40px 12px 12px;
-
         justify-content: center;
         gap: 8px;
       }
 
-      .legend {
-        justify-content: flex-start;
-      }
-
+      .legend,
       .legend2 {
         justify-content: flex-start;
       }
@@ -890,12 +905,10 @@
       }
 
       .board {
-        width: min(100%,  min(72vh,  calc(100vw - 400px)));
+        width: min(100%, min(72vh, calc(100vw - 400px)));
       }
 
-      .pair-line {
-        text-align: left;
-      }
+      .pair-line { text-align: left; }
 
       .log {
         flex: 1 1 0;
@@ -907,9 +920,7 @@
         justify-content: flex-start;
       }
 
-      .actions .gbtn {
-        width: 100%;
-      }
+      .actions .gbtn { width: 100%; }
     }
 
     @media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
@@ -918,13 +929,8 @@
         padding-top: 36px;
       }
 
-      .legend {
-        padding: 5px 7px;
-      }
-
-      .legend2 {
-        display: none;
-      }
+      .legend { padding: 5px 7px; }
+      .legend2 { display: none; }
 
       .gbtn {
         min-height: 40px;
@@ -932,17 +938,14 @@
         padding: 0 8px;
       }
 
-      .pair-line {
-        padding: 5px 8px;
-      }
+      .pair-line { padding: 5px 8px; }
     }
 
     /* Узкие мобильные экраны */
 
     @media (max-width: 599px) {
-      .kit-game .kit-fs {
-        display: none !important;
-      }
+      .kit-game .kit-fs, .side .legend, .actions > center { display: none !important; }
+      
 
       .kit-game .kit-hud,
       .kit-fs-on .kit-game .kit-hud {
@@ -959,9 +962,7 @@
         gap: 3px;
       }
 
-      .hud-i b {
-        font-size: 12px;
-      }
+      .hud-i b { font-size: 12px; }
 
       .layout {
         padding-top: 43px;
@@ -974,7 +975,7 @@
       }
 
       .board {
-        width: min(100%,  min(72vw, 48vh));
+        width: min(100%, min(72vw, 48vh));
       }
 
       .side {
@@ -983,6 +984,9 @@
         max-height: min(38vh, 300px);
         padding: 8px;
         gap: 6px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
       }
 
       .side .legend {
@@ -997,18 +1001,9 @@
         font-size: 10px;
       }
 
-      .side .legend2 {
-        display: none;
-      }
-
-      .side .pair-line {
-        padding: 6px 8px;
-        font-size: 11px;
-      }
-
-      .side .log {
-        display: none;
-      }
+      .side .legend2 { display: none; }
+      .side .pair-line { padding: 6px 8px; font-size: 11px; }
+      .side .log { display: none; }
 
       .side .actions {
         flex-direction: row;
@@ -1021,6 +1016,28 @@
         width: auto;
         min-height: 42px;
         padding: 5px 8px;
+        font-size: 12px;
+      }
+
+      .side .actions > center {
+        display: flex;
+        flex: 0 0 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        width: 100%;
+        max-width: 100%;
+        padding: 5px 0 !important;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .side .actions > center a {
+        display: inline-block;
+        padding: 5px 7px;
+        margin: 0;
+        white-space: nowrap;
         font-size: 12px;
       }
 
@@ -1060,13 +1077,9 @@
         font-size: 9px;
       }
 
-      .hud-i b {
-        font-size: 11px;
-      }
+      .hud-i b { font-size: 11px; }
 
-      .side {
-        padding: 6px;
-      }
+      .side { padding: 6px; }
 
       .side .actions .gbtn {
         flex-basis: 120px;
@@ -1084,12 +1097,10 @@
         max-height: 18dvh;
       }
 
-      .ov-p {
-        font-size: 11px;
-      }
+      .ov-p { font-size: 11px; }
     }
 
-    /* Низкие экраны: заставка прокручивается, ничего не обрезается */
+    /* Низкие экраны */
 
     @media (max-height: 520px) {
       #title.kit-over,
@@ -1106,9 +1117,7 @@
       }
 
       #title .ov-h,
-      #win .ov-h {
-        font-size: 22px;
-      }
+      #win .ov-h { font-size: 22px; }
 
       .ov-p {
         font-size: 11px;
@@ -1116,125 +1125,124 @@
       }
 
       #title .gbtn-big,
-      #win .gbtn-big {
-        min-height: 42px;
-      }
+      #win .gbtn-big { min-height: 42px; }
     }
-	/* Цветовая индикация активного игрока */
 
-.kit-game {
-  transition: background-image .65s ease;
-}
+    /* Цветовая индикация активного игрока */
 
-.kit-game.turn-red {
-  background-image:
-    linear-gradient(rgba(194, 37, 92, .19), rgba(194, 37, 92, .19)),
-    url("./modules/puti.png");
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-}
+    .kit-game { transition: background-image .65s ease; }
 
-.kit-game.turn-blue {
-  background-image:
-    linear-gradient(rgba(28, 100, 242, .19), rgba(28, 100, 242, .19)),
-    url("./modules/puti.png");
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-}
+    .kit-game.turn-red {
+      background-image:
+        linear-gradient(rgba(194, 37, 92, .19), rgba(194, 37, 92, .19)),
+        url("./modules/puti.png");
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
 
-/* Облачные уведомления */
-.kit-toast {
-    position: fixed;
-    z-index: 9999;
-    left: 50%;
-    top: calc(max(12px, env(safe-area-inset-top)) + 56px);
-    transform: translateX(-50%) translateY(8px) scale(.92);
+    .kit-game.turn-blue {
+      background-image:
+        linear-gradient(rgba(28, 100, 242, .19), rgba(28, 100, 242, .19)),
+        url("./modules/puti.png");
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
 
-    box-sizing: border-box;
-    width: max-content;
-    max-width: min(360px, calc(100vw - 36px));
-    padding: 18px 26px;
+    /* Облачные уведомления */
 
-    border: 1px solid rgba(255, 255, 255, .9);
-    border-radius: 48% 52% 46% 54% / 54% 44% 56% 46%;
-
-    background:
+    .kit-toast {
+      position: fixed;
+      z-index: 9999;
+      left: 50%;
+      top: calc(max(12px, env(safe-area-inset-top)) + 56px);
+      transform: translateX(-50%) translateY(8px) scale(.92);
+      box-sizing: border-box;
+      width: max-content;
+      max-width: min(360px, calc(100vw - 36px));
+      padding: 18px 26px;
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 48% 52% 46% 54% / 54% 44% 56% 46%;
+      background:
         radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.98), transparent 65%),
         linear-gradient(135deg, rgba(224, 242, 255, .96), rgba(239, 230, 255, .96));
-
-    color: #53617e;
-    font: 600 15px/1.5 system-ui, sans-serif;
-    text-align: center;
-    text-wrap: pretty;
-
-    box-shadow:
+      color: #53617e;
+      font: 600 15px/1.5 system-ui, sans-serif;
+      text-align: center;
+      text-wrap: pretty;
+      box-shadow:
         0 8px 30px rgba(145, 165, 220, .2),
         inset 0 2px 8px rgba(255,255,255,.9);
-
-    pointer-events: none;
-    opacity: 0;
-    visibility: hidden;
-    filter: blur(5px);
-
-    transition:
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      filter: blur(5px);
+      transition:
         opacity .65s ease,
         transform .65s ease,
         filter .65s ease,
         visibility .65s;
-}
+    }
 
-/* Появление облака */
-.kit-toast.kit-on {
-    opacity: 1;
-    visibility: visible;
-    filter: blur(0);
-    transform: translateX(-50%) translateY(0) scale(1);
-    animation: dream-cloud 3.8s ease-in-out;
-}
+    .kit-toast.kit-on {
+      opacity: 1;
+      visibility: visible;
+      filter: blur(0);
+      transform: translateX(-50%) translateY(0) scale(1);
+      animation: dream-cloud 3.8s ease-in-out;
+    }
 
-/* Мягкое дыхание облака */
-@keyframes dream-cloud {
-    0% {
+    @keyframes dream-cloud {
+      0% {
         opacity: 0;
         filter: blur(8px);
         transform: translateX(-50%) translateY(12px) scale(.88);
-    }
-    15% {
+      }
+      15% {
         opacity: 1;
         filter: blur(0);
         transform: translateX(-50%) translateY(0) scale(1);
-    }
-    75% {
+      }
+      75% {
         opacity: 1;
         filter: blur(0);
         transform: translateX(-50%) translateY(-2px) scale(1.02);
-    }
-    100% {
+      }
+      100% {
         opacity: 0;
         filter: blur(12px);
         transform: translateX(-50%) translateY(-12px) scale(1.12);
+      }
     }
-}
 
-@media (prefers-reduced-motion: reduce) {
-    .kit-toast,
-    .kit-toast.kit-on {
+    @media (prefers-reduced-motion: reduce) {
+      .kit-toast,
+      .kit-toast.kit-on {
         animation: none;
         transition: opacity .2s ease;
+      }
     }
-}
 
-.sex-symbol {
-    font-size: 1.5em; /* размер самого символа */
-    display: inline-block;
-    transition: transform .8s ease;
-    transform-origin: center;
-}
+    .sex-symbol {
+      font-size: 1.5em;
+      display: inline-block;
+      transition: transform .8s ease;
+      transform-origin: center;
+    }
 
-.sex-symbol:active {
-    transform: scale(1.6);
+    .sex-symbol:active {
+      transform: scale(1.6);
+    }
+	.dot {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    font-style: normal;
+    vertical-align: middle;
 }
   </style>
 </head>
@@ -1243,16 +1251,27 @@
   <main class="kit-game" id="app">
 
     <header class="kit-hud" aria-label="Состояние партии">
-      <span class="hud-i"><b id="hudTurn" style="
-    padding-bottom: 1px;
-">Ход 1</b><span id="hudActive" style="padding-top: 0px;">
-        <i class="dot s1"></i>
-        <span id="hudActiveName">Алые</span>
-      </span></span>
-      
-      <span class="hud-i"><span style="padding-top: 4px;">Население</span> <b id="hudPop">4</b></span>
-      <span class="hud-i" style='display:none;'>выр. <b id="hudBorn">0</b></span>
-      <span class="hud-i"><span style="padding-top: 4px;">Завербовано</span> <b id="hudRecr">0</b></span>
+      <span class="hud-i">
+        <b id="hudTurn">Ход 1</b>
+        <span id="hudActive">
+          <i class="dot s1" style="color:white">♛</i>
+          <span style="display:none;" id="hudActiveName">Алые</span>
+        </span>
+      </span>
+
+      <span class="hud-i">
+        <span>Население</span>
+        <b id="hudPop">4</b>
+      </span>
+
+      <span class="hud-i" style="display:none;">
+        выр. <b id="hudBorn">0</b>
+      </span>
+
+      <span class="hud-i">
+        <span>Завербовано</span>
+        <b id="hudRecr">0</b>
+      </span>
     </header>
 
     <div class="kit-stage" id="stage">
@@ -1262,11 +1281,11 @@
         <div class="side">
 
           <p class="legend">
-            <span class="lg"><i class="sw z1"></i>Периферия · 1</span>
-            <span class="lg"><i class="sw z2"></i>Средний круг · 2</span>
-            <span class="lg"><i class="sw z3"></i>Ближний круг · 3</span>
-            <span class="lg"><i class="sw z4"></i>Центр</span>
-          </p>
+    <span class="lg"><i class="sw z1"></i>Периферия — отбор участников</span>
+    <span class="lg"><i class="sw z2"></i>Средний круг — образование смешанных пар</span>
+    <span class="lg"><i class="sw z3"></i>Ближний круг — вербовка участников</span>
+    <span class="lg"><i class="sw z4"></i>Центр — завершение игры</span>
+</p>
 
           <p class="legend legend2">
             <span class="lg"><i class="ln gate"></i>ворота — шаг</span>
@@ -1278,44 +1297,8 @@
 
           <ol class="log" id="log" aria-live="polite"></ol>
 
-<style>#telegram-link,
-#profile-link {
-    display: inline-block;
-    padding: 5px 11px;
-    margin: 0 3px;
-    border-radius: 7px;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
-    transition: color .25s ease, background .25s ease, border-color .25s ease;
-}
-
-/* Чат */
-#telegram-link {
-    color: black;
-    background: #397f861c;
-    border: 1px solid #69dcdc35;
-}
-
-#telegram-link:hover {
-    color: #c1ffff;
-    background: #397f8640;
-    border-color: #69dcdc88;
-}
-
-/* Профиль */
-#profile-link {
-    color: black;
-    background: #5879a51c;
-    border: 1px solid #8daee035;
-}
-
-#profile-link:hover {
-    color: #e0ebff;
-    background: #5879a540;
-    border-color: #8daee088;
-}</style>
           <div class="actions">
+
             <button class="gbtn" id="btnPair" type="button">
               Закрепить пару для новых участников <kbd>B</kbd>
             </button>
@@ -1323,103 +1306,14 @@
             <button class="gbtn gbtn-main" id="btnEnd" type="button">
               Завершить ход <kbd>E</kbd>
             </button>
-			
-			<center style="padding:0px">
-        Посл. версия 1.0 |
-        <a target="_blank" href="/chat.html" id="telegram-link">💬Чат</a> |
-<a href="./profile.html" id="profile-link" class="a_info2">🔐Ваш профиль</a>
 
-<style>
-#profile-modal{display:none;position:fixed;inset:0;z-index:99999;background:#030a16d9;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
-#profile-modal.active{display:flex}
-#profile-modal .box{max-width:400px;width:100%;padding:28px 24px;border:1px solid #69dcdc55;border-radius:18px;background:linear-gradient(145deg,#142a38,#091722);box-shadow:0 15px 60px #0008;text-align:center;color:#d0dce3}
-#profile-modal .title{font-size:21px;color:#a5eeee;margin-bottom:15px;font-weight:600}
-#profile-modal .message{font-size:14px;line-height:1.6}
-#profile-modal .buttons{display:flex;gap:12px;margin-top:24px}
-#profile-modal button{flex:1;padding:12px;border-radius:9px;border:1px solid #69dcdc55;cursor:pointer;font-size:14px}
-#profile-yes{background:#397f86;color:white}
-#profile-no{background:#ffffff0d;color:#c5d5dc}
-</style>
+            <center style="padding:0px">
+              Посл. версия 1.0 |
+              <a target="_blank" href="/chat.html" id="telegram-link">💬Чат</a> |
+              <a href="./profile.html" id="profile-link" class="a_info2">🔐Ваш профиль</a>
+            </center>
 
-<div id="profile-modal">
-    <div class="box">
-        <div id="profile-icon" style="font-size:32px;margin-bottom:12px">🔐</div>
-        <div class="title">Подтверждение</div>
-        <div class="message" id="profile-message"></div>
-        <div class="buttons">
-            <button id="profile-yes">Да, продолжить</button>
-            <button id="profile-no">Нет</button>
-        </div>
-    </div>
-</div>
-
-<script>
-(function(){
-    var modal = document.getElementById('profile-modal');
-    var message = document.getElementById('profile-message');
-    var icon = document.getElementById('profile-icon');
-    var yes = document.getElementById('profile-yes');
-    var no = document.getElementById('profile-no');
-
-    var currentLink = null;
-
-    var profileLink = document.getElementById('profile-link');
-    var telegramLink = document.getElementById('telegram-link');
-
-    profileLink.addEventListener('click', function(e){
-        e.preventDefault();
-
-        currentLink = profileLink;
-        icon.textContent = '🔐';
-
-        message.textContent = 'Переходя к авторизации, вы соглашаетесь на обработку персональных данных, необходимых для идентификации посетителя и сохранения выбранных параметров профиля. Продолжим?';
-
-        modal.classList.add('active');
-    });
-
-    telegramLink.addEventListener('click', function(e){
-        e.preventDefault();
-
-        currentLink = telegramLink;
-        icon.textContent = '💬';
-
-        message.textContent = 'Ваши сообщения будут сохранены в зашифрованном формате. Продолжим?';
-
-        modal.classList.add('active');
-    });
-
-    yes.onclick = function(){
-        if (!currentLink) return;
-
-        var link = currentLink;
-        currentLink = null;
-
-        modal.classList.remove('active');
-
-        if (link === telegramLink) {
-            window.open(link.href, '_blank');
-        } else {
-            location.href = link.href;
-        }
-    };
-
-    no.onclick = function(){
-        currentLink = null;
-        modal.classList.remove('active');
-    };
-
-    modal.addEventListener('click', function(e){
-        if(e.target === modal){
-            currentLink = null;
-            modal.classList.remove('active');
-        }
-    });
-})();
-</script>
-    </center>
-			
           </div>
-
         </div>
 
         <div class="board-wrap">
@@ -1478,50 +1372,127 @@
     </div>
   </main>
 
+  <!-- Модальное окно вынесено за пределы игрового блока -->
+
+  <div id="profile-modal">
+    <div class="box">
+      <div id="profile-icon" style="font-size:32px;margin-bottom:12px">🔐</div>
+      <div class="title">Подтверждение</div>
+      <div class="message" id="profile-message"></div>
+      <div class="buttons">
+        <button id="profile-yes">Да, продолжить</button>
+        <button id="profile-no">Нет</button>
+      </div>
+    </div>
+  </div>
+
   <div class="ghost" id="ghost" hidden></div>
 
   <script src="./modules/kit.js"></script>
   <script type="module" src="./modules/main.js"></script>
-  
+
   <script>
-(() => {
-    const app = document.getElementById('app');
-    const btnStart = document.getElementById('btnStart');
-    const activeName = document.getElementById('hudActiveName');
+  (function(){
+      var modal = document.getElementById('profile-modal');
+      var message = document.getElementById('profile-message');
+      var icon = document.getElementById('profile-icon');
+      var yes = document.getElementById('profile-yes');
+      var no = document.getElementById('profile-no');
 
-    if (!app || !btnStart || !activeName) return;
+      var currentLink = null;
 
-    let gameStarted = false;
+      var profileLink = document.getElementById('profile-link');
+      var telegramLink = document.getElementById('telegram-link');
 
-    function updateTurnBackground() {
-        if (!gameStarted) return;
+      profileLink.addEventListener('click', function(e){
+          e.preventDefault();
 
-        const player = activeName.textContent.trim().toLowerCase();
+          currentLink = profileLink;
+          icon.textContent = '🔐';
 
-        app.classList.remove('turn-red', 'turn-blue');
+          message.textContent = 'Переходя к авторизации, вы соглашаетесь на обработку персональных данных, необходимых для идентификации посетителя и сохранения выбранных параметров профиля. Продолжим?';
 
-        if (player.includes('алые') || player.includes('красные')) {
-            app.classList.add('turn-red');
-        } else if (player.includes('синие') || player.includes('синий')) {
-            app.classList.add('turn-blue');
-        }
-    }
+          modal.classList.add('active');
+      });
 
-    btnStart.addEventListener('click', () => {
-        gameStarted = true;
+      telegramLink.addEventListener('click', function(e){
+          e.preventDefault();
 
-        requestAnimationFrame(updateTurnBackground);
-    });
+          currentLink = telegramLink;
+          icon.textContent = '💬';
 
-    const observer = new MutationObserver(updateTurnBackground);
+          message.textContent = 'Ваши сообщения будут сохранены в зашифрованном формате. Продолжим?';
 
-    observer.observe(activeName, {
-        childList: true,
-        characterData: true,
-        subtree: true
-    });
-})();
-</script>
+          modal.classList.add('active');
+      });
+
+      yes.onclick = function(){
+          if (!currentLink) return;
+
+          var link = currentLink;
+          currentLink = null;
+
+          modal.classList.remove('active');
+
+          if (link === telegramLink) {
+              window.open(link.href, '_blank');
+          } else {
+              location.href = link.href;
+          }
+      };
+
+      no.onclick = function(){
+          currentLink = null;
+          modal.classList.remove('active');
+      };
+
+      modal.addEventListener('click', function(e){
+          if(e.target === modal){
+              currentLink = null;
+              modal.classList.remove('active');
+          }
+      });
+  })();
+  </script>
+
+  <script>
+  (() => {
+      const app = document.getElementById('app');
+      const btnStart = document.getElementById('btnStart');
+      const activeName = document.getElementById('hudActiveName');
+
+      if (!app || !btnStart || !activeName) return;
+
+      let gameStarted = false;
+
+      function updateTurnBackground() {
+          if (!gameStarted) return;
+
+          const player = activeName.textContent.trim().toLowerCase();
+
+          app.classList.remove('turn-red', 'turn-blue');
+
+          if (player.includes('алые') || player.includes('красные')) {
+              app.classList.add('turn-red');
+          } else if (player.includes('синие') || player.includes('синий')) {
+              app.classList.add('turn-blue');
+          }
+      }
+
+      btnStart.addEventListener('click', () => {
+          gameStarted = true;
+          requestAnimationFrame(updateTurnBackground);
+      });
+
+      const observer = new MutationObserver(updateTurnBackground);
+
+      observer.observe(activeName, {
+          childList: true,
+          characterData: true,
+          subtree: true
+      });
+  })();
+  </script>
 
   <!-- monitor -->
   <script src="https://otherside-world.ru/monitor/js/monitor.js"></script>
