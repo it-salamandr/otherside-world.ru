@@ -99,7 +99,7 @@
       flex-wrap: wrap;
       gap: 6px;
 
-      padding: 3px 8px;
+      padding: 3px 13px;
       border-radius: 18px;
 
       font-size: 12px;
@@ -1243,14 +1243,16 @@
   <main class="kit-game" id="app">
 
     <header class="kit-hud" aria-label="Состояние партии">
-      <span class="hud-i"><b id="hudTurn">Ход 1</b><span id="hudActive" style="padding-top: 3px;">
+      <span class="hud-i"><b id="hudTurn" style="
+    padding-bottom: 1px;
+">Ход 1</b><span id="hudActive" style="padding-top: 0px;">
         <i class="dot s1"></i>
         <span id="hudActiveName">Алые</span>
       </span></span>
       
-      <span class="hud-i">Население <b id="hudPop">4</b></span>
+      <span class="hud-i"><span style="padding-top: 4px;">Население</span> <b id="hudPop">4</b></span>
       <span class="hud-i" style='display:none;'>выр. <b id="hudBorn">0</b></span>
-      <span class="hud-i">Завербовано <b id="hudRecr">0</b></span>
+      <span class="hud-i"><span style="padding-top: 4px;">Завербовано</span> <b id="hudRecr">0</b></span>
     </header>
 
     <div class="kit-stage" id="stage">
@@ -1269,7 +1271,7 @@
           <p class="legend legend2">
             <span class="lg"><i class="ln gate"></i>ворота — шаг</span>
             <span class="lg"><i class="ln thread"></i>нить — гибель</span>
-            <span class="lg">Δ неизвестный трамплин — больше 2-х шагов</span>
+            <span class="lg">Δ неизвестный трамплин — больше 2-х шагов или обход нитей</span>
           </p>
 
           <p class="pair-line" id="pairLine"></p>
