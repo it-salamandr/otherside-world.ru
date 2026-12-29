@@ -46,6 +46,7 @@ try {
 
         try {
             $now = time();
+            $checkUntil = date('Y-m-d H:i:s', $now);
 
             $stage = (int)$settings['throttle_stage'];
 
@@ -55,9 +56,6 @@ try {
 
             /*
              * Этап 1: часовая блокировка.
-             *
-             * Пока час не закончился — ничего не отправляем.
-             * После окончания часа разрешаем отправку.
              */
             $sendAfterHour = false;
 
@@ -79,7 +77,6 @@ try {
                     continue;
                 }
 
-                // Сутки закончились — разрешаем новый цикл.
                 $stmt = $db->prepare("
                     UPDATE monitor_chat_notification_settings
                     SET throttle_stage = 0,
@@ -105,6 +102,7 @@ try {
                 ORDER BY last_activity DESC
                 LIMIT 1
             ");
+
             $stmt->execute([$userId]);
 
             $email = trim((string)$stmt->fetchColumn());
@@ -113,43 +111,87 @@ try {
                 $skipped++;
                 continue;
             }
-			
-			/*
- * Если пользователь был активен именно в чате
- * за последние 15 минут — пропускаем уведомление.
- */
-$stmt = $db->prepare("
-    SELECT 1
-    FROM monitor_chat_sessions
-    WHERE user_id = ?
-      AND updated_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)
-    LIMIT 1
-");
 
-$stmt->execute([$userId]);
+            /*
+             * Последняя активность пользователя в чате.
+             *
+             * У пользователя может быть несколько сессий.
+             * Берём самую свежую дату.
+             */
+            $stmt = $db->prepare("
+                SELECT MAX(updated_at)
+                FROM monitor_chat_sessions
+                WHERE user_id = ?
+            ");
 
-if ($stmt->fetchColumn()) {
-    $skipped++;
-    continue;
-}
+            $stmt->execute([$userId]);
+
+            $lastChatActivity = $stmt->fetchColumn();
+
+            /*
+             * Если сессий нет:
+             * используем last_sent_at.
+             * При отсутствии даты берём текущее время.
+             */
+            if (empty($lastChatActivity)) {
+                $lastChatActivity = $settings['last_sent_at'] ?? null;
+            }
+
+            if (empty($lastChatActivity)) {
+                $lastChatActivity = $checkUntil;
+            }
+
+            $lastChatActivity = (string)$lastChatActivity;
+            $lastChatTimestamp = strtotime($lastChatActivity);
+
+            if ($lastChatTimestamp === false) {
+                $lastChatTimestamp = $now;
+                $lastChatActivity = $checkUntil;
+            }
+
+            /*
+             * Пользователь активен в чате:
+             * уведомления не отправляем.
+             */
+            if ($lastChatTimestamp >= ($now - 900)) {
+                $skipped++;
+                continue;
+            }
 
             $lines = [];
 
             /*
+             * Снимок максимального ID нового участника.
+             * Новые ID после этого снимка останутся
+             * для следующего запуска.
+             */
+            $newUserUpperId = (int)$db->query("
+                SELECT COALESCE(MAX(user_id), 0)
+                FROM monitor_visitors
+                WHERE user_id > 0
+            ")->fetchColumn();
+
+            /*
              * Новые участники.
+             *
+             * Определяются только по user_id.
+             * last_activity здесь не используется.
              */
             if ((int)$settings['new_users'] === 1) {
                 $stmt = $db->prepare("
                     SELECT COUNT(DISTINCT user_id)
                     FROM monitor_visitors
                     WHERE user_id > ?
+                      AND user_id <= ?
                       AND user_id > 0
                       AND user_id <> ?
                       AND user_email IS NOT NULL
                       AND user_email <> ''
                 ");
+
                 $stmt->execute([
                     (int)$settings['last_new_user_id'],
+                    $newUserUpperId,
                     $userId
                 ]);
 
@@ -162,15 +204,20 @@ if ($stmt->fetchColumn()) {
 
             /*
              * Сообщения общей группы.
+             *
+             * Учитываем только сообщения:
+             * - после последней активности в чате;
+             * - после последнего прочитанного ID;
+             * - после последнего обработанного уведомления.
              */
             if ((int)$settings['public_messages'] === 1) {
                 $stmt = $db->prepare("
-                    SELECT COALESCE(last_read_id, 0)
+                    SELECT COALESCE(MAX(last_read_id), 0)
                     FROM monitor_chat_reads
                     WHERE user_id = ?
                       AND dialog_id = 0
-                    LIMIT 1
                 ");
+
                 $stmt->execute([$userId]);
 
                 $lastReadId = (int)$stmt->fetchColumn();
@@ -186,8 +233,16 @@ if ($stmt->fetchColumn()) {
                     WHERE recipient_id = 0
                       AND sender_id <> ?
                       AND id > ?
+                      AND created_at > ?
+                      AND created_at <= ?
                 ");
-                $stmt->execute([$userId, $publicCursor]);
+
+                $stmt->execute([
+                    $userId,
+                    $publicCursor,
+                    $lastChatActivity,
+                    $checkUntil
+                ]);
 
                 $count = (int)$stmt->fetchColumn();
 
@@ -198,19 +253,34 @@ if ($stmt->fetchColumn()) {
 
             /*
              * Личные сообщения.
+             *
+             * dialog_id в monitor_chat_reads равен sender_id.
+             * Проверяем курсор прочтения отдельно для каждого отправителя.
              */
             if ((int)$settings['private_messages'] === 1) {
                 $stmt = $db->prepare("
                     SELECT COUNT(*)
-                    FROM monitor_chat_messages
-                    WHERE recipient_id = ?
-                      AND sender_id <> ?
-                      AND id > ?
+                    FROM monitor_chat_messages m
+                    LEFT JOIN monitor_chat_reads r
+                        ON r.user_id = ?
+                       AND r.dialog_id = m.sender_id
+                    WHERE m.recipient_id = ?
+                      AND m.sender_id <> ?
+                      AND m.id > GREATEST(
+                          COALESCE(r.last_read_id, 0),
+                          ?
+                      )
+                      AND m.created_at > ?
+                      AND m.created_at <= ?
                 ");
+
                 $stmt->execute([
                     $userId,
                     $userId,
-                    (int)$settings['last_private_message_id']
+                    $userId,
+                    (int)$settings['last_private_message_id'],
+                    $lastChatActivity,
+                    $checkUntil
                 ]);
 
                 $count = (int)$stmt->fetchColumn();
@@ -225,8 +295,6 @@ if ($stmt->fetchColumn()) {
              */
             if (!$lines) {
 
-                // Час закончился, но событий нет.
-                // Начинаем суточную блокировку от окончания часа.
                 if ($sendAfterHour) {
                     $nextUnlock = ($lockedUntil > 0 ? $lockedUntil : $now) + 86400;
 
@@ -278,34 +346,64 @@ if ($stmt->fetchColumn()) {
             $lastPublicId = (int)$settings['last_public_message_id'];
             $lastPrivateId = (int)$settings['last_private_message_id'];
 
+            /*
+             * Новые участники:
+             * фиксируем только ID из сделанного снимка.
+             */
             if ((int)$settings['new_users'] === 1) {
-                $lastNewUserId = (int)$db->query("
-                    SELECT COALESCE(MAX(user_id), 0)
-                    FROM monitor_visitors
-                    WHERE user_id > 0
-                ")->fetchColumn();
+                $lastNewUserId = max(
+                    $lastNewUserId,
+                    $newUserUpperId
+                );
             }
 
+            /*
+             * Общие сообщения:
+             * фиксируем максимальный ID до контрольного времени.
+             */
             if ((int)$settings['public_messages'] === 1) {
                 $stmt = $db->prepare("
                     SELECT COALESCE(MAX(id), 0)
                     FROM monitor_chat_messages
                     WHERE recipient_id = 0
                       AND sender_id <> ?
+                      AND created_at <= ?
                 ");
-                $stmt->execute([$userId]);
-                $lastPublicId = (int)$stmt->fetchColumn();
+
+                $stmt->execute([
+                    $userId,
+                    $checkUntil
+                ]);
+
+                $lastPublicId = max(
+                    $lastPublicId,
+                    (int)$stmt->fetchColumn()
+                );
             }
 
+            /*
+             * Личные сообщения:
+             * фиксируем максимальный ID до контрольного времени.
+             */
             if ((int)$settings['private_messages'] === 1) {
                 $stmt = $db->prepare("
                     SELECT COALESCE(MAX(id), 0)
                     FROM monitor_chat_messages
                     WHERE recipient_id = ?
                       AND sender_id <> ?
+                      AND created_at <= ?
                 ");
-                $stmt->execute([$userId, $userId]);
-                $lastPrivateId = (int)$stmt->fetchColumn();
+
+                $stmt->execute([
+                    $userId,
+                    $userId,
+                    $checkUntil
+                ]);
+
+                $lastPrivateId = max(
+                    $lastPrivateId,
+                    (int)$stmt->fetchColumn()
+                );
             }
 
             /*
