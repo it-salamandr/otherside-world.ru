@@ -3039,7 +3039,14 @@ for (let index = 0; index < letters.length; index++) {
         
 
     <div class="ns-input-row">
-        <input type="date" class="ns-name-input ns-birth-date" aria-label="Дата рождения">
+        <input 
+    type="text" 
+    class="ns-name-input ns-birth-date" 
+    placeholder="ДД.ММ.ГГГГ" 
+    inputmode="numeric" 
+    maxlength="10"
+    aria-label="Дата рождения"
+>
         <button type="button" class="ns-button ns-guild-button">Определить мою гильдию</button>
     </div>
 
@@ -3823,16 +3830,43 @@ for (let index = 0; index < letters.length; index++) {
             final:'Твоё ремесло — обнаруживать неизведанное. Пока одни осваивают уже известное, ты способен искать то, что ещё предстоит открыть.'
         }
     ];
+	
+	document.querySelectorAll('.ns-birth-date').forEach(input => {
+    input.addEventListener('input', function (e) {
+        // Проверяем, стирает ли пользователь текст (Backspace / Delete)
+        const isDeleting = e.inputType && e.inputType.startsWith('delete');
+        
+        // Оставляем только цифры (максимум 8)
+        let v = this.value.replace(/\D/g, '').slice(0, 8);
+        let formatted = '';
+
+        if (v.length > 4) {
+            formatted = `${v.slice(0, 2)}.${v.slice(2, 4)}.${v.slice(4)}`;
+        } else if (v.length === 4) {
+            // Если ввели 4-ю цифру — сразу ставим вторую точку; если стирают — не ставим
+            formatted = isDeleting ? `${v.slice(0, 2)}.${v.slice(2)}` : `${v.slice(0, 2)}.${v.slice(2)}.`;
+        } else if (v.length > 2) {
+            formatted = `${v.slice(0, 2)}.${v.slice(2)}`;
+        } else if (v.length === 2) {
+            // Если ввели 2-ю цифру — сразу ставим первую точку; если стирают — не ставим
+            formatted = isDeleting ? v : `${v}.`;
+        } else {
+            formatted = v;
+        }
+
+        this.value = formatted;
+    });
+});
 
     button.addEventListener('click', function() {
-        const value = dateInput.value;
+        const value = document.querySelector('.ns-birth-date').value;
 
         if (!value) {
             dateInput.focus();
             return;
         }
 
-        const [year, month, day] = value.split('-').map(Number);
+        const [day, month, year] = value.split('.').map(Number);
         const date = new Date(Date.UTC(year, month - 1, day));
 
         if (
