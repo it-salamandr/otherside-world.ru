@@ -39,9 +39,9 @@ const DEAD_TIMEOUT = 1800;
 
 $dir = __DIR__;
 
-$heartbeatFile = $dir . '/chat_sessions_daemon.heartbeat';
-$pidFile       = $dir . '/chat_sessions_daemon.pid';
-$lockFile      = $dir . '/chat_sessions_daemon.lock';
+$heartbeatFile = $dir . '/chat_sessions_daemon2.heartbeat';
+$pidFile       = $dir . '/chat_sessions_daemon2.pid';
+$lockFile      = $dir . '/chat_sessions_daemon2.lock';
 
 // ==================================================
 // DATABASE

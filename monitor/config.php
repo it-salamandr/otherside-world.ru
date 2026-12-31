@@ -44,6 +44,12 @@ define('MONITOR_COOKIE_DAYS', 365);
 define('MONITOR_ACTIVE_WINDOW', 60); // секунды после последнего действия пользователя
 define('MONITOR_API_KEY', 'NxCx1TefKaBut9vzxYuNxCx1TefKaBut9vzxYueUf4oXlmri');
 
+// WEB SESSION SETTINGS
+ini_set('session.save_path', '/tmp/php_sess/sites/66708');
+ini_set('session.name', 'PHPSESSID');
+ini_set('session.serialize_handler', 'php');
+ini_set('session.save_handler', 'files');
+
 function monitor_db(): PDO {
     static $pdo = null;
     if ($pdo instanceof PDO) return $pdo;
