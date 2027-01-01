@@ -523,8 +523,51 @@
       color: #fff;
     }
 
-    .cell.many .tokens { transform: scale(.82); }
-    .cell.many .tk.sel { transform: scale(1.22); }
+    /* Компактная группировка от 3 участников */
+.cell.many .tokens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, min-content);
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 2px;
+  transform: none;
+}
+
+.cell.many .tk {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 1px;
+  gap: 1px;
+  border-radius: 5px;
+}
+
+.cell.many .tk-name {
+  width: 100%;
+  font-size: 9px;
+  line-height: 1;
+  text-align: center;
+}
+
+.cell.many .tk-info {
+  gap: 2px;
+}
+
+.cell.many .tk-age {
+  font-size: 7px;
+}
+
+.cell.many .tk-sex {
+  font-size: 8px;
+}
+
+.cell.many .tk.sel {
+  transform: scale(1.2);
+  z-index: 5;
+}
 
     /* Информация о паре и журнал */
 
@@ -1244,6 +1287,319 @@
     font-style: normal;
     vertical-align: middle;
 }
+
+
+.pair-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.pair-team {
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pair-team.s1 {
+  color: #b42352;
+  background: rgba(190, 35, 82, .13);
+  border: 1px solid rgba(190, 35, 82, .25);
+}
+
+.pair-team.s2 {
+  color: #2563c9;
+  background: rgba(37, 99, 201, .13);
+  border: 1px solid rgba(37, 99, 201, .25);
+}
+
+.pair-members {
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(148, 163, 184, .12);
+  white-space: nowrap;
+}
+
+.pair-status {
+  padding: 5px 8px;
+  border-radius: 7px;
+  color: #16804c;
+  background: rgba(34, 145, 90, .10);
+  font-size: 12px;
+}
+
+.pair-status.blocked {
+  color: #bd4242;
+  background: rgba(190, 65, 65, .10);
+}
+
+.pair-mixed {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+.pair-card {
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(148,163,184,.25);
+  background: rgba(148,163,184,.06);
+}
+
+.pair-card.s1 {
+  border-color: rgba(190,35,82,.35);
+  background: rgba(190,35,82,.06);
+}
+
+.pair-card.s2 {
+  border-color: rgba(37,99,201,.35);
+  background: rgba(37,99,201,.06);
+}
+
+.pair-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 9px;
+}
+
+.pair-team {
+  font-weight: 800;
+}
+
+.pair-bond {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 8px;
+  border-radius: 9px;
+  background: rgba(148,163,184,.10);
+}
+
+.pair-member {
+  flex: 1;
+  text-align: center;
+  padding: 8px;
+  border-radius: 7px;
+  font-weight: 800;
+  background: rgba(148,163,184,.12);
+}
+
+.pair-heart {
+  font-size: 17px;
+  color: #c34c70;
+}
+
+.pair-status {
+  font-size: 11px;
+  color: #16804c;
+}
+
+.pair-status.blocked {
+  color: #bd4242;
+}
+
+.pair-mixed {
+  margin-top: 7px;
+  text-align: center;
+  font-size: 11px;
+  opacity: .7;
+}
+
+
+/* Участники назначенных пар окрашиваются в цвет владельца пары */
+.tk.pair-s1 {
+  background: var(--side-1) !important;
+  outline: 2px solid var(--side-1);
+  outline-offset: 2px;
+}
+
+.tk.pair-s2 {
+  background: var(--side-2) !important;
+  outline: 2px solid var(--side-2);
+  outline-offset: 2px;
+}
+
+/* Если участник одновременно входит в две пары */
+.tk.pair-both {
+  background: linear-gradient(
+    135deg,
+    var(--side-1) 0%,
+    var(--side-1) 50%,
+    var(--side-2) 50%,
+    var(--side-2) 100%
+  ) !important;
+  outline: 2px solid var(--kit-ink);
+  outline-offset: 2px;
+}
+
+.tk-name {
+  display: block;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.tk > i {
+  display: block;
+  font-size: 8px;
+  line-height: 1;
+  margin-top: 2px;
+}
+/* Имена участников */
+.tk {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 34px;
+  max-width: 66px;
+  padding: 4px 5px;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 7px;
+  text-align: center;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 5px rgba(20,25,35,.28);
+}
+
+.tk-name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: .78em;
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: -.025em;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+}
+
+.tk-age {
+  display: block;
+  font-size: .62em;
+  line-height: 1;
+  font-weight: 700;
+  opacity: .9;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Подсветка участников пары */
+.tk.pair-s1 {
+  background: var(--side-1) !important;
+  outline: 2px solid var(--side-1);
+  outline-offset: 2px;
+}
+
+.tk.pair-s2 {
+  background: var(--side-2) !important;
+  outline: 2px solid var(--side-2);
+  outline-offset: 2px;
+}
+
+.tk.pair-both {
+  background: linear-gradient(
+    135deg,
+    var(--side-1) 0%,
+    var(--side-1) 50%,
+    var(--side-2) 50%,
+    var(--side-2) 100%
+  ) !important;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.tk.sel {
+  transform: scale(1.5);
+  z-index: 5;
+}
+
+/* Когда в клетке много участников */
+.cell.many .tk {
+  min-width: 29px;
+  padding: 3px 4px;
+}
+
+.cell.many .tk-name {
+  font-size: .7em;
+}
+
+.cell.many .tk-age {
+  font-size: .56em;
+}
+
+/* Карточка пары */
+.pair-bond {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.pair-member {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Мобильные устройства */
+@media (max-width: 599px) {
+  .tk {
+    min-width: 30px;
+    max-width: 56px;
+    padding: 3px 4px;
+  }
+
+  .tk-name {
+    font-size: .72em;
+  }
+
+  .tk-age {
+    font-size: .58em;
+  }
+}
+.tk-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  line-height: 1;
+}
+
+.tk-age {
+  font-size: .62em;
+  font-weight: 700;
+}
+
+.tk-sex {
+  font-size: .72em;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1;
+}
+.cell.many .tk.sel {
+  width: max-content;
+  min-width: 42px;
+  max-width: none;
+  padding: 4px 6px;
+  transform: scale(1.2);
+  z-index: 5;
+}
+
+.cell.many .tk.sel .tk-name {
+  width: auto;
+  max-width: none;
+  overflow: visible;
+  font-size: 10px;
+}
   </style>
 </head>
 
@@ -1260,7 +1616,7 @@
       </span>
 
       <span class="hud-i">
-        <span>Население</span>
+        <span>Участников</span>
         <b id="hudPop">4</b>
       </span>
 
@@ -1389,7 +1745,7 @@
   <div class="ghost" id="ghost" hidden></div>
 
   <script src="./modules/kit.js"></script>
-  <script type="module" src="./modules/main.js"></script>
+  <script src="./modules/game.js"></script>
 
   <script>
   (function(){
