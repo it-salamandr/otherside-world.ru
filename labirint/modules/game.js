@@ -1400,7 +1400,7 @@ function assignPairFromUi() {
 );
 
   } else {
-    Kit.toast(res.why, 2200);
+    Kit.toast(res.why, 5200);
     Kit.sfx('error');
     Kit.haptic('warning');
   }
