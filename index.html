@@ -348,41 +348,42 @@ main.link-container:has([open]) {
             Если внимательно прислушаться к себе и звучанию букв, можно почувствовать и осознать заложенный в каждой из них символический оттенок:
         </div>
 
-        <details class="ns-dictionary">
-            <summary class="accordion-title">Символический словарь букв</summary>
+        <details class="ns-dictionary" style="display:none;">
+            <summary class="accordion-title">Азбука созвучий</summary>
             <div class="ns-dictionary-content"></div>
         </details>
 
-        <br><br>
+
+        <div class="book-series" style="padding:0px;">
+  <a href="./modules/glasnie.png" target="_blank" rel="noopener noreferrer" class="book-series__link" style="max-width: 100%;">
+    <img src="./modules/glasnie.png" alt="Гласные" class="book-series__image">
+    
+  </a>
+</div>
 
         <span class="description">
             Отдельный звук — словно элемент первичного замысла, сочетание
             звуков — уже движение к форме:
         </span>
 
+
         <div class="book-series" style="padding:0px;">
-  <a href="./modules/obraz_darya.png" target="_blank" rel="noopener noreferrer" class="book-series__link" style="max-width: 100%;">
-    <img src="./modules/obraz_darya.png" alt="Дарья" class="book-series__image">
+  <a href="./modules/soglasnie.png" target="_blank" rel="noopener noreferrer" class="book-series__link" style="max-width: 100%;">
+    <img src="./modules/soglasnie.png" alt="Согласные" class="book-series__image">
     
   </a>
 </div>
+
+
 
         <span class="description">
             Из букв складываются слова. 
 			В словах — образы и понятия, в предложениях — целые картины
             действительности. Так язык воспроизводит в человеческом
-            масштабе принцип создания:
+            масштабе принцип создания.
         </span>
-
-
-        <div class="book-series" style="padding:0px;">
-  <a href="./modules/obraz_antonina.jpg" target="_blank" rel="noopener noreferrer" class="book-series__link" style="max-width: 100%;">
-    <img src="./modules/obraz_antonina.jpg" alt="Антонина" class="book-series__image">
-    
-  </a>
-</div>
-
-
+		
+		<hr>
 
 
 
@@ -397,7 +398,7 @@ main.link-container:has([open]) {
                 <input
                     type="text"
                     class="ns-name-input"
-                    placeholder="Введите имя, например Вероника/Марина"
+                    placeholder="Введите имя"
                     autocomplete="off"
                 >
 
@@ -1215,30 +1216,6 @@ main.link-container:has([open]) {
              buildConclusion(letters)
         );
 
-        // Для имён с подготовленными иллюстрациями сохраняем изображения.
-        const nameImages = {
-            'ВЕРОНИКА': './modules/obraz_veronika.png',
-            'МАРИНА': './modules/obraz_marina.jpg',
-            'АНТОНИНА': './modules/obraz_antonina.jpg',
-            'ДАРЬЯ': './modules/obraz_darya.png'
-        };
-
-        if (nameImages[name]) {
-            const imageLink = document.createElement('a');
-            imageLink.href = nameImages[name];
-            imageLink.target = '_blank';
-            imageLink.rel = 'noopener noreferrer';
-            imageLink.className = 'book-series__link';
-            imageLink.style.maxWidth = '100%';
-
-            const image = document.createElement('img');
-            image.src = nameImages[name];
-            image.alt = displayName;
-            image.className = 'book-series__image';
-
-            imageLink.appendChild(image);
-            historyContainer.appendChild(imageLink);
-        }
 
         // Последовательность букв
 
