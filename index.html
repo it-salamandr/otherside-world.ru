@@ -417,7 +417,6 @@ main.link-container:has([open]) {
 
                 <div class="ns-history ns-meaning"></div>
 
-                <div class="ns-interpretation"></div>
 
                 <h3 class="ns-section-title">
                     Значение каждой буквы
@@ -451,7 +450,7 @@ main.link-container:has([open]) {
     const result = root.querySelector('.ns-result');
     const resultTitle = root.querySelector('.ns-result-title');
     const historyContainer = root.querySelector('.ns-history');
-    const interpretation = root.querySelector('.ns-interpretation');
+    const interpretation = root.querySelector('.ns-history-title');
     const letterContainer = root.querySelector('.ns-letters');
     const dictionaryContainer = root.querySelector('.ns-dictionary-content');
 
@@ -1126,42 +1125,71 @@ main.link-container:has([open]) {
 
     // Итог — не перечень обнаруженных качеств, а описание
     // единого результата их совместного действия.
-    function buildConclusion(letters) {
-        if (!letters.length) return '';
+	
+	function buildConclusion(letters) {
+    if (letters.length < 3) {
+    return 'Для раскрытия смыслового образа необходимо имя минимум из трёх букв.';
+}
 
-        const profile = getNameProfile(letters);
-        const primary = getProfileModel(profile, 0);
-        const secondary = getProfileModel(profile, 1);
-        const tertiary = getProfileModel(profile, 2);
+    const profile = getNameProfile(letters);
+    const primary = getProfileModel(profile, 0);
+    const secondary = getProfileModel(profile, 1);
+    const tertiary = getProfileModel(profile, 2);
 
-        if (!primary) {
-            return 'В результате звучание имени воспринимается как единая смысловая конструкция, в которой отдельные элементы образуют самостоятельный и цельный образ.';
-        }
-
-        let result = choose(primary.core, profile.hash, 5) + '. ';
-        result += choose(primary.development, profile.hash, 7) + ' ';
-
-        // Вторичные смысловые линии вплетаются в описание как свойства
-        // единой системы, а не повторяются в виде одинаковых «принципов».
-        if (secondary) {
-            result += choose(secondary.development, profile.hash, 11) + ' ';
-        }
-        if (tertiary && tertiary.essence !== secondary.essence) {
-            result += choose(tertiary.development, profile.hash, 13) + ' ';
-        }
-
-        const total = letters.length;
-        const repeated = letters.length - unique(letters).length;
-        if (repeated > 0) {
-            result += 'Повторяющиеся звуковые элементы усиливают ведущую смысловую линию, поэтому образ воспринимается не как случайное сочетание признаков, а как цельная система с выраженным внутренним центром.';
-        } else if (total >= 7) {
-            result += 'Многоуровневая структура имени придаёт этому образу объём: его содержание раскрывается как связный процесс, а не как отдельное, неподвижное свойство.';
-        } else {
-            result += 'В итоге отдельные смысловые импульсы перестают восприниматься самостоятельно и складываются в единый образ с собственной логикой и характером развития.';
-        }
-
-        return result;
+    if (!primary) {
+        return 'В результате звучание имени воспринимается как единая смысловая конструкция, в которой отдельные элементы образуют самостоятельный и цельный образ.';
     }
+
+    const parts = [];
+    const used = new Set();
+
+    function addPart(sentence, addPeriod = false) {
+        if (!sentence) return;
+
+        sentence = sentence.trim();
+
+        if (addPeriod && !/[.!?]$/.test(sentence)) {
+            sentence += '.';
+        }
+
+        // Удаляем HTML-теги и нормализуем пробелы для сравнения.
+        const normalized = sentence
+            .replace(/<br\s*\/?>/gi, ' ')
+            .replace(/<[^>]*>/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase();
+
+        if (!normalized || used.has(normalized)) return;
+
+        used.add(normalized);
+        parts.push(sentence);
+    }
+
+    addPart(choose(primary.core, profile.hash, 5), true);
+    addPart(choose(primary.development, profile.hash, 7), true);
+
+    if (secondary) {
+        addPart(choose(secondary.development, profile.hash, 11), true);
+    }
+
+    if (tertiary) {
+        addPart(choose(tertiary.development, profile.hash, 13), true);
+    }
+
+    const total = letters.length;
+    const repeated = letters.length - unique(letters).length;
+
+    if (repeated > 0) {
+        addPart('Повторяющиеся звуковые элементы усиливают ведущую смысловую линию, поэтому образ воспринимается не как случайное сочетание признаков, а как цельная система с выраженным внутренним центром.');
+    } else if (total >= 7) {
+        addPart('Многоуровневая структура имени придаёт этому образу объём: его содержание раскрывается как связный процесс, а не как отдельное, неподвижное свойство.');
+    } else {
+        addPart('В итоге отдельные смысловые импульсы перестают восприниматься самостоятельно и складываются в единый образ с собственной логикой и характером развития.');
+    }
+
+    return parts.join('<br><br>');
+}
 
     // =====================================================
     // ОТОБРАЖЕНИЕ ТЕКСТА
@@ -1220,8 +1248,8 @@ main.link-container:has([open]) {
         // Последовательность букв
 
         interpretation.textContent =
-            'Последовательность букв: ' +
-            letters.join(' — ') + '.';
+            'СМЫСЛОВОЙ ОБРАЗ НА ИМЯ "' +
+            letters.join(' — ') + '"';
 
         // Карточки букв
 		
